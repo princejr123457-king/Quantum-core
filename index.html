@@ -1,0 +1,1992 @@
+
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>King — Pure Experience</title>
+<style>
+
+  
+:root{
+  --ease:cubic-bezier(.23,1,.32,1);
+  --spring:cubic-bezier(.34,1.56,.64,1);
+}
+
+[data-theme="dark"]{
+  --bg:#000000;--bg2:#0a0a0a;--bg3:#111111;
+  --fg:#ffffff;--fg2:rgba(255,255,255,.55);--fg3:rgba(255,255,255,.22);
+  --border:rgba(255,255,255,.08);
+  --card:rgba(255,255,255,.04);
+  --shadow:rgba(0,0,0,.8);
+  --nav-bg:rgba(0,0,0,.88);
+  --sep:rgba(255,255,255,.1);
+}
+[data-theme="light"]{
+  --bg:#ffffff;--bg2:#f5f5f7;--bg3:#e8e8ed;
+  --fg:#1d1d1f;--fg2:rgba(29,29,31,.55);--fg3:rgba(29,29,31,.28);
+  --border:rgba(0,0,0,.08);
+  --card:rgba(0,0,0,.03);
+  --shadow:rgba(0,0,0,.08);
+  --nav-bg:rgba(255,255,255,.88);
+  --sep:rgba(0,0,0,.1);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  background:var(--bg);color:var(--fg);
+  font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Inter',system-ui,sans-serif;
+  overflow-x:hidden;cursor:none;
+  transition:background .4s,color .4s;
+}
+::selection{background:#0071e3;color:#fff;}
+
+/* ══ CUSTOM CURSOR ══ */
+#cur-dot{
+  position:fixed;width:6px;height:6px;
+  background:var(--fg);border-radius:50%;
+  pointer-events:none;z-index:99999;
+  transform:translate(-50%,-50%);
+  mix-blend-mode:difference;
+  transition:width .15s,height .15s;
+}
+#cur-ring{
+  position:fixed;width:36px;height:36px;
+  border:1px solid rgba(255,255,255,.4);
+  border-radius:50%;pointer-events:none;z-index:99998;
+  transform:translate(-50%,-50%);
+  transition:width .35s var(--ease),height .35s var(--ease),border-radius .3s,border-color .3s;
+}
+[data-theme="light"] #cur-ring{border-color:rgba(0,0,0,.25);}
+body.ch #cur-dot{width:10px;height:10px;}
+body.ch #cur-ring{width:52px;height:52px;border-radius:10px;border-color:rgba(0,113,227,.5);}
+body.cc #cur-dot{transform:translate(-50%,-50%) scale(.3);}
+
+/* ══ SCROLL PROGRESS ══ */
+#sprog{
+  position:fixed;top:0;left:0;height:1.5px;width:0%;
+  z-index:99997;pointer-events:none;
+  background:#ffffff;
+  transition:width .1s linear;
+}
+[data-theme="light"] #sprog{background:#1d1d1f;}
+
+/* ══════════════════════════════════════════
+   iOS macOS BOOT LOADER
+══════════════════════════════════════════ */
+#loader{
+  position:fixed;inset:0;z-index:999999;
+  background:#000000;
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  transition:opacity 1s ease;
+}
+#loader.out{opacity:0;pointer-events:none;}
+
+/* Apple logo SVG — white */
+#ld-apple{
+  margin-bottom:52px;
+  animation:ld-logo-in .8s var(--ease) both;
+}
+@keyframes ld-logo-in{
+  from{opacity:0;transform:scale(.7);}
+  to{opacity:1;transform:scale(1);}
+}
+#ld-apple svg{
+  width:72px;height:auto;
+  fill:#ffffff;
+  filter:drop-shadow(0 0 0px rgba(255,255,255,0));
+  animation:ld-apple-glow 2s ease-in-out infinite alternate;
+}
+@keyframes ld-apple-glow{
+  from{filter:drop-shadow(0 0 0px rgba(255,255,255,0));}
+  to{filter:drop-shadow(0 0 12px rgba(255,255,255,.25));}
+}
+
+/* progress bar track */
+#ld-bar-wrap{
+  width:200px;height:3px;
+  background:rgba(255,255,255,.15);
+  border-radius:99px;overflow:hidden;
+  animation:ld-logo-in .5s .4s ease both;
+}
+#ld-bar{
+  height:100%;width:0%;
+  background:#ffffff;
+  border-radius:99px;
+  transition:width .08s linear;
+  box-shadow:0 0 8px rgba(255,255,255,.5);
+}
+
+/* Screen Reader Only */
+
+.sr-only{
+  position:absolute;
+  width:1px;
+  height:1px;
+  margin:-1px;
+  overflow:hidden;
+  clip:rect(0,0,0,0);
+}
+
+/* Skip Link */
+
+.skip-link{
+  position:fixed;
+  top:-60px;
+  left:20px;
+  z-index:999999;
+  background:#0071e3;
+  color:#fff;
+  padding:12px 20px;
+  border-radius:8px;
+  text-decoration:none;
+  transition:.3s;
+}
+
+.skip-link:focus{
+  top:20px;
+}
+
+/* Reading Mask */
+
+#reading-mask{
+  display:none;
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  z-index:89999;
+  background:
+  linear-gradient(
+    rgba(0,0,0,.75),
+    rgba(0,0,0,.75)
+  );
+}
+
+#reading-mask.active{
+  display:block;
+}
+
+/* Letter Spacing */
+
+[data-letter-spacing="wide"]{
+  letter-spacing:.08em !important;
+}
+
+/* Line Height */
+
+[data-line-height="wide"] *{
+  line-height:2 !important;
+}
+
+
+
+/* Seizure Safe */
+
+[data-seizure-safe="on"] *,
+[data-seizure-safe="on"] *::before,
+[data-seizure-safe="on"] *::after{
+  animation:none !important;
+  transition:none !important;
+}
+
+/* Focus */
+
+*:focus-visible{
+  outline:3px solid var(--acc) !important;
+  outline-offset:4px !important;
+}
+
+/* ══ GRAIN ══ */
+#grain{
+  position:fixed;inset:0;z-index:99990;pointer-events:none;opacity:.018;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size:150px;animation:grain 8s steps(10) infinite;
+}
+@keyframes grain{
+  0%{transform:translate(0,0)}20%{transform:translate(-2%,2%)}
+  40%{transform:translate(2%,-1%)}60%{transform:translate(-1%,2%)}
+  80%{transform:translate(2%,-2%)}100%{transform:translate(0,0)}
+}
+
+/* ══ NAV ══ */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:8000;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 clamp(1.5rem,4vw,3rem);height:52px;
+  transition:background .4s,border-color .4s;
+}
+nav.scrolled{
+  background:var(--nav-bg);
+  backdrop-filter:blur(20px) saturate(180%);
+  -webkit-backdrop-filter:blur(20px) saturate(180%);
+  border-bottom:1px solid var(--border);
+}
+
+/* logo + theme toggle left group */
+.nav-left{display:flex;align-items:center;gap:14px;}
+
+/* iOS-style toggle — left side of logo */
+.ios-toggle{position:relative;width:46px;height:26px;cursor:pointer;display:block;flex-shrink:0;}
+.ios-toggle input{opacity:0;width:0;height:0;position:absolute;}
+.ios-track{
+  position:absolute;inset:0;border-radius:99px;
+  background:rgba(120,120,128,.3);
+  transition:background .4s;
+}
+[data-theme="dark"] .ios-track{background:rgba(255,255,255,.18);}
+.ios-toggle input:checked~.ios-track{background:#0071e3;}
+.ios-thumb{
+  position:absolute;top:2px;left:2px;width:22px;height:22px;border-radius:50%;
+  background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.3);
+  transition:transform .42s var(--spring);z-index:1;
+}
+.ios-toggle input:checked~.ios-thumb{transform:translateX(20px);}
+
+.nav-logo{
+  font-size:1.15rem;font-weight:700;letter-spacing:-.04em;color:var(--fg);
+  transition:color .4s;
+}
+
+.nav-links{display:flex;gap:2rem;list-style:none;}
+.nav-links a{
+  color:var(--fg2);font-size:.84rem;font-weight:400;text-decoration:none;
+  transition:color .2s;letter-spacing:-.01em;
+}
+.nav-links a:hover{color:var(--fg);}
+.nav-cta{
+  padding:7px 16px;border-radius:99px;background:#0071e3;color:#fff;
+  font-size:.82rem;font-weight:600;border:none;cursor:pointer;
+  transition:all .25s var(--spring);font-family:inherit;
+}
+.nav-cta:hover{background:#0077ed;transform:scale(1.04);}
+
+/* ══ HERO ══ */
+#hero{
+  min-height:100vh;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;text-align:center;
+  position:relative;overflow:hidden;
+  padding:100px clamp(1.5rem,5vw,8rem) 80px;
+}
+.hero-bg{
+  position:absolute;inset:0;
+  background:radial-gradient(ellipse 70% 50% at 50% 40%,rgba(0,113,227,.08),transparent 70%),var(--bg);
+  transition:background .4s;
+}
+[data-theme="light"] .hero-bg{
+  background:radial-gradient(ellipse 70% 50% at 50% 40%,rgba(0,113,227,.06),transparent 70%),var(--bg);
+}
+.hero-eyebrow{
+  font-size:.75rem;font-weight:600;color:var(--fg3);
+  text-transform:uppercase;letter-spacing:.14em;margin-bottom:1.4rem;
+  opacity:0;animation:fadeup .8s .1s var(--ease) both;
+}
+.hero-h1{
+  font-size:clamp(3rem,7vw,7rem);font-weight:700;letter-spacing:-.05em;line-height:1;
+  margin-bottom:1.5rem;
+  opacity:0;animation:fadeup .9s .2s var(--ease) both;
+}
+.hero-h1 .light-word{font-weight:200;}
+.hero-sub{
+  font-size:clamp(1.1rem,2.2vw,1.35rem);color:var(--fg2);
+  line-height:1.7;max-width:580px;margin:0 auto 2.5rem;
+  opacity:0;animation:fadeup .8s .35s var(--ease) both;
+}
+.hero-btns{
+  display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;
+  opacity:0;animation:fadeup .8s .5s var(--ease) both;
+}
+.btn-blue{
+  padding:13px 28px;border-radius:99px;background:#0071e3;color:#fff;
+  font-size:.95rem;font-weight:600;border:none;cursor:pointer;font-family:inherit;
+  transition:all .3s var(--spring);
+}
+.btn-blue:hover{background:#0077ed;transform:translateY(-3px) scale(1.04);}
+.btn-ghost{
+  padding:13px 28px;border-radius:99px;background:transparent;color:var(--fg);
+  font-size:.95rem;font-weight:600;border:1px solid var(--border);cursor:pointer;
+  font-family:inherit;transition:all .3s;
+}
+.btn-ghost:hover{border-color:var(--fg3);color:var(--fg2);transform:translateY(-3px);}
+
+/* hero scroll indicator */
+.scroll-hint{
+  position:absolute;bottom:40px;left:50%;transform:translateX(-50%);
+  display:flex;flex-direction:column;align-items:center;gap:6px;
+  opacity:0;animation:fadeup .6s .8s ease both;
+  color:var(--fg3);font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;
+}
+.sh-bar{width:1px;height:36px;background:linear-gradient(to bottom,transparent,var(--fg3));
+  animation:shpulse 2s ease-in-out infinite;}
+@keyframes shpulse{0%,100%{opacity:.4}50%{opacity:1}}
+
+@keyframes fadeup{from{opacity:0;transform:translateY(28px);}to{opacity:1;transform:none;}}
+
+/* ══ SECTION COMMON ══ */
+.section{
+  padding:clamp(5rem,10vw,9rem) clamp(1.5rem,5vw,6rem);
+  position:relative;
+}
+.section-inner{max-width:1080px;margin:0 auto;}
+.sec-label{
+  font-size:.72rem;font-weight:600;color:#0071e3;
+  text-transform:uppercase;letter-spacing:.14em;margin-bottom:.75rem;
+}
+.sec-h2{
+  font-size:clamp(2rem,4vw,3.5rem);font-weight:700;
+  letter-spacing:-.04em;line-height:1.05;
+}
+.sec-sub{
+  font-size:1.05rem;color:var(--fg2);line-height:1.8;
+  max-width:520px;margin-top:.85rem;
+}
+
+/* alternate section bg */
+.section.alt{background:var(--bg2);}
+[data-theme="dark"] .section.alt{background:#080808;}
+
+/* ══ FEATURE GRID ══ */
+.feat-grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:1px;margin-top:3rem;
+  background:var(--sep);
+  border:1px solid var(--sep);border-radius:18px;overflow:hidden;
+}
+.feat-item{
+  padding:2rem 1.75rem;background:var(--bg);
+  transition:background .3s;
+  position:relative;overflow:hidden;
+}
+[data-theme="dark"] .feat-item{background:#080808;}
+.feat-item::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(circle at 30% 30%,rgba(0,113,227,.05),transparent 60%);
+  opacity:0;transition:opacity .35s;
+}
+.feat-item:hover::before{opacity:1;}
+.feat-icon{font-size:1.8rem;margin-bottom:1rem;display:block;}
+.feat-item h3{font-size:1rem;font-weight:600;letter-spacing:-.02em;margin-bottom:.4rem;}
+.feat-item p{font-size:.87rem;color:var(--fg2);line-height:1.65;}
+
+/* ══ SPECS TABLE ══ */
+.specs-grid{
+  display:grid;grid-template-columns:1fr 1fr;gap:1px;
+  margin-top:3rem;background:var(--sep);
+  border:1px solid var(--sep);border-radius:18px;overflow:hidden;
+}
+.spec-row{
+  padding:1.5rem 2rem;background:var(--bg);
+  display:flex;align-items:center;justify-content:space-between;
+  transition:background .25s;
+}
+[data-theme="dark"] .spec-row{background:#080808;}
+.spec-row:hover{background:var(--bg2);}
+[data-theme="dark"] .spec-row:hover{background:#0f0f0f;}
+.spec-label{font-size:.85rem;color:var(--fg2);}
+.spec-val{font-size:.85rem;font-weight:600;text-align:right;}
+
+/* ══ PRODUCT SHOWCASE ══ */
+.showcase{
+  display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center;
+}
+.showcase.flip{direction:rtl;}
+.showcase.flip > *{direction:ltr;}
+.showcase-visual{
+  aspect-ratio:4/3;border-radius:22px;overflow:hidden;
+  background:var(--bg2);
+  display:flex;align-items:center;justify-content:center;
+  font-size:7rem;
+  border:1px solid var(--border);
+  position:relative;
+  transition:background .4s;
+}
+[data-theme="dark"] .showcase-visual{background:#0a0a0a;}
+.showcase-visual::after{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 60% 60% at 50% 50%,rgba(0,113,227,.06),transparent 70%);
+}
+.showcase-text .sec-label{margin-bottom:.5rem;}
+.showcase-text .sec-h2{margin-bottom:1rem;}
+.showcase-text .sec-sub{max-width:420px;margin-top:0;}
+.showcase-link{
+  display:inline-flex;align-items:center;gap:6px;
+  color:#0071e3;font-size:.9rem;font-weight:500;text-decoration:none;
+  margin-top:1.5rem;transition:gap .2s;
+}
+.showcase-link:hover{gap:10px;}
+
+/* ══ STATS ROW ══ */
+.stats-row{
+  display:grid;grid-template-columns:repeat(4,1fr);
+  gap:1px;margin-top:3rem;
+  background:var(--sep);
+  border:1px solid var(--sep);border-radius:18px;overflow:hidden;
+}
+.stat-item{
+  padding:2rem 1.5rem;background:var(--bg);text-align:center;
+  transition:background .25s;
+}
+[data-theme="dark"] .stat-item{background:#080808;}
+.stat-item:hover{background:var(--bg2);}
+[data-theme="dark"] .stat-item:hover{background:#0f0f0f;}
+.stat-num{font-size:2.5rem;font-weight:700;letter-spacing:-.05em;color:var(--fg);}
+.stat-lbl{font-size:.76rem;color:var(--fg3);text-transform:uppercase;letter-spacing:.1em;margin-top:.3rem;}
+
+/* ══ PRICING ══ */
+.pricing-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:1.25rem;margin-top:3rem;
+}
+.price-card{
+  padding:2rem;border-radius:18px;
+  border:1px solid var(--border);
+  background:var(--card);
+  position:relative;overflow:hidden;
+  transition:transform .4s var(--ease),box-shadow .4s;
+}
+.price-card:hover{transform:translateY(-8px);box-shadow:0 24px 60px var(--shadow);}
+.price-card.featured{
+  background:#0071e3;border-color:#0071e3;color:#fff;
+}
+.price-card.featured .pc-sub,.price-card.featured .pc-feat{color:rgba(255,255,255,.7);}
+.pc-label{font-size:.72rem;font-weight:600;text-transform:uppercase;letter-spacing:.12em;
+  color:var(--fg3);margin-bottom:.75rem;}
+.price-card.featured .pc-label{color:rgba(255,255,255,.6);}
+.pc-name{font-size:1.25rem;font-weight:700;letter-spacing:-.03em;margin-bottom:.25rem;}
+.pc-price{font-size:3rem;font-weight:700;letter-spacing:-.05em;line-height:1;margin-bottom:.25rem;}
+.pc-price span{font-size:1rem;font-weight:400;vertical-align:top;margin-top:.6rem;display:inline-block;}
+.pc-sub{font-size:.82rem;color:var(--fg3);margin-bottom:1.5rem;}
+.pc-feats{list-style:none;display:flex;flex-direction:column;gap:.6rem;margin-bottom:2rem;}
+.pc-feat{font-size:.87rem;color:var(--fg2);display:flex;align-items:center;gap:.5rem;}
+.pc-feat::before{content:'✓';color:#0071e3;font-weight:700;flex-shrink:0;}
+.price-card.featured .pc-feat::before{color:#fff;}
+.pc-btn{
+  width:100%;padding:11px;border-radius:10px;font-size:.9rem;font-weight:600;
+  border:none;cursor:pointer;font-family:inherit;transition:all .25s;
+}
+.pc-btn-def{background:var(--bg2);color:var(--fg);}
+[data-theme="dark"] .pc-btn-def{background:#1a1a1a;color:#fff;}
+.pc-btn-def:hover{background:#0071e3;color:#fff;}
+.pc-btn-feat{background:#fff;color:#0071e3;}
+.pc-btn-feat:hover{background:rgba(255,255,255,.9);}
+
+/* ══ TESTIMONIALS ══ */
+.testi-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:1.25rem;margin-top:3rem;
+}
+.tc{
+  padding:1.75rem;border-radius:18px;
+  border:1px solid var(--border);background:var(--card);
+  transition:transform .4s var(--ease),box-shadow .4s;
+}
+.tc:hover{transform:translateY(-8px);box-shadow:0 18px 50px var(--shadow);}
+.tc-stars{color:#fbbf24;font-size:.85rem;margin-bottom:.85rem;letter-spacing:2px;}
+.tc-text{font-size:.93rem;line-height:1.75;color:var(--fg2);margin-bottom:1.2rem;}
+.tc-author{display:flex;gap:.65rem;align-items:center;}
+.tc-ava{width:38px;height:38px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0;
+  background:var(--bg3);}
+.tc-name{font-size:.88rem;font-weight:600;}
+.tc-role{font-size:.73rem;color:var(--fg3);}
+
+/* ══ FOOTER ══ */
+footer{
+  background:var(--bg);
+  border-top:1px solid var(--sep);
+  padding:0 clamp(1.5rem,5vw,6rem);
+}
+.ft-inner{max-width:1080px;margin:0 auto;}
+
+/* top footer grid */
+.ft-top{
+  display:grid;
+  grid-template-columns:2fr 1fr 1fr 1fr 1fr;
+  gap:3rem;
+  padding:4rem 0 3rem;
+  border-bottom:1px solid var(--sep);
+}
+.ft-brand .ft-logo{
+  font-size:1.2rem;font-weight:700;letter-spacing:-.04em;
+  color:var(--fg);margin-bottom:.65rem;
+}
+.ft-brand p{font-size:.85rem;color:var(--fg3);line-height:1.7;max-width:240px;}
+
+/* newsletter signup */
+.ft-newsletter{margin-top:1.25rem;}
+.ft-newsletter p{font-size:.8rem;color:var(--fg3);margin-bottom:.6rem;}
+.ft-email-row{display:flex;gap:.5rem;}
+.ft-email-inp{
+  flex:1;background:var(--bg2);border:1px solid var(--border);
+  color:var(--fg);border-radius:8px;padding:8px 12px;
+  font-size:.82rem;font-family:inherit;outline:none;
+  transition:border-color .2s;
+}
+[data-theme="dark"] .ft-email-inp{background:#111;}
+.ft-email-inp:focus{border-color:#0071e3;}
+.ft-email-inp::placeholder{color:var(--fg3);}
+.ft-email-btn{
+  padding:8px 14px;border-radius:8px;background:#0071e3;color:#fff;
+  border:none;cursor:pointer;font-size:.82rem;font-weight:600;
+  font-family:inherit;transition:background .2s;flex-shrink:0;
+}
+.ft-email-btn:hover{background:#0077ed;}
+
+.ft-col h4{
+  font-size:.75rem;font-weight:600;color:var(--fg);
+  text-transform:uppercase;letter-spacing:.1em;margin-bottom:1rem;
+}
+.ft-col ul{list-style:none;display:flex;flex-direction:column;gap:.5rem;}
+.ft-col a{
+  font-size:.85rem;color:var(--fg3);text-decoration:none;
+  transition:color .2s;
+}
+.ft-col a:hover{color:var(--fg);}
+
+/* middle footer — app badges + socials */
+.ft-mid{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:2rem 0;border-bottom:1px solid var(--sep);
+  flex-wrap:wrap;gap:1.5rem;
+}
+.ft-apps{display:flex;gap:.75rem;align-items:center;}
+.ft-app-badge{
+  display:flex;align-items:center;gap:.5rem;
+  padding:8px 16px;border-radius:10px;
+  background:var(--bg2);border:1px solid var(--border);
+  text-decoration:none;color:var(--fg);
+  transition:all .2s;font-size:.82rem;font-weight:500;
+}
+[data-theme="dark"] .ft-app-badge{background:#111;}
+.ft-app-badge:hover{border-color:var(--fg3);transform:translateY(-2px);}
+.ft-app-badge span{font-size:1.2rem;}
+.ft-socials{display:flex;gap:.6rem;}
+.ft-soc{
+  width:36px;height:36px;border-radius:8px;
+  background:var(--bg2);border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  font-size:.85rem;text-decoration:none;color:var(--fg3);
+  transition:all .2s var(--spring);
+}
+[data-theme="dark"] .ft-soc{background:#111;}
+.ft-soc:hover{background:#0071e3;color:#fff;border-color:#0071e3;transform:translateY(-3px);}
+
+/* bottom footer */
+.ft-bottom{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:1.5rem 0;flex-wrap:wrap;gap:.75rem;
+}
+.ft-copy{font-size:.78rem;color:var(--fg3);}
+.ft-legal{display:flex;gap:1.5rem;}
+.ft-legal a{font-size:.78rem;color:var(--fg3);text-decoration:none;transition:color .2s;}
+.ft-legal a:hover{color:var(--fg);}
+.ft-region{display:flex;align-items:center;gap:.4rem;font-size:.78rem;color:var(--fg3);}
+
+/* ══ SCROLL REVEALS ══ */
+.sr{opacity:0;transition:opacity .9s var(--ease),transform .9s var(--ease);}
+.sr.up{transform:translateY(45px);}
+.sr.left{transform:translateX(-45px);}
+.sr.right{transform:translateX(45px);}
+.sr.sc{transform:scale(.92);}
+.sr.in{opacity:1!important;transform:none!important;}
+.sd1{transition-delay:.08s!important;}.sd2{transition-delay:.16s!important;}
+.sd3{transition-delay:.24s!important;}.sd4{transition-delay:.32s!important;}
+.sd5{transition-delay:.4s!important;}.sd6{transition-delay:.48s!important;}
+
+/* ══ RESPONSIVE ══ */
+@media(max-width:900px){
+  .feat-grid{grid-template-columns:1fr 1fr;}
+  .pricing-grid{grid-template-columns:1fr;}
+  .testi-grid{grid-template-columns:1fr 1fr;}
+  .showcase{grid-template-columns:1fr;gap:2.5rem;}
+  .showcase.flip{direction:ltr;}
+  .specs-grid{grid-template-columns:1fr;}
+  .stats-row{grid-template-columns:1fr 1fr;}
+  .ft-top{grid-template-columns:1fr 1fr;}
+  .ft-brand{grid-column:span 2;}
+}
+@media(max-width:600px){
+  .nav-links{display:none;}
+  .feat-grid{grid-template-columns:1fr;}
+  .testi-grid{grid-template-columns:1fr;}
+  .stats-row{grid-template-columns:1fr 1fr;}
+  .ft-top{grid-template-columns:1fr;}
+  .ft-brand{grid-column:span 1;}
+  #theme-ctrl{display:none;}
+}
+
+/* ══ CREATIVE SUITE — new section ══ */
+.cs-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.25rem;margin-top:3rem;}
+.cs-grid-4{grid-template-columns:repeat(4,1fr);}
+.cs-card{position:relative;border-radius:22px;overflow:hidden;min-height:280px;cursor:pointer;display:flex;align-items:flex-end;transition:transform .4s cubic-bezier(.23,1,.32,1),box-shadow .4s;}
+.cs-card:hover{transform:translateY(-8px);box-shadow:0 30px 70px rgba(0,0,0,.5);}
+.cs-card-bg{position:absolute;inset:0;transition:transform .6s ease;}
+.cs-card:hover .cs-card-bg{transform:scale(1.08);}
+.cs-bg-editor{background:linear-gradient(150deg,#ec4899,#a855f7 60%,#050608);}
+.cs-bg-board{background:linear-gradient(150deg,#0071e3,#22d3ee 60%,#050608);}
+.cs-bg-agent{background:linear-gradient(150deg,#6366f1,#a855f7 60%,#050608);}
+.cs-bg-present{background:linear-gradient(150deg,#f97316,#eab308 60%,#050608);}
+.cs-card::after{content:'';position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.75),transparent 60%);}
+.cs-card-content{position:relative;z-index:1;padding:1.75rem;color:#fff;}
+.cs-icon{font-size:1.8rem;margin-bottom:.6rem;display:block;}
+.cs-card-content h3{font-size:1.15rem;font-weight:800;letter-spacing:-.01em;margin-bottom:.5rem;}
+.cs-card-content p{font-size:.85rem;color:rgba(255,255,255,.75);line-height:1.6;margin-bottom:.9rem;}
+.cs-tag{font-size:.78rem;font-weight:700;color:#fff;}
+
+/* ══ HARDWARE — Tesla-style dramatic full-bleed showcase ══ */
+.hw-section{position:relative;min-height:90vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;overflow:hidden;cursor:pointer;padding:6rem clamp(1.5rem,5vw,6rem);}
+.hw-bg{position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 50% 30%,rgba(255,255,255,.05),transparent 70%),linear-gradient(180deg,#050608,#0a0c10 50%,#050608);}
+.hw-bg::before{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px);background-size:60px 60px;mask-image:radial-gradient(ellipse 60% 50% at 50% 45%,#000 30%,transparent 75%);animation:hwGridPulse 7s ease-in-out infinite;}
+@keyframes hwGridPulse{0%,100%{opacity:.5;}50%{opacity:1;}}
+.hw-overlay-grad{position:absolute;inset:0;background:radial-gradient(ellipse 50% 40% at 50% 55%,rgba(0,113,227,.12),transparent 70%);}
+.hw-content{position:relative;z-index:2;max-width:720px;}
+.hw-eyebrow{font-size:.75rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#60a5fa;margin-bottom:1.2rem;}
+.hw-title{font-size:clamp(2.4rem,5.5vw,4.2rem);font-weight:800;letter-spacing:-.04em;line-height:1.03;margin-bottom:1.4rem;}
+.hw-sub{font-size:1.05rem;color:rgba(255,255,255,.6);line-height:1.75;max-width:560px;margin:0 auto 2rem;}
+.hw-spec-strip{position:relative;z-index:2;display:flex;gap:clamp(2rem,6vw,5rem);margin-top:4rem;flex-wrap:wrap;justify-content:center;}
+.hw-spec{text-align:center;}
+.hw-spec b{display:block;font-size:1.6rem;font-weight:800;letter-spacing:-.03em;color:#60a5fa;}
+.hw-spec span{display:block;font-size:.75rem;color:rgba(255,255,255,.4);margin-top:.3rem;}
+
+@media(max-width:900px){.cs-grid{grid-template-columns:1fr;}.cs-grid-4{grid-template-columns:1fr 1fr;}}
+@media(max-width:520px){.cs-grid-4{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+
+  
+
+<!-- ══ macOS-STYLE BOOT LOADER ══ -->
+<div id="loader">
+  <!-- Apple logo -->
+  <div id="ld-apple">
+    <svg viewBox="0 0 814 1000" xmlns="http://www.w3.org/2000/svg">
+      <path d="M788.1 340.9c-5.8 4.5-108.2 62.2-108.2 190.5 0 148.4 130.3 200.9 134.2 202.2-.6 3.2-20.7 71.9-68.7 141.9-42.8 61.6-87.5 123.1-155.5 123.1s-85.5-39.5-164-39.5c-76 0-103.7 40.8-165.9 40.8s-105-57.8-155.5-127.4C46 790.9 0 663.8 0 541.8c0-197 107.3-309.2 207.5-309.2 74.4 0 121.2 48.7 163.8 48.7 40.1 0 94.7-51.9 175.5-51.9 28.6 0 130.3 2.6 198.3 99.2zm-234-181.5c31.1-36.9 53.1-88.1 53.1-139.3 0-7.1-.6-14.3-1.9-20.1-50.6 1.9-110.8 33.7-147.1 75.8-28.5 32.4-55.1 83.6-55.1 135.5 0 7.8 1.3 15.6 1.9 18.1 3.2.6 8.4 1.3 13.6 1.3 45.4 0 102.5-30.4 135.5-71.3z"/>
+    </svg>
+  </div>
+  <!-- progress bar — exact macOS boot style -->
+  <div id="ld-bar-wrap">
+    <div id="ld-bar"></div>
+  </div>
+</div>
+
+<div id="sprog"></div>
+<div id="grain"></div>
+<div id="cur-dot"></div>
+<div id="cur-ring"></div>
+
+<!-- ══ NAV ══ -->
+<nav id="mainNav">
+  <div class="nav-left">
+    <!-- iOS toggle LEFT of logo -->
+    <label class="ios-toggle" title="Toggle light/dark">
+      <input type="checkbox" id="themeChk" onchange="toggleTheme(this)">
+      <div class="ios-track"></div>
+      <div class="ios-thumb" id="thumbEl"></div>
+    </label>
+    <div class="nav-logo">ACE NOVA</div>
+  </div>
+  <ul class="nav-links">
+      <li><a href="apps.html">Apps</a></li>
+    <li><a href="experience.html">Experience</a></li>
+    <li><a href="display.html">Display</a></li>
+    <li><a href="performance.html">Performance</a></li>
+  </ul>
+  <button class="nav-cta">Get Started</button>
+</nav>
+
+<!-- ══ HERO ══ -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div style="position:relative;z-index:2;">
+    <div class="hero-eyebrow">Introducing AceNova the Future Ui</div>
+    <h1 class="hero-h1">
+      <span class="light-word">The cleanest</span><br>
+      OS you'll ever use.
+    </h1>
+    <p class="hero-sub">Designed for humans. Engineered for performance. AceNova removes away everything that gets in the way and leaves only what matters.</p>
+    <div class="hero-btns">
+       <button class="btn-blue" onclick="openNewsHub()">News and Updates</button>
+      <button class="btn-ghost" onclick="openSiteBuilder()">Live Navigation→</button>
+    </div>
+  </div>
+  <div class="scroll-hint"><div class="sh-bar"></div>Scroll</div>
+
+</section>
+
+<!-- ══ STATS ══ -->
+<section class="section alt" id="sec-stats">
+  <div class="section-inner">
+    <div class="stats-row sr sc">
+      <div class="stat-item"><div class="stat-num">2B+</div><div class="stat-lbl">Devices</div></div>
+      <div class="stat-item"><div class="stat-num">99.9%</div><div class="stat-lbl">Uptime</div></div>
+      <div class="stat-item"><div class="stat-num">180+</div><div class="stat-lbl">Countries</div></div>
+      <div class="stat-item"><div class="stat-num">4.9★</div><div class="stat-lbl">Rating</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ FEATURES ══ -->
+<section class="section" id="sec-features">
+  <div class="section-inner">
+    <div class="sr up">
+      <div class="sec-label">What's inside</div>
+      <h2 class="sec-h2">Built different,<br>from the ground up.</h2>
+      <p class="sec-sub">Every pixel, every interaction, every millisecond — obsessively crafted so you never have to think about your OS again.</p>
+    </div>
+    <div class="feat-grid" style="margin-top:3rem;">
+      <div class="feat-item sr up sd1"><span class="feat-icon">⚡</span><h3>Instant Boot</h3><p>From off to ready in under 2 seconds. No loading. No waiting. Just your work.</p></div>
+      <div class="feat-item sr up sd2"><span class="feat-icon">🛡️</span><h3>Zero-Trust Security</h3><p>Hardware-level encryption on every file, every app, every connection. Always on.</p></div>
+      <div class="feat-item sr up sd3"><span class="feat-icon">🧠</span><h3>Adaptive AI Core</h3><p>Learns your workflow over time and optimises performance before you even notice.</p></div>
+      <div class="feat-item sr up sd1"><span class="feat-icon">🔋</span><h3>All-Day Battery</h3><p>Up to 28 hours on a single charge. Our kernel uses 60% less power than the competition.</p></div>
+      <div class="feat-item sr up sd2"><span class="feat-icon">🌐</span><h3>Universal Sync</h3><p>Your settings, files, and state sync across every device in under 300ms.</p></div>
+      <div class="feat-item sr up sd3"><span class="feat-icon">🎯</span><h3>Focus Mode</h3><p>One tap silences everything. Deep work has never been this easy to protect.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ SHOWCASE 1 ══ -->
+<section class="section alt" id="sec-showcase">
+  <div class="section-inner">
+    <div class="showcase">
+      <div class="showcase-visual sr left">💻</div>
+      <div class="showcase-text sr right">
+        <div class="sec-label">AceNova  Desktop</div>
+        <h2 class="sec-h2">The desktop,<br>reinvented.</h2>
+        <p class="sec-sub">A workspace that disappears when you don't need it and comes alive when you do. Dynamic windows, infinite spaces, zero clutter.</p>
+        <a href="#" class="showcase-link">Learn more →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ SHOWCASE 2 ══ -->
+<section class="section">
+  <div class="section-inner">
+    <div class="showcase flip">
+      <div class="showcase-visual sr right">📱</div>
+      <div class="showcase-text sr left">
+        <div class="sec-label">AceNova  Mobile</div>
+        <h2 class="sec-h2">Pocket-sized.<br>No compromises.</h2>
+        <p class="sec-sub">Full desktop power in your pocket. The same OS, the same apps, the same keyboard shortcuts — everywhere you go.</p>
+        <a href="#" class="showcase-link">Learn more →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ SPECS ══ -->
+<section class="section alt" id="sec-specs">
+  <div class="section-inner">
+    <div class="sr up">
+      <div class="sec-label">Technical</div>
+      <h2 class="sec-h2">The numbers speak.</h2>
+    </div>
+    <div class="specs-grid">
+      <div class="spec-row sr up sd1"><span class="spec-label">Boot Time</span><span class="spec-val">1.8 seconds</span></div>
+      <div class="spec-row sr up sd2"><span class="spec-label">RAM Usage (idle)</span><span class="spec-val">320 MB</span></div>
+      <div class="spec-row sr up sd1"><span class="spec-label">Battery Life</span><span class="spec-val">Up to 28 hours</span></div>
+      <div class="spec-row sr up sd2"><span class="spec-label">App Launch</span><span class="spec-val">&lt; 0.1 seconds</span></div>
+      <div class="spec-row sr up sd1"><span class="spec-label">Storage Overhead</span><span class="spec-val">2.4 GB</span></div>
+      <div class="spec-row sr up sd2"><span class="spec-label">Security Updates</span><span class="spec-val">Automatic, instant</span></div>
+      <div class="spec-row sr up sd1"><span class="spec-label">Sync Latency</span><span class="spec-val">280 ms avg</span></div>
+      <div class="spec-row sr up sd2"><span class="spec-label">Supported Devices</span><span class="spec-val">All from 2018+</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ PRICING ══ -->
+<section class="section" id="sec-pricing">
+  <div class="section-inner">
+    <div class="sr up" style="text-align:center;">
+      <div class="sec-label">Pricing</div>
+      <h2 class="sec-h2">Simple. Transparent.</h2>
+      <p class="sec-sub" style="margin:0 auto;">No hidden fees, no annual traps. Pay once, own it forever — or start free.</p>
+    </div>
+    <div class="pricing-grid">
+      <div class="price-card sr up sd1">
+        <div class="pc-label">Free</div>
+        <div class="pc-name">Starter</div>
+        <div class="pc-price"><span>$</span>0</div>
+        <div class="pc-sub">Forever free, no card needed</div>
+        <ul class="pc-feats">
+          <li class="pc-feat">1 device</li>
+          <li class="pc-feat">Core OS features</li>
+          <li class="pc-feat">5 GB sync storage</li>
+          <li class="pc-feat">Community support</li>
+        </ul>
+        <button class="pc-btn pc-btn-def">Get Started</button>
+      </div>
+      <div class="price-card featured sr up sd2">
+        <div class="pc-label">Most Popular</div>
+        <div class="pc-name">Pro</div>
+        <div class="pc-price"><span>$</span>49</div>
+        <div class="pc-sub">One-time payment</div>
+        <ul class="pc-feats">
+          <li class="pc-feat">Up to 5 devices</li>
+          <li class="pc-feat">All Pro features</li>
+          <li class="pc-feat">500 GB sync storage</li>
+          <li class="pc-feat">Priority support</li>
+          <li class="pc-feat">All future updates</li>
+        </ul>
+        <button class="pc-btn pc-btn-feat">Buy Now</button>
+      </div>
+      <div class="price-card sr up sd3">
+        <div class="pc-label">Team</div>
+        <div class="pc-name">Enterprise</div>
+        <div class="pc-price"><span></span>Custom</div>
+        <div class="pc-sub">Volume pricing available</div>
+        <ul class="pc-feats">
+          <li class="pc-feat">Unlimited devices</li>
+          <li class="pc-feat">Admin console</li>
+          <li class="pc-feat">Unlimited storage</li>
+          <li class="pc-feat">Dedicated support</li>
+          <li class="pc-feat">SLA guarantee</li>
+        </ul>
+        <button class="pc-btn pc-btn-def">Contact Sales</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ REVIEWS ══ -->
+<section class="section alt" id="sec-reviews">
+  <div class="section-inner">
+    <div class="sr up">
+      <div class="sec-label">Reviews</div>
+      <h2 class="sec-h2">People love it.</h2>
+    </div>
+    <div class="testi-grid">
+      <div class="tc sr up sd1">
+        <div class="tc-stars">★★★★★</div>
+        <p class="tc-text">"I switched from macOS after 12 years and I'm never going back. NexOS is everything Apple promised but never delivered."</p>
+        <div class="tc-author"><div class="tc-ava">👩‍💻</div><div><div class="tc-name">Sarah Okonkwo</div><div class="tc-role">Senior Engineer, Stripe</div></div></div>
+      </div>
+      <div class="tc sr up sd2">
+        <div class="tc-stars">★★★★★</div>
+        <p class="tc-text">"The boot speed alone is worth it. I've never experienced an OS this fast. It feels like my laptop got a new brain."</p>
+        <div class="tc-author"><div class="tc-ava">🧑‍🎨</div><div><div class="tc-name">Liam Torres</div><div class="tc-role">Design Lead, Figma</div></div></div>
+      </div>
+      <div class="tc sr up sd3">
+        <div class="tc-stars">★★★★★</div>
+        <p class="tc-text">"Battery life went from 9 hours to 22 hours. On the same hardware. I still don't fully understand how they did this."</p>
+        <div class="tc-author"><div class="tc-ava">🧔</div><div><div class="tc-name">James Whitfield</div><div class="tc-role">CTO, Linear</div></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ CTA ══ -->
+<section class="section" style="text-align:center;">
+  <div class="section-inner">
+    <div class="sr sc">
+      <div class="sec-label" style="display:flex;justify-content:center;">Start today</div>
+      <h2 class="sec-h2" style="max-width:600px;margin:0 auto 1rem;">The OS you've<br>been waiting for.</h2>
+      <p class="sec-sub" style="margin:0 auto 2.5rem;">Free to try. No credit card. No subscription. Just download and go.</p>
+      <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;">
+        <button class="btn-blue" onclick="openVideoHub()">Videos</button>
+        <button class="btn-ghost" onclick="openAppMarket()">Apps Play Store</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ CREATIVE SUITE — new section, does not touch anything else ══ -->
+<section class="section cs-section">
+  <div class="section-inner">
+    <div class="sr up">
+      <div class="sec-label">Built-in Creative Suite</div>
+      <h2 class="sec-h2">Everything you need to make things.</h2>
+      <p class="sec-sub">Editing, planning, and building — three creative tools, native to NexOS, no extra installs.</p>
+    </div>
+    <div class="cs-grid cs-grid-4">
+      <div class="cs-card sr up sd1" onclick="openToolsSuite('editor')">
+        <div class="cs-card-bg cs-bg-editor"></div>
+        <div class="cs-card-content"><span class="cs-icon">🎬</span><h3>AceNova Editor</h3><p>Timeline-based video editing with AI-assisted cuts, captions, and colour grading.</p><span class="cs-tag">Open tool →</span></div>
+      </div>
+      <div class="cs-card sr up sd2" onclick="openToolsSuite('board')">
+        <div class="cs-card-bg cs-bg-board"></div>
+        <div class="cs-card-content"><span class="cs-icon">🗂️</span><h3>AceNova  Board</h3><p>An infinite collaborative canvas for planning, sticky notes, and team whiteboarding.</p><span class="cs-tag">Open tool →</span></div>
+      </div>
+      <div class="cs-card sr up sd3" onclick="openToolsSuite('agent')">
+        <div class="cs-card-bg cs-bg-agent"></div>
+        <div class="cs-card-content"><span class="cs-icon">🤖</span><h3>AceNova  Agent</h3><p>Describe what you want built, and let an AI assistant scaffold the first draft.</p><span class="cs-tag">Open tool →</span></div>
+      </div>
+      <div class="cs-card sr up sd4" onclick="openToolsSuite('present')">
+        <div class="cs-card-bg cs-bg-present"></div>
+        <div class="cs-card-content"><span class="cs-icon">🎤</span><h3>AceNova Present</h3><p>Live presentation software for real rooms — lyrics, slides, and cues triggered with one key.</p><span class="cs-tag">Open tool →</span></div>
+      </div>
+    </div>
+  </div>
+
+</section>
+
+<!-- ══ HARDWARE — new dramatic full-bleed showcase, does not touch anything else ══ -->
+<section class="hw-section" id="hwSection" onclick="openHardwareShowcase()">
+  <div class="hw-bg"></div>
+  <div class="hw-overlay-grad"></div>
+  <div class="hw-content sr sc">
+    <div class="hw-eyebrow">AceNova Hardware</div>
+    <h2 class="hw-title">Built for power.<br>Engineered for silence.</h2>
+    <p class="hw-sub">A reference desktop designed alongside the OS itself — every port, every fan curve, tuned specifically for NexOS.</p>
+    <button class="btn-blue">See the Offers →</button>
+  </div>
+  <div class="hw-spec-strip">
+    <div class="hw-spec"><b>0–100%</b><span>Fan curve, silent under 40%</span></div>
+    <div class="hw-spec"><b>&lt;28dB</b><span>Noise floor at full load</span></div>
+    <div class="hw-spec"><b>3yr</b><span>Warranty, every unit</span></div>
+  </div>
+</section>
+
+<!-- ══ FOOTER ══ -->
+<footer>
+  <div class="ft-inner">
+    <!-- Top grid -->
+    <div class="ft-top">
+      <div class="ft-brand">
+        <div class="ft-logo">AceNova </div>
+        <p>The operating system for people who care about their time, privacy, and focus. Built with love. Updated forever.</p>
+        <div class="ft-newsletter">
+          <p>Get release notes in your inbox</p>
+          <div class="ft-email-row">
+            <input class="ft-email-inp" type="email" placeholder="you@example.com">
+            <button class="ft-email-btn">Subscribe</button>
+          </div>
+        </div>
+      </div>
+      <div class="ft-col">
+        <h4>Product</h4>
+        <ul>
+          <li><a href="javascript:void(0)" onclick="openAppMarket()">Features</a></li>
+          <li><a href="javascript:void(0)" onclick="openNewsHub()">What's New</a></li>
+          <li><a href="javascript:void(0)" onclick="openSiteBuilder()">Build a Site</a></li>
+          <li><a href="javascript:void(0)" onclick="openVideoHub()">Download</a></li>
+          <li><a href="javascript:void(0)" onclick="openToolsSuite()">Creative Tools</a></li>
+        </ul>
+      </div>
+      <div class="ft-col">
+        <h4>Explore AceNova </h4>
+        <ul>
+          <li><a href="apps.html">Apps</a></li>
+          <li><a href="experience.html">Experience</a></li>
+          <li><a href="display.html">Display</a></li>
+          <li><a href="performance.html">Performance</a></li>
+        </ul>
+      </div>
+      <div class="ft-col">
+        <h4>Company</h4>
+        <ul>
+          <li><a href="javascript:void(0)" onclick="openNewsHub()">Blog</a></li>
+          <li><a href="javascript:void(0)" onclick="openHardwareShowcase()">Hardware</a></li>
+          <li><a href="javascript:void(0)" onclick="openToolsSuite()">Careers</a></li>
+          <li><a href="javascript:void(0)" onclick="openNewsHub()">Press</a></li>
+          <li><a href="mailto:hello@nexos.example">Contact</a></li>
+        </ul>
+      </div>
+      <div class="ft-col">
+        <h4>Legal</h4>
+        <ul>
+          <li><a href="#">Privacy Policy</a></li>
+          <li><a href="#">Terms of Service</a></li>
+          <li><a href="#">Cookie Policy</a></li>
+          <li><a href="#">Licences</a></li>
+          <li><a href="#">Security</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Middle: app store badges + socials -->
+    <div class="ft-mid">
+      <div class="ft-apps">
+        <a href="javascript:void(0)" class="ft-app-badge" onclick="openAppMarket()"><span>🍎</span> App Store</a>
+        <a href="javascript:void(0)" class="ft-app-badge" onclick="openAppMarket()"><span>🤖</span> Google Play</a>
+        <a href="javascript:void(0)" class="ft-app-badge" onclick="openVideoHub()"><span>🪟</span> Windows</a>
+        <a href="javascript:void(0)" class="ft-app-badge" onclick="openVideoHub()"><span>🐧</span> Linux</a>
+      </div>
+      <div class="ft-socials">
+        <a class="ft-soc" href="#" title="X">𝕏</a>
+        <a class="ft-soc" href="#" title="GitHub">⌨</a>
+        <a class="ft-soc" href="#" title="LinkedIn">in</a>
+        <a class="ft-soc" href="javascript:void(0)" onclick="openVideoHub()" title="YouTube">▶</a>
+        <a class="ft-soc" href="#" title="Discord">💬</a>
+      </div>
+    </div>
+
+    <!-- Bottom: copyright + legal links -->
+    <div class="ft-bottom">
+      <div class="ft-copy">Copyright © 2026 AceNova, Inc. All rights reserved.</div>
+      <div class="ft-legal">
+        <a href="#">Privacy</a>
+        <a href="#">Terms</a>
+        <a href="#">Cookies</a>
+        <a href="#">Accessibility</a>
+      </div>
+      <div class="ft-region">🌍 United Kingdom — English</div>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ── LOADER: macOS boot style ── */
+(function(){
+  var bar=document.getElementById('ld-bar');
+  var ld=document.getElementById('loader');
+  var p=0;
+  // fast fill then slow near end — exactly like macOS
+  var speeds=[18,16,14,12,10,8,6,4,3,2,1.5,1];
+  var si=0;
+  function tick(){
+    var spd=speeds[Math.min(si,speeds.length-1)];
+    p+=Math.random()*spd+spd*.3;
+    if(p>98)p=98;
+    bar.style.width=p+'%';
+    si++;
+    if(p<98){setTimeout(tick,90+Math.random()*60);}
+  }
+  tick();
+  // finish after 2.5s
+  setTimeout(function(){
+    bar.style.transition='width .3s ease';
+    bar.style.width='100%';
+    setTimeout(function(){
+      ld.classList.add('out');
+      setTimeout(function(){ld.style.display='none';},1000);
+    },400);
+  },2500);
+})();
+
+/* ── CURSOR ── */
+var cd=document.getElementById('cur-dot'),cr=document.getElementById('cur-ring');
+var mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',function(e){mx=e.clientX;my=e.clientY;cd.style.left=mx+'px';cd.style.top=my+'px';});
+(function loop(){rx+=(mx-rx)*.1;ry+=(my-ry)*.1;cr.style.left=rx+'px';cr.style.top=ry+'px';requestAnimationFrame(loop);})();
+document.querySelectorAll('a,button,.price-card,.tc,.feat-item,.spec-row,.ft-app-badge,.ios-toggle').forEach(function(el){
+  el.addEventListener('mouseenter',function(){document.body.classList.add('ch');});
+  el.addEventListener('mouseleave',function(){document.body.classList.remove('ch');});
+});
+document.addEventListener('mousedown',function(){document.body.classList.add('cc');});
+document.addEventListener('mouseup',function(){document.body.classList.remove('cc');});
+
+/* ── THEME ── */
+function toggleTheme(cb){
+  var light=cb.checked;
+  document.documentElement.setAttribute('data-theme',light?'light':'dark');
+  localStorage.setItem('nexos_theme',light?'light':'dark');
+}
+(function(){
+  var t=localStorage.getItem('nexos_theme');
+  if(t==='light'){
+    document.documentElement.setAttribute('data-theme','light');
+    document.getElementById('themeChk').checked=true;
+  }
+})();
+
+/* ── NAV ── */
+window.addEventListener('scroll',function(){
+  document.getElementById('mainNav').classList.toggle('scrolled',window.scrollY>40);
+},{passive:true});
+
+/* ── SCROLL PROGRESS ── */
+window.addEventListener('scroll',function(){
+  var h=document.documentElement.scrollHeight-window.innerHeight;
+  document.getElementById('sprog').style.width=(h>0?window.scrollY/h*100:0)+'%';
+},{passive:true});
+
+/* ── SCROLL REVEAL ── */
+var obs=new IntersectionObserver(function(entries){
+  entries.forEach(function(e){if(e.isIntersecting)e.target.classList.add('in');});
+},{threshold:.1,rootMargin:'0px 0px -55px 0px'});
+document.querySelectorAll('.sr').forEach(function(el){obs.observe(el);});
+</script>
+<!-- Skip Link -->
+<a href="#hero" class="skip-link">
+  Skip to Main Content
+</a>
+
+<!-- Screen Reader Announcer -->
+<div
+  id="sr-announcer"
+  aria-live="polite"
+  aria-atomic="true"
+  class="sr-only">
+</div>
+
+<!-- Reading Mask -->
+<div id="reading-mask"></div>
+
+<!-- Accessibility Extras -->
+<div id="a11y-extras" style="display:none;">
+  <button onclick="toggleReadingMask()">
+    Reading Mask
+  </button>
+
+  <button onclick="readPage()">
+    Read Page
+  </button>
+
+  <button onclick="stopReading()">
+    Stop Reading
+  </button>
+
+  <button onclick="toggleSeizureSafe()">
+    Seizure Safe Mode
+
+    
+
+  </button>
+</div>
+
+<!-- ══ NEWS HUB — MSN-inspired personalized content popup, "Download Free" ══ -->
+<div id="newshub-overlay" class="nh-overlay">
+  <div class="nh-backdrop" onclick="closeNewsHub()"></div>
+  <div class="nh-shell">
+    <div class="nh-topbar">
+      <div class="nh-brand"><span class="nh-dot"></span>ACENOVA UPDATES</div>
+      <div class="nh-cats" id="nhCats"></div>
+      <button class="nh-close" onclick="closeNewsHub()" aria-label="Close">✕</button>
+    </div>
+    <div class="nh-body" id="nhBody">
+      <div class="nh-hero-card" id="nhHero"></div>
+      <div class="nh-layout">
+        <div class="nh-grid" id="nhGrid"></div>
+        <aside class="nh-sidebar">
+          <div class="nh-sidebar-title">Trending Topics</div>
+          <div class="nh-trend-list" id="nhTrendList"></div>
+          <div class="nh-sidebar-title" style="margin-top:2rem;">Quick Links</div>
+          <div class="nh-quick-links" id="nhQuickLinks"></div>
+        </aside>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SITE BUILDER — Wix-inspired showcase popup, "Watch the film" ══ -->
+<div id="sitebuilder-overlay" class="sb-overlay">
+  <div class="sb-backdrop" onclick="closeSiteBuilder()"></div>
+  <div class="sb-shell">
+    <div class="sb-topbar">
+      <div class="sb-brand"><span class="sb-dot"></span>ACENOVA SITES</div>
+      <button class="sb-close" onclick="closeSiteBuilder()" aria-label="Close">✕</button>
+    </div>
+    <div class="sb-body">
+      <div class="sb-hero">
+        <div class="sb-hero-text">
+          <span class="sb-eyebrow">Build in minutes</span>
+          <h2>A website that builds itself around you.</h2>
+          <p>Pick a template, drop in your content, and NexOS Sites handles layout, spacing, and responsiveness automatically — no code required.</p>
+          <button class="sb-cta" onclick="sbPulse(this)">✨ Start Building — Free</button>
+        </div>
+        <div class="sb-hero-mock" id="sbHeroMock"></div>
+      </div>
+      <div class="sb-section-title">Choose a starting template</div>
+      <div class="sb-template-grid" id="sbTemplateGrid"></div>
+      <div class="sb-feature-row" id="sbFeatureRow"></div>
+      <div class="sb-section-title" style="margin-top:2.5rem;">Choose a plan</div>
+      <div class="sb-pricing-row" id="sbPricingRow"></div>
+    </div>
+  </div>
+</div>
+
+<style>
+/* ══ NEWS HUB ══ */
+.nh-overlay{position:fixed;inset:0;z-index:220000;display:grid;place-items:center;padding:clamp(.5rem,2vw,1.5rem);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .5s cubic-bezier(.23,1,.32,1),visibility .5s;}
+.nh-overlay.open{opacity:1;visibility:visible;pointer-events:auto;}
+.nh-backdrop{position:absolute;inset:0;background:rgba(2,3,6,.96);}
+.nh-shell{position:relative;z-index:2;width:min(1400px,98vw);height:min(920px,95vh);overflow:hidden;border-radius:26px;border:1px solid rgba(255,255,255,.1);background:#0a0c10;box-shadow:0 60px 180px rgba(0,0,0,.8);color:#fff;display:flex;flex-direction:column;transform:translateY(34px) scale(.94);opacity:0;transition:transform .8s cubic-bezier(.34,1.56,.64,1),opacity .55s ease;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display',sans-serif;}
+.nh-overlay.open .nh-shell{transform:none;opacity:1;}
+.nh-topbar{display:flex;align-items:center;gap:1.5rem;padding:1.1rem 1.75rem;border-bottom:1px solid rgba(255,255,255,.08);flex-shrink:0;}
+.nh-brand{font-weight:800;letter-spacing:-.02em;font-size:.92rem;display:flex;align-items:center;gap:.6rem;flex-shrink:0;}
+.nh-dot{width:9px;height:9px;border-radius:50%;background:#0071e3;box-shadow:0 0 14px #0071e3;animation:nhDotPulse 1.6s ease-in-out infinite;}
+@keyframes nhDotPulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.5;transform:scale(1.3);}}
+.nh-cats{flex:1;display:flex;gap:.5rem;overflow-x:auto;}
+.nh-cat-chip{padding:7px 16px;border-radius:99px;border:1px solid rgba(255,255,255,.12);background:transparent;color:rgba(255,255,255,.6);font-size:.78rem;font-weight:600;cursor:pointer;font-family:inherit;transition:all .2s;white-space:nowrap;}
+.nh-cat-chip:hover{color:#fff;}
+.nh-cat-chip.active{background:#0071e3;border-color:#0071e3;color:#fff;}
+.nh-close{width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.15);background:rgba(30,34,44,.9);color:#fff;cursor:pointer;font-size:.95rem;transition:.3s cubic-bezier(.34,1.56,.64,1);flex-shrink:0;}
+.nh-close:hover{transform:rotate(90deg) scale(1.08);background:#fff;color:#000;}
+.nh-body{flex:1;min-height:0;overflow-y:auto;padding:1.75rem clamp(1.25rem,3vw,2.5rem);}
+.nh-body::-webkit-scrollbar{width:6px;}
+.nh-body::-webkit-scrollbar-thumb{background:rgba(255,255,255,.18);border-radius:99px;}
+.nh-hero-card{position:relative;border-radius:20px;overflow:hidden;min-height:280px;margin-bottom:2rem;display:flex;align-items:flex-end;opacity:0;transform:translateY(16px);animation:nhIn .6s cubic-bezier(.23,1,.32,1) forwards;}
+@keyframes nhIn{to{opacity:1;transform:none;}}
+.nh-hero-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.05);transition:transform 8s ease;}
+.nh-hero-card:hover img{transform:scale(1.12);}
+.nh-hero-card::after{content:'';position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.85),transparent 60%);}
+.nh-hero-content{position:relative;z-index:1;padding:2rem;max-width:640px;}
+.nh-hero-tag{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:#67e8f9;}
+.nh-hero-content h2{font-size:clamp(1.4rem,2.8vw,2rem);font-weight:800;letter-spacing:-.02em;margin:.5rem 0 .4rem;text-shadow:0 4px 20px rgba(0,0,0,.5);}
+.nh-hero-content p{font-size:.85rem;color:rgba(255,255,255,.7);}
+.nh-layout{display:grid;grid-template-columns:1fr 280px;gap:2rem;align-items:start;}
+.nh-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1.25rem;}
+.nh-sidebar{position:sticky;top:0;}
+.nh-sidebar-title{font-size:.82rem;font-weight:800;letter-spacing:-.01em;margin-bottom:1rem;}
+.nh-trend-list{display:flex;flex-direction:column;gap:.15rem;}
+.nh-trend-item{display:flex;align-items:baseline;gap:.7rem;padding:.65rem 0;border-bottom:1px solid rgba(255,255,255,.06);opacity:0;transform:translateX(14px);animation:nhSideIn .45s cubic-bezier(.23,1,.32,1) forwards;cursor:pointer;transition:padding-left .2s;}
+.nh-trend-item:hover{padding-left:.4rem;}
+@keyframes nhSideIn{to{opacity:1;transform:none;}}
+.nh-trend-num{font-size:1.1rem;font-weight:800;color:rgba(255,255,255,.2);flex-shrink:0;width:20px;}
+.nh-trend-text{font-size:.8rem;font-weight:600;line-height:1.4;}
+.nh-trend-sub{font-size:.68rem;color:rgba(255,255,255,.4);margin-top:.15rem;}
+.nh-quick-links{display:flex;flex-direction:column;gap:.5rem;}
+.nh-quick-link{padding:10px 14px;border-radius:12px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);font-size:.78rem;font-weight:600;color:rgba(255,255,255,.7);cursor:pointer;transition:all .2s;opacity:0;transform:translateX(14px);animation:nhSideIn .45s cubic-bezier(.23,1,.32,1) forwards;}
+.nh-quick-link:hover{background:rgba(0,113,227,.12);border-color:rgba(0,113,227,.4);color:#fff;}
+@media(max-width:920px){.nh-layout{grid-template-columns:1fr;}.nh-sidebar{position:static;}}
+.nh-card{border-radius:16px;overflow:hidden;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);cursor:pointer;opacity:0;transform:translateY(16px);animation:nhIn .5s cubic-bezier(.23,1,.32,1) forwards;transition:transform .25s,border-color .25s;}
+.nh-card:hover{transform:translateY(-5px);border-color:rgba(0,113,227,.4);}
+.nh-card-img{position:relative;height:150px;overflow:hidden;}
+.nh-card-img img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s ease;}
+.nh-card:hover .nh-card-img img{transform:scale(1.08);}
+.nh-card-cat{position:absolute;top:.6rem;left:.6rem;padding:3px 10px;border-radius:99px;background:rgba(0,0,0,.6);backdrop-filter:blur(6px);font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;}
+.nh-card-body{padding:1rem;}
+.nh-card-title{font-size:.9rem;font-weight:700;line-height:1.4;margin-bottom:.5rem;}
+.nh-card-meta{font-size:.7rem;color:rgba(255,255,255,.4);}
+
+/* ══ SITE BUILDER ══ */
+.sb-overlay{position:fixed;inset:0;z-index:220001;display:grid;place-items:center;padding:clamp(.5rem,2vw,1.5rem);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .5s cubic-bezier(.23,1,.32,1),visibility .5s;}
+.sb-overlay.open{opacity:1;visibility:visible;pointer-events:auto;}
+.sb-backdrop{position:absolute;inset:0;background:rgba(2,3,6,.96);}
+.sb-shell{position:relative;z-index:2;width:min(1400px,98vw);height:min(920px,95vh);overflow:hidden;border-radius:26px;border:1px solid rgba(255,255,255,.1);background:#0a0c10;box-shadow:0 60px 180px rgba(0,0,0,.8);color:#fff;display:flex;flex-direction:column;transform:translateY(34px) scale(.94);opacity:0;transition:transform .8s cubic-bezier(.34,1.56,.64,1),opacity .55s ease;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display',sans-serif;}
+.sb-overlay.open .sb-shell{transform:none;opacity:1;}
+.sb-topbar{display:flex;align-items:center;justify-content:space-between;padding:1.1rem 1.75rem;border-bottom:1px solid rgba(255,255,255,.08);flex-shrink:0;}
+.sb-brand{font-weight:800;letter-spacing:-.02em;font-size:.92rem;display:flex;align-items:center;gap:.6rem;}
+.sb-dot{width:9px;height:9px;border-radius:50%;background:#a855f7;box-shadow:0 0 14px #a855f7;animation:nhDotPulse 1.6s ease-in-out infinite;}
+.sb-close{width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.15);background:rgba(30,34,44,.9);color:#fff;cursor:pointer;font-size:.95rem;transition:.3s cubic-bezier(.34,1.56,.64,1);}
+.sb-close:hover{transform:rotate(90deg) scale(1.08);background:#fff;color:#000;}
+.sb-body{flex:1;min-height:0;overflow-y:auto;padding:1.75rem clamp(1.25rem,3vw,2.5rem);}
+.sb-body::-webkit-scrollbar{width:6px;}
+.sb-body::-webkit-scrollbar-thumb{background:rgba(255,255,255,.18);border-radius:99px;}
+.sb-hero{display:grid;grid-template-columns:1fr 1fr;gap:2.5rem;align-items:center;margin-bottom:2.5rem;}
+.sb-eyebrow{font-size:.7rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#c084fc;opacity:0;transform:translateY(14px);animation:nhIn .6s ease .05s forwards;}
+.sb-hero-text h2{font-size:clamp(1.7rem,3.2vw,2.6rem);font-weight:800;letter-spacing:-.03em;margin:.6rem 0 1rem;line-height:1.05;opacity:0;transform:translateY(14px);animation:nhIn .6s ease .12s forwards;}
+.sb-hero-text p{font-size:.92rem;color:rgba(255,255,255,.6);line-height:1.7;margin-bottom:1.5rem;opacity:0;transform:translateY(14px);animation:nhIn .6s ease .2s forwards;}
+.sb-cta{padding:13px 28px;border-radius:99px;background:linear-gradient(90deg,#a855f7,#6366f1);color:#fff;font-weight:700;font-size:.88rem;border:none;cursor:pointer;font-family:inherit;transition:all .3s cubic-bezier(.34,1.56,.64,1);opacity:0;transform:translateY(14px);animation:nhIn .6s ease .28s forwards;}
+.sb-cta:hover{transform:translateY(-3px) scale(1.03);box-shadow:0 16px 40px rgba(168,85,247,.4);}
+.sb-cta.pulsed{animation:sbPulseKf .5s ease;}
+@keyframes sbPulseKf{0%{box-shadow:0 0 0 0 rgba(168,85,247,.7);}100%{box-shadow:0 0 0 20px rgba(168,85,247,0);}}
+.sb-hero-mock{position:relative;border-radius:20px;overflow:hidden;aspect-ratio:5/4;box-shadow:0 40px 100px rgba(0,0,0,.6);opacity:0;transform:scale(.92);animation:sbMockIn .7s cubic-bezier(.34,1.56,.64,1) .2s forwards;background:linear-gradient(150deg,#a855f7,#6366f1,#0071e3);}
+@keyframes sbMockIn{to{opacity:1;transform:none;}}
+.sb-hero-mock::before{content:'';position:absolute;inset:0;background:
+  radial-gradient(circle at 20% 20%, rgba(255,255,255,.3), transparent 40%),
+  radial-gradient(circle at 80% 70%, rgba(255,255,255,.15), transparent 45%);}
+.sb-hero-mock-bar{position:absolute;top:14px;left:14px;right:14px;height:22px;border-radius:6px;background:rgba(255,255,255,.15);display:flex;align-items:center;padding:0 8px;gap:5px;}
+.sb-hero-mock-bar span{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.5);}
+.sb-section-title{font-size:.95rem;font-weight:800;letter-spacing:-.01em;margin-bottom:1.1rem;}
+.sb-template-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:1.1rem;margin-bottom:2.5rem;}
+.sb-template-card{border-radius:16px;overflow:hidden;border:1px solid rgba(255,255,255,.1);cursor:pointer;opacity:0;transform:translateY(16px);animation:nhIn .5s cubic-bezier(.23,1,.32,1) forwards;transition:transform .25s,border-color .25s;}
+.sb-template-card:hover{transform:translateY(-5px);border-color:rgba(168,85,247,.4);}
+.sb-template-preview{height:150px;position:relative;overflow:hidden;}
+.sb-template-preview .sb-tp-bar{position:absolute;top:10px;left:10px;right:10px;height:6px;border-radius:3px;background:rgba(255,255,255,.35);}
+.sb-template-preview .sb-tp-block{position:absolute;left:10px;right:10px;border-radius:5px;background:rgba(255,255,255,.22);}
+.sb-template-info{padding:.85rem 1rem;}
+.sb-template-name{font-size:.82rem;font-weight:700;}
+.sb-template-cat{font-size:.7rem;color:rgba(255,255,255,.45);}
+.sb-feature-row{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;}
+.sb-feature-card{padding:1.4rem;border-radius:16px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.02);opacity:0;transform:translateY(16px);animation:nhIn .5s cubic-bezier(.23,1,.32,1) forwards;}
+.sb-feature-icon{font-size:1.4rem;margin-bottom:.6rem;display:block;}
+.sb-feature-card h4{font-size:.85rem;font-weight:700;margin-bottom:.4rem;}
+.sb-feature-card p{font-size:.76rem;color:rgba(255,255,255,.5);line-height:1.55;}
+.sb-pricing-row{display:grid;grid-template-columns:repeat(3,1fr);gap:1.1rem;}
+.sb-price-card{padding:1.75rem;border-radius:18px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.02);opacity:0;transform:translateY(16px);animation:nhIn .5s cubic-bezier(.23,1,.32,1) forwards;transition:transform .25s,border-color .25s;}
+.sb-price-card:hover{transform:translateY(-5px);}
+.sb-price-card.featured{border-color:#a855f7;background:linear-gradient(160deg,rgba(168,85,247,.1),rgba(255,255,255,.02));position:relative;}
+.sb-price-badge{position:absolute;top:-11px;left:50%;transform:translateX(-50%);padding:3px 12px;border-radius:99px;background:#a855f7;font-size:.65rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;}
+.sb-price-name{font-size:.85rem;font-weight:700;color:rgba(255,255,255,.6);}
+.sb-price-amount{font-size:2rem;font-weight:800;letter-spacing:-.03em;margin:.5rem 0 1rem;}
+.sb-price-amount span{font-size:.85rem;font-weight:600;color:rgba(255,255,255,.4);}
+.sb-price-feats{list-style:none;display:flex;flex-direction:column;gap:.5rem;margin-bottom:1.3rem;}
+.sb-price-feats li{font-size:.78rem;color:rgba(255,255,255,.65);}
+.sb-price-feats li::before{content:'✓ ';color:#34d399;font-weight:800;}
+.sb-price-btn{width:100%;padding:10px;border-radius:99px;background:rgba(255,255,255,.08);color:#fff;font-weight:700;font-size:.82rem;border:none;cursor:pointer;font-family:inherit;transition:all .25s;}
+.sb-price-card.featured .sb-price-btn{background:#a855f7;}
+.sb-price-btn:hover{transform:translateY(-2px);}
+
+@media(max-width:820px){.sb-hero{grid-template-columns:1fr;}.sb-feature-row{grid-template-columns:1fr 1fr;}}
+</style>
+
+<script>
+/* ══ NEWS HUB engine (MSN-inspired) — independent, new addition only ══ */
+(function(){
+  var cats = ['For You','Technology','Design','Business','Lifestyle','Culture','Science'];
+  var activeCat = 'For You';
+  var stories = [
+    {cat:'Technology', title:'Inside the display pipeline built for gaming, film, and everyday clarity', meta:'AceNova  Editorial · 4 min read', img:'https://images.unsplash.com/photo-1587202372634-32705e3bf49c?w=900&q=80', hero:true},
+    {cat:'Design', title:'Why premium interfaces are moving toward glass, grain, and depth', meta:'AceNova Editorial · 3 min read', img:'https://images.unsplash.com/photo-1542751371-adc38448a05e?w=700&q=80'},
+    {cat:'Technology', title:'What actually makes a refresh rate feel smooth to the human eye', meta:'AceNova Editorial · 5 min read', img:'https://images.unsplash.com/photo-1746981000074-f51024bc20df?fm=jpg&q=70&w=900&auto=format&fit=crop'},
+    {cat:'Business', title:'The quiet shift toward cross-platform software subscriptions', meta:'AceNova Editorial · 6 min read', img:'https://images.unsplash.com/photo-1761165308084-392672e8e7cf?fm=jpg&q=70&w=900&auto=format&fit=crop'},
+    {cat:'Lifestyle', title:'How ambient sound design changed the way we work from home', meta:'AceNova Editorial · 4 min read', img:'https://images.unsplash.com/photo-1587202372634-32705e3bf49c?w=900&q=80'},
+    {cat:'Design', title:'A short history of dark mode, and why it never really went away', meta:'AceNova Editorial · 3 min read', img:'https://images.unsplash.com/photo-1542751371-adc38448a05e?w=700&q=80'},
+    {cat:'Technology', title:'Inside the tradeoffs between OLED, Mini-LED, and QD-OLED panels', meta:'AceNova Editorial · 7 min read', img:'https://images.unsplash.com/photo-1746981000074-f51024bc20df?fm=jpg&q=70&w=900&auto=format&fit=crop'},
+    {cat:'Business', title:'What "high-end" actually means when every brand claims it', meta:'AceNova Editorial · 5 min read', img:'https://images.unsplash.com/photo-1761165308084-392672e8e7cf?fm=jpg&q=70&w=900&auto=format&fit=crop'},
+    {cat:'Culture', title:'Why interface sound design became a discipline of its own', meta:'AceNova Editorial · 4 min read', img:'https://images.unsplash.com/photo-1542751371-adc38448a05e?w=700&q=80'},
+    {cat:'Science', title:'The physics of why bigger fans can actually run quieter', meta:'AceNova Editorial · 6 min read', img:'https://images.unsplash.com/photo-1587202372634-32705e3bf49c?w=900&q=80'},
+    {cat:'Culture', title:'How keyboard sound became a genre of content on its own', meta:'AceNova Editorial · 3 min read', img:'https://images.unsplash.com/photo-1746981000074-f51024bc20df?fm=jpg&q=70&w=900&auto=format&fit=crop'},
+    {cat:'Science', title:'Why colour accuracy is measured in Delta-E, and what it means', meta:'AceNova Editorial · 5 min read', img:'https://images.unsplash.com/photo-1761165308084-392672e8e7cf?fm=jpg&q=70&w=900&auto=format&fit=crop'},
+    {cat:'Design', title:'The return of skeuomorphism, and why it never fully left', meta:'AceNova Editorial · 4 min read', img:'https://images.unsplash.com/photo-1587202372634-32705e3bf49c?w=900&q=80'},
+    {cat:'Business', title:'Why more software companies are building their own hardware', meta:'AceNova Editorial · 6 min read', img:'https://images.unsplash.com/photo-1542751371-adc38448a05e?w=700&q=80'},
+    {cat:'Lifestyle', title:'The rise of the "quiet desk" setup, and what drives it', meta:'AceNova Editorial · 3 min read', img:'https://images.unsplash.com/photo-1746981000074-f51024bc20df?fm=jpg&q=70&w=900&auto=format&fit=crop'},
+    {cat:'Technology', title:'A practical guide to choosing between 120Hz and 240Hz', meta:'AceNova Editorial · 5 min read', img:'https://images.unsplash.com/photo-1761165308084-392672e8e7cf?fm=jpg&q=70&w=900&auto=format&fit=crop'}
+  ];
+  var built = false;
+
+  function buildCats(){
+    document.getElementById('nhCats').innerHTML = cats.map(function(c){
+      return '<button type="button" class="nh-cat-chip'+(activeCat===c?' active':'')+'" onclick="nhFilterCat(\''+c+'\')">'+c+'</button>';
+    }).join('');
+  }
+  function render(){
+    var hero = stories.filter(function(s){ return s.hero; })[0];
+    document.getElementById('nhHero').innerHTML =
+      '<img src="'+hero.img+'" alt="" loading="lazy">'+
+      '<div class="nh-hero-content"><span class="nh-hero-tag">'+hero.cat+' · Featured</span><h2>'+hero.title+'</h2><p>'+hero.meta+'</p></div>';
+
+    var filtered = activeCat==='For You' ? stories.filter(function(s){return !s.hero;}) : stories.filter(function(s){ return s.cat===activeCat && !s.hero; });
+    document.getElementById('nhGrid').innerHTML = filtered.map(function(s,i){
+      return '<div class="nh-card" style="animation-delay:'+(i*.05)+'s">'+
+        '<div class="nh-card-img"><span class="nh-card-cat">'+s.cat+'</span><img src="'+s.img+'" alt="" loading="lazy"></div>'+
+        '<div class="nh-card-body"><div class="nh-card-title">'+s.title+'</div><div class="nh-card-meta">'+s.meta+'</div></div>'+
+      '</div>';
+    }).join('');
+  }
+
+  var trends = [
+    ['Refresh rate wars', '12.4K discussing'],
+    ['Quiet cooling design', '8.1K discussing'],
+    ['Cross-platform play', '6.7K discussing'],
+    ['Ambient sound design', '5.2K discussing'],
+    ['Dark mode, revisited', '4.9K discussing'],
+    ['On-device AI', '4.3K discussing']
+  ];
+  var quickLinks = ['Weather', 'Market Watch', 'Sports Scores', 'Horoscopes'];
+
+  function renderSidebar(){
+    document.getElementById('nhTrendList').innerHTML = trends.map(function(t,i){
+      return '<div class="nh-trend-item" style="animation-delay:'+(i*.06)+'s" onclick="nhFilterCat(\'For You\')">'+
+        '<span class="nh-trend-num">'+(i+1)+'</span>'+
+        '<div><div class="nh-trend-text">'+t[0]+'</div><div class="nh-trend-sub">'+t[1]+'</div></div>'+
+      '</div>';
+    }).join('');
+    document.getElementById('nhQuickLinks').innerHTML = quickLinks.map(function(l,i){
+      return '<div class="nh-quick-link" style="animation-delay:'+(.3+i*.06)+'s">'+l+'</div>';
+    }).join('');
+  }
+
+  window.nhFilterCat = function(c){ activeCat = c; buildCats(); render(); };
+
+  window.openNewsHub = function(){
+    if(!built){ built = true; buildCats(); render(); renderSidebar(); }
+    document.getElementById('newshub-overlay').classList.add('open');
+  };
+  window.closeNewsHub = function(){
+    document.getElementById('newshub-overlay').classList.remove('open');
+  };
+  document.addEventListener('keydown', function(e){
+    if(e.key!=='Escape') return;
+    var el=document.getElementById('newshub-overlay');
+    if(el && el.classList.contains('open')) closeNewsHub();
+  });
+})();
+
+/* ══ SITE BUILDER engine (Wix-inspired) — independent, new addition only ══ */
+(function(){
+  var templates = [
+    {name:'Studio Portfolio', cat:'Creative', c1:'#a855f7', c2:'#6366f1'},
+    {name:'Local Restaurant', cat:'Business', c1:'#f97316', c2:'#ef4444'},
+    {name:'Personal Blog', cat:'Writing', c1:'#0071e3', c2:'#22d3ee'},
+    {name:'Online Store', cat:'Commerce', c1:'#ec4899', c2:'#f97316'},
+    {name:'Consulting Firm', cat:'Business', c1:'#6366f1', c2:'#0071e3'},
+    {name:'Photography', cat:'Creative', c1:'#14b8a6', c2:'#22d3ee'},
+    {name:'Fitness Studio', cat:'Wellness', c1:'#22c55e', c2:'#14b8a6'},
+    {name:'Music Artist', cat:'Creative', c1:'#eab308', c2:'#ec4899'}
+  ];
+  var features = [
+    {icon:'🎨', title:'Drag & Drop Editor', text:'Move any element anywhere on the page — everything else adjusts automatically.'},
+    {icon:'📱', title:'Auto-Responsive', text:'Every template adapts to phone, tablet, and desktop without extra work.'},
+    {icon:'⚡', title:'Fast by Default', text:'Optimised images and code out of the box, no plugins required.'},
+    {icon:'🔒', title:'Free Hosting & SSL', text:'Your site goes live instantly with security built in from day one.'}
+  ];
+  var built = false;
+
+  function build(){
+    if(built) return;
+    built = true;
+    document.getElementById('sbHeroMock').innerHTML = '<div class="sb-hero-mock-bar"><span></span><span></span><span></span></div>';
+    document.getElementById('sbTemplateGrid').innerHTML = templates.map(function(t,i){
+      var grad = 'linear-gradient(150deg,'+t.c1+','+t.c2+')';
+      return '<div class="sb-template-card" style="animation-delay:'+(i*.04)+'s" onclick="sbSelectTemplate(this,\''+t.name+'\')">'+
+        '<div class="sb-template-preview" style="background:'+grad+'"><div class="sb-tp-bar"></div><div class="sb-tp-block" style="top:26px;height:34px;background:rgba(255,255,255,.15)"></div><div class="sb-tp-block" style="top:70px;height:14px;width:60%;"></div><div class="sb-tp-block" style="top:92px;height:14px;width:40%;"></div></div>'+
+        '<div class="sb-template-info"><div class="sb-template-name">'+t.name+'</div><div class="sb-template-cat">'+t.cat+'</div></div>'+
+      '</div>';
+    }).join('');
+    document.getElementById('sbFeatureRow').innerHTML = features.map(function(f,i){
+      return '<div class="sb-feature-card" style="animation-delay:'+(i*.05)+'s"><span class="sb-feature-icon">'+f.icon+'</span><h4>'+f.title+'</h4><p>'+f.text+'</p></div>';
+    }).join('');
+    var plans = [
+      {name:'Starter', price:'Free', per:'', feats:['1 site','NexOS subdomain','Basic templates','Community support'], cta:'Start Free'},
+      {name:'Pro', price:'$12', per:'/mo', feats:['5 sites','Custom domain','All templates','Priority support','Remove branding'], cta:'Start Pro Trial', featured:true},
+      {name:'Business', price:'$29', per:'/mo', feats:['Unlimited sites','Team seats','Advanced analytics','Dedicated support'], cta:'Contact Sales'}
+    ];
+    document.getElementById('sbPricingRow').innerHTML = plans.map(function(p,i){
+      return '<div class="sb-price-card'+(p.featured?' featured':'')+'" style="animation-delay:'+(i*.06)+'s">'+
+        (p.featured?'<span class="sb-price-badge">Most Popular</span>':'')+
+        '<div class="sb-price-name">'+p.name+'</div>'+
+        '<div class="sb-price-amount">'+p.price+'<span>'+p.per+'</span></div>'+
+        '<ul class="sb-price-feats">'+p.feats.map(function(f){return '<li>'+f+'</li>';}).join('')+'</ul>'+
+        '<button class="sb-price-btn" onclick="sbPulse(this)">'+p.cta+'</button>'+
+      '</div>';
+    }).join('');
+  }
+
+  window.sbSelectTemplate = function(el, name){
+    document.querySelectorAll('.sb-template-card').forEach(function(c){ c.style.outline='none'; });
+    el.style.outline = '2px solid #a855f7';
+    var cta = document.querySelector('.sb-cta');
+    cta.textContent = '✨ Start With "'+name+'"';
+  };
+  window.sbPulse = function(btn){
+    btn.classList.remove('pulsed'); void btn.offsetWidth; btn.classList.add('pulsed');
+  };
+
+  window.openSiteBuilder = function(){
+    build();
+    document.getElementById('sitebuilder-overlay').classList.add('open');
+  };
+  window.closeSiteBuilder = function(){
+    document.getElementById('sitebuilder-overlay').classList.remove('open');
+  };
+  document.addEventListener('keydown', function(e){
+    if(e.key!=='Escape') return;
+    var el=document.getElementById('sitebuilder-overlay');
+    if(el && el.classList.contains('open')) closeSiteBuilder();
+  });
+})();
+</script>
+
+<!-- ══ VIDEO HUB — YouTube-inspired showcase for "Download for Free" ══ -->
+<div id="videohub-overlay" class="vh-overlay">
+  <div class="vh-backdrop" onclick="closeVideoHub()"></div>
+  <div class="vh-shell">
+    <div class="vh-topbar">
+      <div class="vh-brand"><span class="vh-dot"></span>ACENOVA PLAY</div>
+      <div class="vh-search-wrap">
+        <span>🔍</span>
+        <input type="text" id="vhSearchInput" class="vh-search-input" placeholder="Search videos…" oninput="vhSearch(this.value)">
+      </div>
+      <button class="vh-close" onclick="closeVideoHub()" aria-label="Close">✕</button>
+    </div>
+    <div class="vh-cat-row" id="vhCatRow"></div>
+    <div class="vh-body" id="vhBody">
+      <div class="vh-hero" id="vhHero"></div>
+      <div class="vh-shorts-title">Shorts</div>
+      <div class="vh-shorts-row" id="vhShortsRow"></div>
+      <div class="vh-section-title">Recommended</div>
+      <div class="vh-grid" id="vhGrid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ APP MARKET — App Store-inspired catalog for "View all features" ══ -->
+<div id="appmarket-overlay" class="am2-overlay">
+  <div class="am2-backdrop" onclick="closeAppMarket()"></div>
+  <div class="am2-shell">
+    <div class="am2-topbar">
+      <div class="am2-brand"><span class="am2-dot"></span>ACENOVA FEATURES</div>
+      <div class="am2-search-wrap">
+        <span>🔍</span>
+        <input type="text" id="am2SearchInput" class="am2-search-input" placeholder="Search features…" oninput="am2Search(this.value)">
+      </div>
+      <button class="am2-close" onclick="closeAppMarket()" aria-label="Close">✕</button>
+    </div>
+    <div class="am2-tabs" id="am2Tabs"></div>
+    <div class="am2-body" id="am2Body">
+      <div class="am2-hero" id="am2Hero"></div>
+      <div class="am2-section-title">Editor's Picks</div>
+      <div class="am2-picks-row" id="am2PicksRow"></div>
+      <div class="am2-section-title">Top Charts</div>
+      <div class="am2-list" id="am2List"></div>
+    </div>
+  </div>
+</div>
+
+<style>
+/* ══ VIDEO HUB ══ */
+.vh-overlay{position:fixed;inset:0;z-index:230000;display:grid;place-items:center;padding:clamp(.5rem,2vw,1.5rem);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .5s cubic-bezier(.23,1,.32,1),visibility .5s;}
+.vh-overlay.open{opacity:1;visibility:visible;pointer-events:auto;}
+.vh-backdrop{position:absolute;inset:0;background:rgba(2,3,6,.96);}
+.vh-shell{position:relative;z-index:2;width:min(1480px,98vw);height:min(940px,96vh);overflow:hidden;border-radius:26px;border:1px solid rgba(255,255,255,.1);background:#0a0c10;box-shadow:0 60px 180px rgba(0,0,0,.8);color:#fff;display:flex;flex-direction:column;transform:translateY(34px) scale(.94);opacity:0;transition:transform .8s cubic-bezier(.34,1.56,.64,1),opacity .55s ease;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display',sans-serif;}
+.vh-overlay.open .vh-shell{transform:none;opacity:1;}
+.vh-topbar{display:flex;align-items:center;gap:1.5rem;padding:1.1rem 1.75rem;border-bottom:1px solid rgba(255,255,255,.08);flex-shrink:0;}
+.vh-brand{font-weight:800;letter-spacing:-.02em;font-size:.92rem;display:flex;align-items:center;gap:.6rem;flex-shrink:0;}
+.vh-dot{width:9px;height:9px;border-radius:50%;background:#ef4444;box-shadow:0 0 14px #ef4444;animation:vhDotPulse 1.6s ease-in-out infinite;}
+@keyframes vhDotPulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.5;transform:scale(1.3);}}
+.vh-search-wrap{flex:1;max-width:420px;display:flex;align-items:center;gap:.6rem;padding:10px 18px;border-radius:99px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);}
+.vh-search-input{flex:1;background:none;border:none;outline:none;color:#fff;font-size:.85rem;font-family:inherit;}
+.vh-search-input::placeholder{color:rgba(255,255,255,.4);}
+.vh-close{width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.15);background:rgba(30,34,44,.9);color:#fff;cursor:pointer;font-size:.95rem;transition:.3s cubic-bezier(.34,1.56,.64,1);flex-shrink:0;margin-left:auto;}
+.vh-close:hover{transform:rotate(90deg) scale(1.08);background:#fff;color:#000;}
+.vh-cat-row{display:flex;gap:.5rem;padding:.9rem 1.75rem;border-bottom:1px solid rgba(255,255,255,.06);overflow-x:auto;flex-shrink:0;}
+.vh-cat-chip{padding:7px 16px;border-radius:99px;border:1px solid rgba(255,255,255,.12);background:transparent;color:rgba(255,255,255,.6);font-size:.78rem;font-weight:600;cursor:pointer;font-family:inherit;transition:all .2s;white-space:nowrap;}
+.vh-cat-chip:hover{color:#fff;}
+.vh-cat-chip.active{background:#ef4444;border-color:#ef4444;color:#fff;}
+.vh-body{flex:1;min-height:0;overflow-y:auto;padding:1.75rem clamp(1.25rem,3vw,2.5rem);}
+.vh-body::-webkit-scrollbar{width:6px;}
+.vh-body::-webkit-scrollbar-thumb{background:rgba(255,255,255,.18);border-radius:99px;}
+.vh-hero{position:relative;border-radius:20px;overflow:hidden;min-height:300px;margin-bottom:2rem;display:flex;align-items:flex-end;opacity:0;transform:translateY(16px);animation:vhIn .6s cubic-bezier(.23,1,.32,1) forwards;cursor:pointer;}
+@keyframes vhIn{to{opacity:1;transform:none;}}
+.vh-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.05);transition:transform 8s ease;}
+.vh-hero:hover img{transform:scale(1.12);}
+.vh-hero::after{content:'';position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.88),transparent 65%);}
+.vh-hero-play{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:64px;height:64px;border-radius:50%;background:rgba(239,68,68,.9);display:flex;align-items:center;justify-content:center;font-size:1.4rem;z-index:2;transition:transform .3s cubic-bezier(.34,1.56,.64,1);}
+.vh-hero:hover .vh-hero-play{transform:translate(-50%,-50%) scale(1.15);}
+.vh-hero-content{position:relative;z-index:1;padding:2rem;max-width:640px;}
+.vh-hero-tag{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:#f87171;}
+.vh-hero-content h2{font-size:clamp(1.4rem,2.8vw,2rem);font-weight:800;letter-spacing:-.02em;margin:.5rem 0 .4rem;text-shadow:0 4px 20px rgba(0,0,0,.5);}
+.vh-hero-content p{font-size:.8rem;color:rgba(255,255,255,.65);}
+.vh-shorts-title{font-size:.9rem;font-weight:800;letter-spacing:-.01em;margin-bottom:1rem;}
+.vh-section-title{font-size:.9rem;font-weight:800;letter-spacing:-.01em;margin:2rem 0 1rem;}
+.vh-shorts-row{display:flex;gap:.9rem;overflow-x:auto;padding-bottom:.5rem;margin-bottom:1rem;}
+.vh-shorts-row::-webkit-scrollbar{height:5px;}
+.vh-shorts-row::-webkit-scrollbar-thumb{background:rgba(255,255,255,.18);border-radius:99px;}
+.vh-short-card{position:relative;flex-shrink:0;width:160px;aspect-ratio:9/16;border-radius:14px;overflow:hidden;cursor:pointer;opacity:0;transform:translateY(14px);animation:vhIn .45s cubic-bezier(.23,1,.32,1) forwards;transition:transform .25s;}
+.vh-short-card:hover{transform:translateY(-4px);}
+.vh-short-card img{width:100%;height:100%;object-fit:cover;display:block;}
+.vh-short-card::after{content:'';position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.85),transparent 45%);}
+.vh-short-badge{position:absolute;top:8px;right:8px;z-index:1;background:#ef4444;padding:2px 7px;border-radius:5px;font-size:.62rem;font-weight:800;}
+.vh-short-title{position:absolute;bottom:8px;left:8px;right:8px;z-index:1;font-size:.72rem;font-weight:700;line-height:1.3;}
+.vh-short-views{position:absolute;bottom:2px;left:8px;z-index:1;font-size:.62rem;color:rgba(255,255,255,.6);transform:translateY(20px);}
+.vh-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1.25rem;}
+.vh-card{border-radius:14px;overflow:hidden;cursor:pointer;opacity:0;transform:translateY(16px);animation:vhIn .5s cubic-bezier(.23,1,.32,1) forwards;}
+.vh-card-thumb{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;}
+.vh-card-thumb img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s ease;}
+.vh-card:hover .vh-card-thumb img{transform:scale(1.08);}
+.vh-card-dur{position:absolute;bottom:6px;right:6px;padding:2px 6px;border-radius:4px;background:rgba(0,0,0,.8);font-size:.66rem;font-weight:700;}
+.vh-card-info{display:flex;gap:.7rem;padding-top:.7rem;}
+.vh-card-avatar{width:34px;height:34px;border-radius:50%;flex-shrink:0;}
+.vh-card-title{font-size:.85rem;font-weight:700;line-height:1.35;margin-bottom:.25rem;}
+.vh-card-meta{font-size:.72rem;color:rgba(255,255,255,.45);}
+
+/* ══ APP MARKET ══ */
+.am2-overlay{position:fixed;inset:0;z-index:230001;display:grid;place-items:center;padding:clamp(.5rem,2vw,1.5rem);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .5s cubic-bezier(.23,1,.32,1),visibility .5s;}
+.am2-overlay.open{opacity:1;visibility:visible;pointer-events:auto;}
+.am2-backdrop{position:absolute;inset:0;background:rgba(2,3,6,.96);}
+.am2-shell{position:relative;z-index:2;width:min(1300px,98vw);height:min(940px,96vh);overflow:hidden;border-radius:26px;border:1px solid rgba(255,255,255,.1);background:#0a0c10;box-shadow:0 60px 180px rgba(0,0,0,.8);color:#fff;display:flex;flex-direction:column;transform:translateY(34px) scale(.94);opacity:0;transition:transform .8s cubic-bezier(.34,1.56,.64,1),opacity .55s ease;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display',sans-serif;}
+.am2-overlay.open .am2-shell{transform:none;opacity:1;}
+.am2-topbar{display:flex;align-items:center;gap:1.5rem;padding:1.1rem 1.75rem;border-bottom:1px solid rgba(255,255,255,.08);flex-shrink:0;}
+.am2-brand{font-weight:800;letter-spacing:-.02em;font-size:.92rem;display:flex;align-items:center;gap:.6rem;flex-shrink:0;}
+.am2-dot{width:9px;height:9px;border-radius:50%;background:#0071e3;box-shadow:0 0 14px #0071e3;animation:vhDotPulse 1.6s ease-in-out infinite;}
+.am2-search-wrap{flex:1;max-width:380px;display:flex;align-items:center;gap:.6rem;padding:10px 18px;border-radius:99px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);}
+.am2-search-input{flex:1;background:none;border:none;outline:none;color:#fff;font-size:.85rem;font-family:inherit;}
+.am2-search-input::placeholder{color:rgba(255,255,255,.4);}
+.am2-close{width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.15);background:rgba(30,34,44,.9);color:#fff;cursor:pointer;font-size:.95rem;transition:.3s cubic-bezier(.34,1.56,.64,1);flex-shrink:0;margin-left:auto;}
+.am2-close:hover{transform:rotate(90deg) scale(1.08);background:#fff;color:#000;}
+.am2-tabs{display:flex;gap:.5rem;padding:1rem 1.75rem;border-bottom:1px solid rgba(255,255,255,.06);flex-shrink:0;overflow-x:auto;}
+.am2-tab{padding:8px 18px;border-radius:99px;border:1px solid rgba(255,255,255,.12);background:transparent;color:rgba(255,255,255,.6);font-size:.8rem;font-weight:600;cursor:pointer;font-family:inherit;transition:all .2s;white-space:nowrap;}
+.am2-tab:hover{color:#fff;}
+.am2-tab.active{background:#0071e3;border-color:#0071e3;color:#fff;}
+.am2-body{flex:1;min-height:0;overflow-y:auto;padding:1.75rem clamp(1.25rem,3vw,2.5rem);}
+.am2-body::-webkit-scrollbar{width:6px;}
+.am2-body::-webkit-scrollbar-thumb{background:rgba(255,255,255,.18);border-radius:99px;}
+.am2-hero{position:relative;border-radius:22px;overflow:hidden;padding:clamp(1.75rem,4vw,2.5rem);margin-bottom:2rem;min-height:170px;display:flex;align-items:center;gap:1.5rem;background:linear-gradient(120deg,rgba(0,113,227,.15),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.08);opacity:0;transform:translateY(16px);animation:vhIn .6s cubic-bezier(.23,1,.32,1) forwards;}
+.am2-hero-icon{width:84px;height:84px;border-radius:20px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:2.3rem;box-shadow:0 16px 40px rgba(0,0,0,.4);}
+.am2-hero-tag{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:#60a5fa;}
+.am2-hero-info h2{font-size:1.45rem;font-weight:800;letter-spacing:-.02em;margin:.4rem 0 .35rem;}
+.am2-hero-meta{font-size:.78rem;color:rgba(255,255,255,.5);}
+.am2-hero-meta span{margin-right:1rem;}
+.am2-section-title{font-size:.9rem;font-weight:800;letter-spacing:-.01em;margin:1.75rem 0 1rem;}
+.am2-picks-row{display:flex;gap:1rem;overflow-x:auto;padding-bottom:.5rem;}
+.am2-picks-row::-webkit-scrollbar{height:5px;}
+.am2-picks-row::-webkit-scrollbar-thumb{background:rgba(255,255,255,.18);border-radius:99px;}
+.am2-pick-card{flex-shrink:0;width:160px;padding:1.1rem;border-radius:16px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.03);text-align:center;opacity:0;transform:translateY(14px);animation:vhIn .45s cubic-bezier(.23,1,.32,1) forwards;transition:transform .25s,border-color .25s;}
+.am2-pick-card:hover{transform:translateY(-5px);border-color:rgba(0,113,227,.4);}
+.am2-pick-icon{width:56px;height:56px;border-radius:16px;margin:0 auto .7rem;display:flex;align-items:center;justify-content:center;font-size:1.6rem;box-shadow:0 8px 20px rgba(0,0,0,.35);}
+.am2-pick-name{font-size:.8rem;font-weight:700;}
+.am2-pick-tag{font-size:.66rem;color:#60a5fa;margin-top:.2rem;}
+.am2-list{display:flex;flex-direction:column;gap:.5rem;}
+.am2-card{display:grid;grid-template-columns:60px 1fr auto;align-items:center;gap:1.1rem;padding:.85rem;border-radius:16px;opacity:0;transform:translateY(14px);animation:vhIn .5s cubic-bezier(.23,1,.32,1) forwards;transition:background .2s;}
+.am2-card:hover{background:rgba(255,255,255,.04);}
+.am2-icon{width:60px;height:60px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:1.7rem;flex-shrink:0;box-shadow:0 8px 20px rgba(0,0,0,.35);}
+.am2-card-name{font-size:.9rem;font-weight:700;}
+.am2-card-dev{font-size:.74rem;color:rgba(255,255,255,.45);}
+.am2-card-meta{display:flex;gap:.9rem;margin-top:.3rem;font-size:.7rem;color:rgba(255,255,255,.4);}
+.am2-stars{color:#fbbf24;}
+.am2-get-btn{width:88px;height:34px;border-radius:99px;background:#0071e3;color:#fff;font-weight:700;font-size:.78rem;border:none;cursor:pointer;font-family:inherit;transition:all .25s;flex-shrink:0;}
+.am2-get-btn:hover{background:#0077ed;transform:translateY(-2px);}
+.am2-get-btn.got{background:#34d399;color:#03181a;cursor:default;}
+
+@media(max-width:700px){.am2-card{grid-template-columns:50px 1fr auto;}.am2-hero{flex-direction:column;align-items:flex-start;}}
+</style>
+
+<script>
+/* ══ VIDEO HUB engine (YouTube-inspired) — new addition only ══ */
+(function(){
+  var cats = ['All','Tech Reviews','Tutorials','Behind the Scenes','Music','Vlogs'];
+  var activeCat = 'All';
+  var freeImgs = [
+    'https://images.unsplash.com/photo-1587202372634-32705e3bf49c?w=900&q=80',
+    'https://images.unsplash.com/photo-1542751371-adc38448a05e?w=900&q=80',
+    'https://images.unsplash.com/photo-1746981000074-f51024bc20df?fm=jpg&q=70&w=900&auto=format&fit=crop',
+    'https://images.unsplash.com/photo-1761165308084-392672e8e7cf?fm=jpg&q=70&w=900&auto=format&fit=crop'
+  ];
+  var videos = [
+    {cat:'Tech Reviews', title:'ACE NOVA display deep dive: is the hype real?', channel:'NexOS Reviews', views:'2.1M views', time:'3 days ago', dur:'12:47', img:freeImgs[0], hero:true},
+    {cat:'Tutorials', title:'Setting up NexOS for the first time — full walkthrough', channel:'NexOS Learn', views:'840K views', time:'1 week ago', dur:'8:32', img:freeImgs[1]},
+    {cat:'Behind the Scenes', title:'How we designed the NexOS interface from scratch', channel:'NexOS Studio', views:'620K views', time:'2 weeks ago', dur:'15:04', img:freeImgs[2]},
+    {cat:'Tech Reviews', title:'Every hidden feature in the new update', channel:'NexOS Reviews', views:'510K views', time:'4 days ago', dur:'9:18', img:freeImgs[3]},
+    {cat:'Music', title:'Ambient focus mix — built for deep work sessions', channel:'NexOS Sound', views:'1.4M views', time:'1 month ago', dur:'42:10', img:freeImgs[0]},
+    {cat:'Vlogs', title:'A day in the life building a premium OS', channel:'NexOS Team', views:'380K views', time:'5 days ago', dur:'11:22', img:freeImgs[1]},
+    {cat:'Tutorials', title:'10 shortcuts that will change how you use NexOS', channel:'NexOS Learn', views:'720K views', time:'3 weeks ago', dur:'6:45', img:freeImgs[2]},
+    {cat:'Behind the Scenes', title:'The sound design process, explained', channel:'NexOS Studio', views:'290K views', time:'2 months ago', dur:'13:56', img:freeImgs[3]},
+    {cat:'Tech Reviews', title:'We pushed the reference desktop to its limit', channel:'NexOS Reviews', views:'960K views', time:'6 days ago', dur:'10:03', img:freeImgs[0]},
+    {cat:'Tutorials', title:'Building your first automation in NexOS Agent', channel:'NexOS Learn', views:'410K views', time:'2 weeks ago', dur:'7:58', img:freeImgs[1]},
+    {cat:'Behind the Scenes', title:'Inside the NexOS hardware lab', channel:'NexOS Studio', views:'540K views', time:'1 month ago', dur:'16:41', img:freeImgs[2]},
+    {cat:'Music', title:'Late night coding mix — 1 hour ambient loop', channel:'NexOS Sound', views:'2.3M views', time:'3 months ago', dur:'58:02', img:freeImgs[3]},
+    {cat:'Vlogs', title:'What shipping an OS update actually looks like', channel:'NexOS Team', views:'220K views', time:'1 week ago', dur:'9:47', img:freeImgs[0]},
+    {cat:'Tech Reviews', title:'NexOS vs the competition: an honest comparison', channel:'NexOS Reviews', views:'1.7M views', time:'2 days ago', dur:'14:29', img:freeImgs[1]},
+    {cat:'Tutorials', title:'Every NexOS Board template, explained in 10 minutes', channel:'NexOS Learn', views:'330K views', time:'4 weeks ago', dur:'10:15', img:freeImgs[2]}
+  ];
+  var shorts = [
+    {title:'One shortcut you\'re not using', img:freeImgs[3], views:'1.2M'},
+    {title:'This settings change fixes lag', img:freeImgs[0], views:'890K'},
+    {title:'Fan curve in 15 seconds', img:freeImgs[1], views:'640K'},
+    {title:'Dark mode, but better', img:freeImgs[2], views:'2.4M'},
+    {title:'Hidden gesture nobody knows', img:freeImgs[3], views:'980K'}
+  ];
+  var built = false;
+
+  function buildCats(){
+    document.getElementById('vhCatRow').innerHTML = cats.map(function(c){
+      return '<button type="button" class="vh-cat-chip'+(activeCat===c?' active':'')+'" onclick="vhFilterCat(\''+c+'\')">'+c+'</button>';
+    }).join('');
+  }
+  function render(query){
+    var hero = videos.filter(function(v){ return v.hero; })[0];
+    document.getElementById('vhHero').innerHTML =
+      '<img src="'+hero.img+'" alt="" loading="lazy"><div class="vh-hero-play">▶</div>'+
+      '<div class="vh-hero-content"><span class="vh-hero-tag">'+hero.cat+' · Featured</span><h2>'+hero.title+'</h2><p>'+hero.channel+' · '+hero.views+' · '+hero.time+'</p></div>';
+
+    var shortsEl = document.getElementById('vhShorts');
+    if(shortsEl && !shortsEl.dataset.built){
+      shortsEl.dataset.built = '1';
+      shortsEl.innerHTML = '<div class="vh-shorts-title">🔥 Shorts</div><div class="vh-shorts-row">'+
+        shorts.map(function(s,i){
+          return '<div class="vh-short-card" style="animation-delay:'+(i*.05)+'s"><img src="'+s.img+'" alt="" loading="lazy"><div class="vh-short-info"><div class="vh-short-title">'+s.title+'</div><div class="vh-short-views">'+s.views+' views</div></div></div>';
+        }).join('')+'</div>';
+    }
+
+    var q = (query||'').trim().toLowerCase();
+    var filtered = videos.filter(function(v){
+      if(v.hero) return false;
+      var mCat = activeCat==='All' || v.cat===activeCat;
+      var mQ = !q || v.title.toLowerCase().indexOf(q)>-1 || v.channel.toLowerCase().indexOf(q)>-1;
+      return mCat && mQ;
+    });
+    var avatarColours = ['#ef4444,#f97316','#0071e3,#22d3ee','#a855f7,#6366f1','#eab308,#f59e0b'];
+    document.getElementById('vhGrid').innerHTML = filtered.map(function(v,i){
+      return '<div class="vh-card" style="animation-delay:'+(i*.04)+'s">'+
+        '<div class="vh-card-thumb"><img src="'+v.img+'" alt="" loading="lazy"><span class="vh-card-dur">'+v.dur+'</span></div>'+
+        '<div class="vh-card-info"><div class="vh-card-avatar" style="background:linear-gradient(135deg,'+avatarColours[i%avatarColours.length]+')"></div>'+
+        '<div><div class="vh-card-title">'+v.title+'</div><div class="vh-card-meta">'+v.channel+'</div><div class="vh-card-meta">'+v.views+' · '+v.time+'</div></div></div>'+
+      '</div>';
+    }).join('');
+  }
+
+  var shorts = [
+    {title:'The one setting everyone misses', views:'3.2M', img:freeImgs[0]},
+    {title:'Silent mode in 15 seconds', views:'1.8M', img:freeImgs[1]},
+    {title:'This shortcut changed everything', views:'2.4M', img:freeImgs[2]},
+    {title:'Before you buy — watch this', views:'900K', img:freeImgs[3]},
+    {title:'Dark mode done right', views:'1.1M', img:freeImgs[0]},
+    {title:'60fps vs 120fps, side by side', views:'2.9M', img:freeImgs[1]}
+  ];
+  function renderShorts(){
+    document.getElementById('vhShortsRow').innerHTML = shorts.map(function(s,i){
+      return '<div class="vh-short-card" style="animation-delay:'+(i*.05)+'s">'+
+        '<span class="vh-short-badge">Shorts</span>'+
+        '<img src="'+s.img+'" alt="" loading="lazy">'+
+        '<div class="vh-short-title">'+s.title+'</div>'+
+        '<div class="vh-short-views">'+s.views+' views</div>'+
+      '</div>';
+    }).join('');
+  }
+
+  window.vhFilterCat = function(c){ activeCat = c; buildCats(); render(document.getElementById('vhSearchInput').value); };
+  window.vhSearch = function(q){ render(q); };
+
+  window.openVideoHub = function(){
+    if(!built){ built = true; buildCats(); render(); renderShorts(); }
+    document.getElementById('videohub-overlay').classList.add('open');
+  };
+  window.closeVideoHub = function(){
+    document.getElementById('videohub-overlay').classList.remove('open');
+  };
+  document.addEventListener('keydown', function(e){
+    if(e.key!=='Escape') return;
+    var el=document.getElementById('videohub-overlay');
+    if(el && el.classList.contains('open')) closeVideoHub();
+  });
+})();
+
+/* ══ APP MARKET engine (App Store-inspired) — new addition only ══ */
+(function(){
+  var tabs = ['Top Charts','Editor\'s Choice','Productivity','Creativity','Utilities'];
+  var activeTab = 'Top Charts';
+  var apps = [
+    {name:'AceNova Core',      dev:'AceNova Inc.', icon:'⚙️', color:'linear-gradient(135deg,#0071e3,#22d3ee)', rating:4.9, downloads:'80M+', size:'42 MB', tab:'Top Charts'},
+    {name:'AceNova Vault',     dev:'AceNova Inc.', icon:'🔐', color:'linear-gradient(135deg,#6366f1,#a855f7)', rating:4.8, downloads:'25M+', size:'18 MB', tab:'Utilities'},
+    {name:'AceNova Docs',      dev:'AceNova Inc.', icon:'📄', color:'linear-gradient(135deg,#f59e0b,#eab308)', rating:4.6, downloads:'32M+', size:'27 MB', tab:'Productivity'},
+    {name:'AceNova Paint',     dev:'AceNova  Labs', icon:'🖌️', color:'linear-gradient(135deg,#ec4899,#a855f7)', rating:4.7, downloads:'11M+', size:'64 MB', tab:'Creativity'},
+    {name:'AceNova Sync',      dev:'AceNova Inc.', icon:'🔄', color:'linear-gradient(135deg,#22c55e,#14b8a6)', rating:4.5, downloads:'44M+', size:'20 MB', tab:'Utilities'},
+    {name:'AceNova Widgets',   dev:'AceNova Labs', icon:'🧩', color:'linear-gradient(135deg,#eab308,#f59e0b)', rating:4.8, downloads:'19M+', size:'15 MB', tab:'Editor\'s Choice'},
+    {name:'AceNova Terminal',  dev:'AceNova Inc.', icon:'⌨️', color:'linear-gradient(135deg,#60a5fa,#0071e3)', rating:4.9, downloads:'9M+',  size:'12 MB', tab:'Editor\'s Choice'},
+    {name:'AceNova Tasks',     dev:'AceNova Inc.', icon:'✅', color:'linear-gradient(135deg,#34d399,#0071e3)', rating:4.6, downloads:'28M+', size:'16 MB', tab:'Productivity'},
+    {name:'AceNova Sketch',    dev:'AceNova Labs', icon:'✏️', color:'linear-gradient(135deg,#a855f7,#6366f1)', rating:4.7, downloads:'14M+', size:'58 MB', tab:'Creativity'},
+    {name:'AceNova Shield',    dev:'AceNova Inc.', icon:'🛡️', color:'linear-gradient(135deg,#ef4444,#f97316)', rating:4.9, downloads:'52M+', size:'24 MB', tab:'Top Charts'}
+  ];
+  var query = '', built = false;
+
+  function buildTabs(){
+    document.getElementById('am2Tabs').innerHTML = tabs.map(function(t){
+      return '<button type="button" class="am2-tab'+(activeTab===t?' active':'')+'" onclick="am2FilterTab(\''+t.replace("'","\\'")+'\')">'+t+'</button>';
+    }).join('');
+  }
+  function buildHero(){
+    var h = apps[0];
+    document.getElementById('am2Hero').innerHTML =
+      '<div class="am2-hero-icon" style="background:'+h.color+'">'+h.icon+'</div>'+
+      '<div><span class="am2-hero-tag">Editor\'s Choice</span><h2>'+h.name+'</h2>'+
+      '<div class="am2-hero-meta"><span>★ '+h.rating+'</span><span>'+h.downloads+' downloads</span><span>'+h.size+'</span></div></div>';
+  }
+  function renderList(){
+    var filtered = apps.filter(function(a){
+      var mTab = query ? true : a.tab===activeTab;
+      var q = query.trim().toLowerCase();
+      var mQ = !q || a.name.toLowerCase().indexOf(q)>-1;
+      return mTab && mQ;
+    });
+    document.getElementById('am2List').innerHTML = filtered.map(function(a,i){
+      return '<div class="am2-card" style="animation-delay:'+(i*.04)+'s">'+
+        '<div class="am2-icon" style="background:'+a.color+'">'+a.icon+'</div>'+
+        '<div><div class="am2-card-name">'+a.name+'</div><div class="am2-card-dev">'+a.dev+'</div>'+
+        '<div class="am2-card-meta"><span class="am2-stars">'+a.rating+' ★</span><span>'+a.downloads+'</span><span>'+a.size+'</span></div></div>'+
+        '<button class="am2-get-btn" onclick="am2Get(this)">GET</button>'+
+      '</div>';
+    }).join('');
+  }
+  window.am2FilterTab = function(t){ activeTab=t; query=''; document.getElementById('am2SearchInput').value=''; buildTabs(); renderList(); };
+  window.am2Search = function(q){ query=q; renderList(); };
+  window.am2Get = function(btn){
+    if(btn.classList.contains('got')) return;
+    btn.textContent='Getting…';
+    setTimeout(function(){ btn.classList.add('got'); btn.textContent='✓ Open'; }, 1100);
+  };
+
+  var picks = [
+    {name:'AceNova Core', icon:'⚙️', color:'linear-gradient(135deg,#0071e3,#22d3ee)', tag:'App of the Year'},
+    {name:'AceNova Shield', icon:'🛡️', color:'linear-gradient(135deg,#ef4444,#f97316)', tag:'Staff Pick'},
+    {name:'AceNova Terminal', icon:'⌨️', color:'linear-gradient(135deg,#60a5fa,#0071e3)', tag:'Best for Devs'},
+    {name:'AceNova Widgets', icon:'🧩', color:'linear-gradient(135deg,#eab308,#f59e0b)', tag:'New & Notable'},
+    {name:'AceNova Sketch', icon:'✏️', color:'linear-gradient(135deg,#a855f7,#6366f1)', tag:'Design Pick'}
+  ];
+  function renderPicks(){
+    document.getElementById('am2PicksRow').innerHTML = picks.map(function(p,i){
+      return '<div class="am2-pick-card" style="animation-delay:'+(i*.05)+'s">'+
+        '<div class="am2-pick-icon" style="background:'+p.color+'">'+p.icon+'</div>'+
+        '<div class="am2-pick-name">'+p.name+'</div><div class="am2-pick-tag">'+p.tag+'</div>'+
+      '</div>';
+    }).join('');
+  }
+
+  window.openAppMarket = function(){
+    if(!built){ built=true; buildTabs(); buildHero(); renderList(); renderPicks(); }
+    document.getElementById('appmarket-overlay').classList.add('open');
+  };
+  window.closeAppMarket = function(){
+    document.getElementById('appmarket-overlay').classList.remove('open');
+  };
+  document.addEventListener('keydown', function(e){
+    if(e.key!=='Escape') return;
+    var el=document.getElementById('appmarket-overlay');
+    if(el && el.classList.contains('open')) closeAppMarket();
+  });
+})();
+</script>
+
+<!-- ══ TOOLS SUITE popup — for Creative Suite cards + footer links ══ -->
+<div id="tools-overlay" class="ts-overlay">
+  <div class="ts-backdrop" onclick="closeToolsSuite()"></div>
+  <div class="ts-shell">
+    <div class="ts-topbar">
+      <div class="ts-brand"><span class="ts-dot"></span>ACENOVA CREATIVE SUITE</div>
+      <button class="ts-close" onclick="closeToolsSuite()" aria-label="Close">✕</button>
+    </div>
+    <div class="ts-tabs" id="tsTabs"></div>
+    <div class="ts-body" id="tsBody"></div>
+  </div>
+</div>
+
+<!-- ══ HARDWARE popup — dramatic specs reveal ══ -->
+<div id="hardware-overlay" class="hwp-overlay">
+  <div class="hwp-backdrop" onclick="closeHardwareShowcase()"></div>
+  <div class="hwp-shell">
+    <button class="hwp-close" onclick="closeHardwareShowcase()" aria-label="Close">✕</button>
+    <div class="hwp-hero">
+      <div class="hwp-grid-bg"></div>
+      <div class="hwp-hero-content">
+        <span class="hwp-eyebrow">NexOS Reference Desktop</span>
+        <h2>One machine.<br>Zero compromise.</h2>
+      </div>
+    </div>
+    <div class="hwp-specs" id="hwpSpecs"></div>
+  </div>
+</div>
+
+<style>
+/* ══ TOOLS SUITE popup ══ */
+.ts-overlay{position:fixed;inset:0;z-index:240000;display:grid;place-items:center;padding:clamp(.5rem,2vw,1.5rem);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .5s cubic-bezier(.23,1,.32,1),visibility .5s;}
+.ts-overlay.open{opacity:1;visibility:visible;pointer-events:auto;}
+.ts-backdrop{position:absolute;inset:0;background:rgba(2,3,6,.96);}
+.ts-shell{position:relative;z-index:2;width:min(1100px,97vw);height:min(820px,92vh);overflow:hidden;border-radius:26px;border:1px solid rgba(255,255,255,.1);background:#0a0c10;box-shadow:0 60px 180px rgba(0,0,0,.8);color:#fff;display:flex;flex-direction:column;transform:translateY(34px) scale(.94);opacity:0;transition:transform .8s cubic-bezier(.34,1.56,.64,1),opacity .55s ease;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display',sans-serif;}
+.ts-overlay.open .ts-shell{transform:none;opacity:1;}
+.ts-topbar{display:flex;align-items:center;justify-content:space-between;padding:1.1rem 1.75rem;border-bottom:1px solid rgba(255,255,255,.08);flex-shrink:0;}
+.ts-brand{font-weight:800;letter-spacing:-.02em;font-size:.92rem;display:flex;align-items:center;gap:.6rem;}
+.ts-dot{width:9px;height:9px;border-radius:50%;background:#a855f7;box-shadow:0 0 14px #a855f7;animation:tsDotPulse 1.6s ease-in-out infinite;}
+@keyframes tsDotPulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.5;transform:scale(1.3);}}
+.ts-close{width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.15);background:rgba(30,34,44,.9);color:#fff;cursor:pointer;font-size:.95rem;transition:.3s cubic-bezier(.34,1.56,.64,1);}
+.ts-close:hover{transform:rotate(90deg) scale(1.08);background:#fff;color:#000;}
+.ts-tabs{display:flex;gap:.5rem;padding:1rem 1.75rem;border-bottom:1px solid rgba(255,255,255,.06);flex-shrink:0;}
+.ts-tab{padding:8px 18px;border-radius:99px;border:1px solid rgba(255,255,255,.12);background:transparent;color:rgba(255,255,255,.6);font-size:.8rem;font-weight:600;cursor:pointer;font-family:inherit;transition:all .2s;}
+.ts-tab:hover{color:#fff;}
+.ts-tab.active{background:#a855f7;border-color:#a855f7;color:#fff;}
+.ts-body{flex:1;min-height:0;overflow-y:auto;padding:2rem clamp(1.25rem,3vw,2.5rem);}
+.ts-body::-webkit-scrollbar{width:6px;}
+.ts-body::-webkit-scrollbar-thumb{background:rgba(255,255,255,.18);border-radius:99px;}
+.ts-pane-icon{font-size:2.5rem;margin-bottom:1rem;opacity:0;transform:translateY(-10px) scale(.8);animation:tsIn .5s cubic-bezier(.34,1.56,.64,1) forwards;}
+.ts-pane h3{font-size:1.5rem;font-weight:800;letter-spacing:-.02em;margin-bottom:.8rem;opacity:0;transform:translateY(14px);animation:tsIn .5s ease .08s forwards;}
+.ts-pane p{font-size:.92rem;color:rgba(255,255,255,.6);line-height:1.75;max-width:560px;margin-bottom:1.5rem;opacity:0;transform:translateY(14px);animation:tsIn .5s ease .14s forwards;}
+@keyframes tsIn{to{opacity:1;transform:none;}}
+.ts-feat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:.85rem;}
+.ts-feat{padding:1.1rem;border-radius:14px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);opacity:0;transform:translateY(14px);animation:tsIn .45s ease forwards;font-size:.85rem;color:rgba(255,255,255,.7);}
+.ts-feat strong{color:#fff;display:block;margin-bottom:.25rem;}
+
+/* ══ HARDWARE popup ══ */
+.hwp-overlay{position:fixed;inset:0;z-index:240001;display:grid;place-items:center;padding:clamp(.5rem,2vw,1.5rem);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .5s cubic-bezier(.23,1,.32,1),visibility .5s;}
+.hwp-overlay.open{opacity:1;visibility:visible;pointer-events:auto;}
+.hwp-backdrop{position:absolute;inset:0;background:rgba(2,3,6,.97);}
+.hwp-shell{position:relative;z-index:2;width:min(1300px,97vw);height:min(900px,94vh);overflow-y:auto;border-radius:26px;border:1px solid rgba(255,255,255,.1);background:#050608;box-shadow:0 60px 180px rgba(0,0,0,.8);color:#fff;transform:translateY(34px) scale(.94);opacity:0;transition:transform .8s cubic-bezier(.34,1.56,.64,1),opacity .55s ease;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display',sans-serif;}
+.hwp-shell::-webkit-scrollbar{width:6px;}
+.hwp-shell::-webkit-scrollbar-thumb{background:rgba(255,255,255,.18);border-radius:99px;}
+.hwp-overlay.open .hwp-shell{transform:none;opacity:1;}
+.hwp-close{position:fixed;top:2rem;right:2rem;z-index:5;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.15);background:rgba(20,22,28,.9);color:#fff;cursor:pointer;font-size:1rem;transition:.3s cubic-bezier(.34,1.56,.64,1);}
+.hwp-close:hover{transform:rotate(90deg) scale(1.08);background:#fff;color:#000;}
+.hwp-hero{position:relative;min-height:60vh;display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden;padding:4rem 2rem;}
+.hwp-grid-bg{position:absolute;inset:0;background:radial-gradient(ellipse 70% 60% at 50% 40%,rgba(0,113,227,.15),transparent 70%),#050608;}
+.hwp-grid-bg::before{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);background-size:50px 50px;mask-image:radial-gradient(ellipse 60% 55% at 50% 50%,#000 30%,transparent 75%);animation:hwGridPulse 7s ease-in-out infinite;}
+.hwp-hero-content{position:relative;z-index:1;}
+.hwp-eyebrow{font-size:.75rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#60a5fa;}
+.hwp-hero-content h2{font-size:clamp(2.2rem,5vw,3.8rem);font-weight:800;letter-spacing:-.04em;line-height:1.03;margin-top:1.2rem;}
+.hwp-specs{position:relative;z-index:1;display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;padding:2.5rem clamp(1.5rem,3vw,3rem) 3rem;}
+.hwp-spec-card{padding:1.5rem;border-radius:18px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.03);opacity:0;transform:translateY(20px);animation:tsIn .55s cubic-bezier(.23,1,.32,1) forwards;}
+.hwp-spec-card b{display:block;font-size:1.4rem;font-weight:800;color:#60a5fa;letter-spacing:-.02em;}
+.hwp-spec-card span{display:block;font-size:.75rem;color:rgba(255,255,255,.45);margin-top:.4rem;}
+@media(max-width:820px){.ts-feat-grid{grid-template-columns:1fr;}.hwp-specs{grid-template-columns:1fr 1fr;}}
+</style>
+
+<script>
+(function(){
+  var tools = {
+    editor: {icon:'🎬', name:'AceNova Editor', desc:'A full timeline video editor built into the OS — trim, layer, caption, and grade footage without leaving your desktop. AI-assisted scene detection speeds up rough cuts automatically.', feats:[
+      ['Multi-track timeline','Layer video, audio, and titles independently'],
+      ['Auto captions','Speech-to-text captioning generated on-device'],
+      ['Colour grading','Preset looks plus manual curve controls'],
+      ['Instant export','Render straight to your AceNova Files app']
+    ]},
+    board: {icon:'🗂️', name:'AceNova Board', desc:'An infinite canvas for planning — sticky notes, flowcharts, and live cursors for your whole team, synced in real time across every device.', feats:[
+      ['Infinite canvas','Pan and zoom without ever running out of space'],
+      ['Live collaboration','See teammates\' cursors and edits instantly'],
+      ['Sticky templates','Retros, roadmaps, and brainstorms pre-built'],
+      ['Export anywhere','PNG, PDF, or embed directly into AceNova Docs']
+    ]},
+    agent: {icon:'🤖', name:'AceNova Agent', desc:'Describe what you\'re trying to build in plain language, and NexOS Agent scaffolds a first working draft — layouts, logic, and copy — for you to refine.', feats:[
+      ['Natural language input','Describe the outcome, not the steps'],
+      ['Live preview','Watch the draft build itself in real time'],
+      ['Iterative refinement','Ask for changes conversationally'],
+      ['One-click handoff','Send the result straight to AceNova Editor or Board']
+    ]},
+    present: {icon:'🎤', name:'AceNova Present', desc:'Live presentation software built for real rooms — lyrics, slides, and scripture-style text queued up and triggered with one key press, readable from the back row.', feats:[
+      ['Live queue','Stack slides, lyrics, and media in one running order'],
+      ['Stage display','A separate confidence-monitor view for the presenter'],
+      ['One-key triggers','Advance the whole room without touching a mouse'],
+      ['Auto-fit text','Font size adjusts so nothing overflows the screen']
+    ]}
+  };
+  var order = ['editor','board','agent','present'];
+  var built = false;
+
+  function buildTabs(active){
+    document.getElementById('tsTabs').innerHTML = order.map(function(id){
+      var t = tools[id];
+      return '<button type="button" class="ts-tab'+(id===active?' active':'')+'" onclick="tsShow(\''+id+'\')">'+t.icon+' '+t.name+'</button>';
+    }).join('');
+  }
+  function renderPane(id){
+    var t = tools[id];
+    document.getElementById('tsBody').innerHTML =
+      '<div class="ts-pane">'+
+      '<span class="ts-pane-icon">'+t.icon+'</span><h3>'+t.name+'</h3><p>'+t.desc+'</p>'+
+      '<div class="ts-feat-grid">'+t.feats.map(function(f,i){
+        return '<div class="ts-feat" style="animation-delay:'+(i*.06)+'s"><strong>'+f[0]+'</strong>'+f[1]+'</div>';
+      }).join('')+
+      '</div></div>';
+  }
+  window.tsShow = function(id){ buildTabs(id); renderPane(id); };
+
+  window.openToolsSuite = function(which){
+    var id = which && tools[which] ? which : 'editor';
+    built = true;
+    tsShow(id);
+    document.getElementById('tools-overlay').classList.add('open');
+  };
+  window.closeToolsSuite = function(){
+    document.getElementById('tools-overlay').classList.remove('open');
+  };
+  document.addEventListener('keydown', function(e){
+    if(e.key!=='Escape') return;
+    var el=document.getElementById('tools-overlay');
+    if(el && el.classList.contains('open')) closeToolsSuite();
+  });
+})();
+
+(function(){
+  var specs = [
+    ['Chassis','Aluminium unibody, 3-zone acoustic damping'],
+    ['Cooling','Dual-fan adaptive curve, silent under 40% load'],
+    ['Ports','6× USB-C, 2× USB-A, HDMI 2.1, 2.5G Ethernet'],
+    ['Noise floor','< 28dB at full sustained load'],
+    ['Power','Efficient PSU, sleeps at under 2W idle'],
+    ['Warranty','3 years standard, extendable to 5'],
+    ['Expansion','Tool-free side panel, standard mounting'],
+    ['Weight','4.1kg — desk-friendly, not a boat anchor']
+  ];
+  var built = false;
+  function build(){
+    if(built) return;
+    built = true;
+    document.getElementById('hwpSpecs').innerHTML = specs.map(function(s,i){
+      return '<div class="hwp-spec-card" style="animation-delay:'+(i*.06)+'s"><b>'+s[0]+'</b><span>'+s[1]+'</span></div>';
+    }).join('');
+  }
+  window.openHardwareShowcase = function(){
+    build();
+    document.getElementById('hardware-overlay').classList.add('open');
+  };
+  window.closeHardwareShowcase = function(){
+    document.getElementById('hardware-overlay').classList.remove('open');
+  };
+  document.addEventListener('keydown', function(e){
+    if(e.key!=='Escape') return;
+    var el=document.getElementById('hardware-overlay');
+    if(el && el.classList.contains('open')) closeHardwareShowcase();
+  });
+})();
+</script>
+
+</body>
+</html>

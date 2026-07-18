@@ -1,0 +1,1645 @@
+
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NexOS Apps</title>
+<style>
+:root{--bg:#000;--bg2:#0a0a0a;--bg3:#111;--fg:#fff;--fg2:rgba(255,255,255,.6);--fg3:rgba(255,255,255,.25);--border:rgba(255,255,255,.08);--sep:rgba(255,255,255,.08);--blue:#0071e3;--ease:cubic-bezier(.23,1,.32,1);}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--fg);font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Inter',sans-serif;overflow-x:hidden;}
+::selection{background:#0071e3;color:#fff;}
+
+/* ══ SAMSUNG LOADER ══ */
+#loader{position:fixed;inset:0;z-index:999999;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:40px;}
+.samsung-logo{font-size:2.4rem;font-weight:800;letter-spacing:-.06em;color:#fff;font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;opacity:0;animation:sam-logo-in .7s .2s ease forwards;}
+@keyframes sam-logo-in{from{opacity:0;transform:scale(.88);}to{opacity:1;transform:scale(1);}}
+.sam-bar-wrap{width:140px;height:3px;background:rgba(255,255,255,.15);border-radius:99px;overflow:hidden;opacity:0;animation:sam-bar-appear .25s .85s ease forwards;}
+@keyframes sam-bar-appear{to{opacity:1;}}
+.sam-bar{height:100%;width:0%;background:linear-gradient(90deg,#1428a0,#4db8ff);border-radius:99px;animation:sam-fill 2.8s 1s cubic-bezier(.4,0,.2,1) forwards;}
+@keyframes sam-fill{0%{width:0%}40%{width:60%}70%{width:82%}90%{width:94%}100%{width:100%}}
+
+/* PAGE WRAP */
+#page-wrap{opacity:0;transition:opacity .7s ease;}
+
+/* NAVBAR */
+nav{position:sticky;top:0;z-index:1000;height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 3rem;background:rgba(0,0,0,.88);backdrop-filter:blur(20px) saturate(180%);border-bottom:1px solid var(--border);}
+.nav-logo{font-size:1.15rem;font-weight:700;letter-spacing:-.04em;}
+.nav-links{display:flex;gap:2rem;list-style:none;}
+.nav-links a{color:var(--fg2);text-decoration:none;font-size:.84rem;transition:.3s;}
+.nav-links a:hover,.nav-links a.active{color:var(--fg);}
+.nav-cta{padding:7px 16px;border-radius:99px;background:#0071e3;color:#fff;border:none;cursor:pointer;font-weight:600;font-size:.82rem;transition:background .2s;}
+.nav-cta:hover{background:#0077ed;}
+
+/* SECTIONS */
+.section{padding:clamp(5rem,10vw,9rem) clamp(1.5rem,5vw,4rem);}
+.section-inner{max-width:1200px;margin:0 auto;}
+.sec-label{font-size:.72rem;font-weight:600;color:#0071e3;text-transform:uppercase;letter-spacing:.14em;margin-bottom:.75rem;}
+.sec-h2{font-size:clamp(2rem,4vw,3.5rem);font-weight:700;letter-spacing:-.04em;line-height:1.05;margin-bottom:.85rem;}
+.sec-sub{font-size:1.05rem;color:var(--fg2);line-height:1.8;max-width:580px;}
+.section.alt{background:var(--bg2);}
+
+/* HERO */
+.hero{text-align:center;padding:clamp(6rem,12vw,10rem) 20px clamp(4rem,8vw,6rem);position:relative;overflow:hidden;}
+.hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 70% 50% at 50% 0%,rgba(0,113,227,.08),transparent 70%);pointer-events:none;}
+.hero-eyebrow{font-size:.72rem;font-weight:600;color:#0071e3;text-transform:uppercase;letter-spacing:.14em;margin-bottom:1rem;display:block;}
+.hero h1{font-size:clamp(3.5rem,9vw,7rem);letter-spacing:-.05em;margin-bottom:1.25rem;font-weight:700;line-height:.95;}
+.hero p{color:var(--fg2);max-width:620px;margin:0 auto 2.5rem;font-size:1.1rem;line-height:1.8;}
+.hero-btns{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;}
+.btn-blue{padding:12px 26px;border-radius:99px;background:#0071e3;color:#fff;border:none;cursor:pointer;font-weight:600;font-size:.95rem;font-family:inherit;transition:all .25s var(--ease);}
+.btn-blue:hover{background:#0077ed;transform:translateY(-3px) scale(1.04);}
+.btn-ghost{padding:12px 26px;border-radius:99px;background:transparent;color:var(--fg);border:1px solid var(--border);cursor:pointer;font-weight:600;font-size:.95rem;font-family:inherit;transition:all .25s;}
+.btn-ghost:hover{border-color:rgba(255,255,255,.3);transform:translateY(-3px);}
+
+/* STAT BAR */
+.stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--sep);border:1px solid var(--sep);border-radius:18px;overflow:hidden;margin-top:3rem;}
+.stat-cell{padding:2rem 1.5rem;background:var(--bg);text-align:center;}
+.stat-cell:hover{background:var(--bg2);}
+.stat-num{font-size:2.4rem;font-weight:700;letter-spacing:-.05em;color:#0071e3;}
+.stat-lbl{font-size:.74rem;color:var(--fg3);text-transform:uppercase;letter-spacing:.1em;margin-top:.3rem;}
+
+/* APPS GRID */
+.apps-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.25rem;margin-top:3rem;}
+.app-card{background:var(--bg2);border:1px solid var(--border);border-radius:22px;padding:2rem;transition:transform .4s var(--ease),box-shadow .4s,border-color .3s;position:relative;overflow:hidden;}
+.app-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,#0071e3,transparent);opacity:0;transition:opacity .3s;}
+.app-card:hover{transform:translateY(-9px);box-shadow:0 24px 60px rgba(0,0,0,.7);border-color:rgba(0,113,227,.28);}
+.app-card:hover::before{opacity:1;}
+.icon{font-size:2.8rem;margin-bottom:1.1rem;display:block;}
+.app-card h3{font-size:1.05rem;font-weight:700;margin-bottom:.4rem;letter-spacing:-.02em;}
+.app-card p{color:var(--fg2);line-height:1.7;font-size:.88rem;}
+.app-features{list-style:none;margin-top:.85rem;display:flex;flex-direction:column;gap:.4rem;}
+.app-features li{font-size:.78rem;color:var(--fg3);display:flex;align-items:center;gap:.4rem;}
+.app-features li::before{content:'✓';color:#0071e3;font-weight:700;font-size:.72rem;flex-shrink:0;}
+.app-link{display:inline-flex;align-items:center;gap:5px;margin-top:1rem;color:#0071e3;text-decoration:none;font-weight:600;font-size:.84rem;transition:gap .2s;}
+.app-link:hover{gap:9px;}
+
+/* GALAXY AI SECTION */
+.ai-grid{display:grid;grid-template-columns:1fr 1fr;gap:5rem;align-items:center;margin-top:3rem;}
+.ai-visual{border-radius:24px;overflow:hidden;background:linear-gradient(135deg,#0a0a1a,#0d1528);border:1px solid var(--border);padding:3rem;display:flex;flex-direction:column;gap:1.5rem;}
+.ai-feature-pill{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:14px;background:rgba(0,113,227,.08);border:1px solid rgba(0,113,227,.15);}
+.ai-pill-icon{font-size:1.3rem;flex-shrink:0;}
+.ai-pill-text{font-size:.86rem;font-weight:500;}
+.ai-pill-sub{font-size:.72rem;color:var(--fg3);margin-top:1px;}
+
+/* FEATURES STRIP */
+.features-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:1.25rem;margin-top:3rem;}
+.feat-strip-item{padding:1.75rem;border-radius:18px;background:var(--bg);border:1px solid var(--border);transition:border-color .3s,transform .3s;}
+.feat-strip-item:hover{border-color:rgba(0,113,227,.3);transform:translateY(-4px);}
+.fsi-icon{font-size:1.8rem;margin-bottom:.85rem;}
+.fsi-title{font-size:.95rem;font-weight:700;margin-bottom:.35rem;}
+.fsi-desc{font-size:.82rem;color:var(--fg2);line-height:1.6;}
+
+/* SHOWCASE TABLE */
+.compare-table{width:100%;border-collapse:collapse;margin-top:3rem;border-radius:16px;overflow:hidden;border:1px solid var(--sep);}
+.compare-table th{background:var(--bg3);padding:.9rem 1.25rem;text-align:left;font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--fg3);}
+.compare-table td{padding:.9rem 1.25rem;font-size:.87rem;border-top:1px solid var(--border);}
+.compare-table tr:hover td{background:rgba(255,255,255,.02);}
+.badge-blue{display:inline-block;padding:2px 9px;border-radius:99px;background:rgba(0,113,227,.12);color:#0071e3;font-size:.7rem;font-weight:700;}
+.badge-green{display:inline-block;padding:2px 9px;border-radius:99px;background:rgba(16,185,129,.1);color:#10b981;font-size:.7rem;font-weight:700;}
+
+/* TESTIMONIALS */
+.testi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.25rem;margin-top:3rem;}
+.tc{padding:1.75rem;border-radius:18px;border:1px solid var(--border);background:rgba(255,255,255,.02);transition:transform .35s var(--ease),box-shadow .35s;}
+.tc:hover{transform:translateY(-6px);box-shadow:0 16px 48px rgba(0,0,0,.6);}
+.tc-stars{color:#fbbf24;font-size:.85rem;letter-spacing:2px;margin-bottom:.85rem;}
+.tc-text{font-size:.9rem;color:var(--fg2);line-height:1.75;margin-bottom:1.1rem;}
+.tc-author{display:flex;gap:.6rem;align-items:center;}
+.tc-ava{width:36px;height:36px;border-radius:50%;background:var(--bg3);display:flex;align-items:center;justify-content:center;font-size:.95rem;flex-shrink:0;}
+.tc-name{font-size:.85rem;font-weight:700;}
+.tc-role{font-size:.7rem;color:var(--fg3);}
+
+/* CTA SECTION */
+.cta-section{text-align:center;padding:clamp(5rem,10vw,9rem) 20px;}
+.cta-section h2{font-size:clamp(2rem,5vw,4rem);font-weight:700;letter-spacing:-.04em;margin-bottom:1rem;}
+.cta-section p{color:var(--fg2);max-width:580px;margin:0 auto 2.5rem;line-height:1.8;}
+
+/* FOOTER */
+footer{border-top:1px solid var(--sep);padding:2.5rem clamp(1.5rem,5vw,4rem);}
+.ft-inner{max-width:1200px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.75rem;}
+.ft-copy{font-size:.78rem;color:var(--fg3);}
+.ft-links{display:flex;gap:1.5rem;}
+.ft-links a{font-size:.78rem;color:var(--fg3);text-decoration:none;transition:color .2s;}
+.ft-links a:hover{color:var(--fg);}
+
+/* SCROLL REVEAL */
+.sr{opacity:0;transition:opacity .9s var(--ease),transform .9s var(--ease);}
+.sr.up{transform:translateY(40px);}.sr.left{transform:translateX(-40px);}.sr.right{transform:translateX(40px);}.sr.sc{transform:scale(.93);}
+.sr.in{opacity:1!important;transform:none!important;}
+.sd1{transition-delay:.08s!important;}.sd2{transition-delay:.16s!important;}.sd3{transition-delay:.24s!important;}
+
+@media(max-width:900px){.apps-grid{grid-template-columns:1fr 1fr;}.ai-grid{grid-template-columns:1fr;gap:2.5rem;}.features-strip{grid-template-columns:1fr 1fr;}.testi-grid{grid-template-columns:1fr 1fr;}.stat-row{grid-template-columns:1fr 1fr;}}
+@media(max-width:600px){nav{padding:0 1rem;}.nav-links{display:none;}.apps-grid{grid-template-columns:1fr;}.features-strip{grid-template-columns:1fr;}.testi-grid{grid-template-columns:1fr;}.stat-row{grid-template-columns:1fr 1fr;}}
+</style>
+</head>
+<body>
+
+<!-- SAMSUNG LOADER -->
+<div id="loader">
+  <div class="samsung-logo">SAMSUNG</div>
+  <div class="sam-bar-wrap">
+    <div class="sam-bar" id="sam-bar"></div>
+  </div>
+</div>
+
+<div id="page-wrap">
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">ACE NOVA</div>
+  <ul class="nav-links">
+    <li><a href="apps.html" class="active">Apps</a></li>
+    <li><a href="experience.html">Experience</a></li>
+    <li><a href="display.html">Display</a></li>
+    <li><a href="performance.html">Performance</a></li>
+    <li><a href="explore.html">Explore</a></li>
+  </ul>
+  <a href="index.html"><button class="nav-cta">Home</button></a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <span class="hero-eyebrow">AceNova  — Apps</span>
+  <h1>Built‑in Apps.<br>Built different.</h1>
+  <p>Beautiful tools powered by  AI, and One UI 9.5 — designed to work together seamlessly across every device you own.</p>
+  <div class="hero-btns">
+    <button class="btn-blue" onclick="openAppExplorer()">Explore Apps</button>
+    <button class="btn-ghost" onclick="openTrendingFeed()">AUDIOMACK BEATS→</button>
+  </div>
+  <div class="stat-row sr sc">
+    <div class="stat-cell"><div class="stat-num">2M+</div><div class="stat-lbl">Apps Available</div></div>
+    <div class="stat-cell"><div class="stat-num">8yrs</div><div class="stat-lbl">OS Support</div></div>
+    <div class="stat-cell"><div class="stat-num">40+</div><div class="stat-lbl">AI Languages</div></div>
+    <div class="stat-cell"><div class="stat-num">Knox</div><div class="stat-lbl">Security Layer</div></div>
+  </div>
+</section>
+
+<!-- APPS GRID -->
+<section class="section" id="apps-section">
+  <div class="section-inner">
+    <div class="sr up">
+      <div class="sec-label">Core Apps</div>
+      <h2 class="sec-h2">Everything you need,<br>already here.</h2>
+      <p class="sec-sub">Every app ships with Galaxy AI built in. No extra downloads, no subscriptions — just tools that work smarter out of the box.</p>
+    </div>
+    <div class="apps-grid">
+
+      <div class="app-card sr up sd1">
+        <div class="icon">📨</div>
+        <h3>Mail</h3>
+        <p>Modern email rebuilt for the AI era. Smart sorting, instant search, and one-tap summaries powered by Galaxy AI Writing Assist.</p>
+        <ul class="app-features">
+          <li>AI email summarisation in one tap</li>
+          <li>Smart priority inbox — learns your habits</li>
+          <li>Real-time spam and phishing detection</li>
+          <li>Offline access with full sync on reconnect</li>
+        </ul>
+        <a href="#" class="app-link">Learn More →</a>
+      </div>
+
+      <div class="app-card sr up sd2">
+        <div class="icon">📸</div>
+        <h3>Gallery & Photos</h3>
+        <p>Organise and edit memories with AI. Generative Edit, Portrait Studio, and Photo Assist automatically perfect every shot.</p>
+        <ul class="app-features">
+          <li>Generative Edit: remove, replace, reframe</li>
+          <li>Portrait Studio — AI-powered filters</li>
+          <li>Sketch to Image — draw, AI completes it</li>
+          <li>Auto-albums by face, place, and event</li>
+        </ul>
+        <a href="#" class="app-link">Learn More →</a>
+      </div>
+
+      <div class="app-card sr up sd3">
+        <div class="icon">🎵</div>
+        <h3>AceNova Music</h3>
+        <p>Lossless audio streaming and offline playback. Auracast lets multiple devices share the same audio stream over Bluetooth LE.</p>
+        <ul class="app-features">
+          <li>Lossless & hi-res audio support</li>
+          <li>Auracast multi-device shared audio</li>
+          <li>AI playlist curation based on your mood</li>
+          <li>Audio Eraser: remove background noise</li>
+        </ul>
+        <a href="#" class="app-link">Learn More →</a>
+      </div>
+
+      <div class="app-card sr up sd1">
+        <div class="icon">📝</div>
+        <h3>AceNova  Notes</h3>
+        <p>The most powerful notes app on any platform. Annotate PDFs, add audio recordings, handwrite with S Pen, and sync instantly to Samsung Cloud.</p>
+        <ul class="app-features">
+          <li>S Pen handwriting with AI conversion</li>
+          <li>PDF annotation & audio note embedding</li>
+          <li>Transcript Assist — AI meeting summaries</li>
+          <li>Cross-device sync via Samsung Cloud</li>
+        </ul>
+        <a href="#" class="app-link">Learn More →</a>
+      </div>
+
+      <div class="app-card sr up sd2">
+        <div class="icon">🌐</div>
+        <h3>AceNova Internet</h3>
+        <p>Private, secure browsing with built-in ad blocking, biometric Secret Mode, and AI-powered malicious link detection in real time.</p>
+        <ul class="app-features">
+          <li>Secret Mode — biometric-protected browsing</li>
+          <li>AI phishing & malicious site warnings</li>
+          <li>Built-in ad and tracker blocking</li>
+          <li>High-contrast mode for night browsing</li>
+        </ul>
+        <a href="https://audiomack.com/" class="app-link">Open Samsung Browser →</a>
+      </div>
+
+      <div class="app-card sr up sd3">
+        <div class="icon">☁️</div>
+        <h3>App Cloud</h3>
+        <p>Store, sync and share everything with end-to-end encryption backed by Samsung Knox. Your data is always available and always protected.</p>
+        <ul class="app-features">
+          <li>End-to-end encrypted file storage</li>
+          <li>Knox Vault — hardware-level protection</li>
+          <li>Quick Share with any Android device</li>
+          <li>Link to Windows for seamless PC sync</li>
+        </ul>
+        <a href="#" class="app-link">Learn More →</a>
+      </div>
+
+      <div class="app-card sr up sd1">
+        <div class="icon">❤️</div>
+        <h3>AceNova  Health</h3>
+        <p>Your complete wellness companion. Track steps, sleep, heart rate, and workouts — syncs with Galaxy Watch for a full health picture.</p>
+        <ul class="app-features">
+          <li>Galaxy Watch integration for full biometrics</li>
+          <li>Sleep quality tracking & smart alarm</li>
+          <li>AI-powered workout recommendations</li>
+          <li>Mental wellbeing check-ins built in</li>
+        </ul>
+        <a href="#" class="app-link">Learn More →</a>
+      </div>
+
+      <div class="app-card sr up sd2">
+        <div class="icon">💳</div>
+        <h3>AceNova Wallet</h3>
+        <p>Cards, IDs, digital car keys, boarding passes — everything in one Knox-secured vault. Tap to pay anywhere with Samsung Pay.</p>
+        <ul class="app-features">
+          <li>Digital car keys & boarding passes</li>
+          <li>Samsung Pay — tap anywhere</li>
+          <li>Knox-secured biometric authentication</li>
+          <li>Privacy Alerts for sensitive app access</li>
+        </ul>
+        <a href="#" class="app-link">Learn More →</a>
+      </div>
+
+      <div class="app-card sr up sd3">
+        <div class="icon">🔒</div>
+        <h3>AceNova Knox</h3>
+        <p>Military-grade security baked into every layer. Hardware-protected Knox Vault, Privacy Dashboard, and real-time threat detection keep your data safe.</p>
+        <ul class="app-features">
+          <li>Hardware-level Knox Vault encryption</li>
+          <li>Privacy Dashboard — monitor app access</li>
+          <li>Auto-block high-risk app installations</li>
+          <li>8 years of security update support</li>
+        </ul>
+        <a href="#" class="app-link">Learn More →</a>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- AceNova  AI SECTION -->
+<section class="section alt">
+  <div class="section-inner">
+    <div class="ai-grid">
+      <div class="sr left">
+        <div class="sec-label">AceNova AI</div>
+        <h2 class="sec-h2">AceNova AI that actually<br>does things for you.</h2>
+        <p class="sec-sub">AceNova AI is woven into every app — on-device, private, and instant. <cite index="13-1">One UI 9.5 understands your usage patterns and needs, delivering a more personalised and convenient experience.</cite></p>
+        <br>
+        <p style="font-size:.85rem;color:var(--fg3);line-height:1.7;">All Galaxy AI features run on-device by default — your data never leaves your phone without your permission.</p>
+      </div>
+      <div class="ai-visual sr right">
+        <div class="ai-feature-pill">
+          <span class="ai-pill-icon">✍️</span>
+          <div><div class="ai-pill-text">Writing Assist</div><div class="ai-pill-sub">Rewrite, summarise, and translate in any app</div></div>
+        </div>
+        <div class="ai-feature-pill">
+          <span class="ai-pill-icon">🎨</span>
+          <div><div class="ai-pill-text">Generative Edit</div><div class="ai-pill-sub">Remove objects, reframe shots, generate backgrounds</div></div>
+        </div>
+        <div class="ai-feature-pill">
+          <span class="ai-pill-icon">🌍</span>
+          <div><div class="ai-pill-text">Live Translate</div><div class="ai-pill-sub">Real-time call translation in 40+ languages</div></div>
+        </div>
+        <div class="ai-feature-pill">
+          <span class="ai-pill-icon">🎤</span>
+          <div><div class="ai-pill-text">Transcript Assist</div><div class="ai-pill-sub">AI meeting summaries from any recording</div></div>
+        </div>
+        <div class="ai-feature-pill">
+          <span class="ai-pill-icon">⭕</span>
+          <div><div class="ai-pill-text">Circle to Search</div><div class="ai-pill-sub">Circle anything on screen to search instantly</div></div>
+        </div>
+        <div class="ai-feature-pill">
+          <span class="ai-pill-icon">🔔</span>
+          <div><div class="ai-pill-text">Now Nudge</div><div class="ai-pill-sub">Smart shortcuts to your next likely action</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PLATFORM FEATURES STRIP -->
+<section class="section">
+  <div class="section-inner">
+    <div class="sr up">
+      <div class="sec-label">Platform</div>
+      <h2 class="sec-h2">The system behind the apps.</h2>
+      <p class="sec-sub">One UI 9.5 powers everything. Faster, smarter, and more private than any previous version.</p>
+    </div>
+    <div class="features-strip">
+      <div class="feat-strip-item sr up sd1">
+        <div class="fsi-icon">🔄</div>
+        <div class="fsi-title">AceNova DeXtop</div>
+        <div class="fsi-desc">Turn your phone into a full desktop. Connect to a monitor and work with full-size apps, drag-and-drop, and keyboard shortcuts.</div>
+      </div>
+      <div class="feat-strip-item sr up sd2">
+        <div class="fsi-icon">🔗</div>
+        <div class="fsi-title">Link to Windows</div>
+        <div class="fsi-desc">Check phone notifications, use mobile apps, and transfer files directly from your PC — no cables, no friction.</div>
+      </div>
+      <div class="feat-strip-item sr up sd3">
+        <div class="fsi-icon">⚡</div>
+        <div class="fsi-title">Quick Share</div>
+        <div class="fsi-desc">Share files with any Android device instantly — no internet required. Merged with Google's Nearby Share for universal compatibility.</div>
+      </div>
+      <div class="feat-strip-item sr up sd1">
+        <div class="fsi-icon">🏠</div>
+        <div class="fsi-title">SmartThings</div>
+        <div class="fsi-desc">Control every connected device in your home from one app. Lights, TV, appliances, locks — all in one place.</div>
+      </div>
+      <div class="feat-strip-item sr up sd2">
+        <div class="fsi-icon">🎛️</div>
+        <div class="fsi-title">Good Lock</div>
+        <div class="fsi-desc"><cite index="12-1">AceNova officially sanctioned laboratory for advanced customisation — change navigation icons, notification animations, and more.</cite></div>
+      </div>
+      <div class="feat-strip-item sr up sd3">
+        <div class="fsi-icon">🤖</div>
+        <div class="fsi-title">Modes & Routines</div>
+        <div class="fsi-desc">AceNova powerful If/Then automation — trigger deep system changes based on time, location, app launch, or device connection.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COMPARISON TABLE -->
+<section class="section alt">
+  <div class="section-inner">
+    <div class="sr up">
+      <div class="sec-label">Why NexOS Apps</div>
+      <h2 class="sec-h2">Native beats third-party.<br>Every time.</h2>
+      <p class="sec-sub">Built-in apps have access to hardware and APIs that third-party apps simply can't reach — resulting in better battery life, faster performance, and tighter security.</p>
+    </div>
+    <div style="overflow-x:auto;margin-top:3rem;" class="sr up">
+      <table class="compare-table">
+        <thead>
+          <tr>
+            <th>Feature</th>
+            <th><span class="badge-blue">AceNova Apps</span></th>
+            <th>Third-party Apps</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>AceNova AI Integration</td><td><span class="badge-green">✓ Native</span></td><td>Limited / None</td></tr>
+          <tr><td>Knox Security Layer</td><td><span class="badge-green">✓ Hardware-level</span></td><td>Software only</td></tr>
+          <tr><td>Battery Optimisation</td><td><span class="badge-green">✓ Kernel-level</span></td><td>Standard Android</td></tr>
+          <tr><td>Cross-device Sync</td><td><span class="badge-green">✓ Instant via DeX</span></td><td>Cloud dependent</td></tr>
+          <tr><td>S Pen Support</td><td><span class="badge-green">✓ Full native</span></td><td>Partial</td></tr>
+          <tr><td>Offline AI Features</td><td><span class="badge-green">✓ On-device</span></td><td>Cloud required</td></tr>
+          <tr><td>OS Update Support</td><td><span class="badge-green">✓ 8 years</span></td><td>Developer dependent</td></tr>
+          <tr><td>Privacy Dashboard</td><td><span class="badge-green">✓ Built-in</span></td><td>Not available</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="section">
+  <div class="section-inner">
+    <div class="sr up">
+      <div class="sec-label">User Reviews</div>
+      <h2 class="sec-h2">People love what's built in.</h2>
+    </div>
+    <div class="testi-grid">
+      <div class="tc sr up sd1">
+        <div class="tc-stars">★★★★★</div>
+        <p class="tc-text">"AceNova Notes is genuinely the best note-taking app I've ever used. S Pen handwriting recognition is flawless and the cross-device sync just works — every time."</p>
+        <div class="tc-author"><div class="tc-ava">✍️</div><div><div class="tc-name">Priya Sharma</div><div class="tc-role">UX Designer, London</div></div></div>
+      </div>
+      <div class="tc sr up sd2">
+        <div class="tc-stars">★★★★★</div>
+        <p class="tc-text">"Circle to Search changed how I browse forever. And the Galaxy AI photo editing? I deleted Adobe entirely. Everything I need is already here."</p>
+        <div class="tc-author"><div class="tc-ava">📸</div><div><div class="tc-name">Marcus Webb</div><div class="tc-role">Photographer, Cape Town</div></div></div>
+      </div>
+      <div class="tc sr up sd3">
+        <div class="tc-stars">★★★★★</div>
+        <p class="tc-text">"Live Translate saved my entire business trip to Tokyo. Real-time phone call translation, zero lag. I couldn't believe it was just built into the phone."</p>
+        <div class="tc-author"><div class="tc-ava">🌍</div><div><div class="tc-name">Sofia Lindqvist</div><div class="tc-role">International Sales Lead</div></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <div class="section-inner" style="text-align:center;">
+    <div class="sr sc">
+      <div class="sec-label" style="display:flex;justify-content:center;">Get started</div>
+      <h2 class="sec-h2">Ready to experience<br>AceNova Apps?</h2>
+      <p>Every app. Every AI feature. Every device. All working together out of the box — no setup, no subscriptions.</p>
+      <div class="hero-btns">
+        <button class="btn-blue" onclick="openAppStore()">Download AceNova Free</button>
+        <a href="performance.html"><button class="btn-ghost">View Performance →</button></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="ft-inner">
+    <span class="ft-copy">© 2026 AceNova. All rights reserved.</span>
+    <div class="ft-links">
+      <a href="index.html">Home</a>
+      <a href="apps.html">Apps</a>
+      <a href="experience.html">Experience</a>
+      <a href="display.html">Display</a>
+      <a href="performance.html">Performance</a>
+      <a href="explore.html">Explore</a>
+    </div>
+  </div>
+</footer>
+
+</div><!-- /page-wrap -->
+
+<script>
+/* LOADER */
+(function(){
+  var ld=document.getElementById('loader'),wrap=document.getElementById('page-wrap'),bar=document.getElementById('sam-bar');
+  if(wrap)wrap.style.opacity='0';
+  var gone=false;
+  function reveal(){if(gone)return;gone=true;ld.style.transition='opacity .6s ease';ld.style.opacity='0';setTimeout(function(){ld.style.display='none';if(wrap){wrap.style.opacity='1';}},650);}
+  if(bar){['animationend','webkitAnimationEnd'].forEach(function(e){bar.addEventListener(e,function(){setTimeout(reveal,200);},{once:true});});}
+  setTimeout(reveal,4500);
+})();
+
+/* SCROLL REVEAL */
+var obs=new IntersectionObserver(function(entries){entries.forEach(function(e){if(e.isIntersecting)e.target.classList.add('in');});},{threshold:.1,rootMargin:'0px 0px -55px 0px'});
+document.querySelectorAll('.sr').forEach(function(el){obs.observe(el);});
+</script>
+
+<!-- ══ MUSIC APP — premium searchable player ══ -->
+<div id="music-app-overlay" class="ma-overlay">
+  <div class="ma-backdrop" onclick="closeMusicApp()"></div>
+  <div class="ma-shell">
+    <svg width="0" height="0" style="position:absolute">
+      <filter id="maGrain"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch" result="noise"/><feColorMatrix in="noise" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.05 0"/></filter>
+    </svg>
+
+    <div class="ma-ambient" id="maAmbient"></div>
+    <div class="ma-grain"></div>
+
+    <div class="ma-topbar">
+      <div class="ma-brand"><span class="ma-dot"></span>NEXOS MUSIC</div>
+      <div class="ma-search-wrap">
+        <span class="ma-search-icon">🔍</span>
+        <input type="text" id="maSearchInput" class="ma-search-input" placeholder="Search songs or artists…" oninput="maSearch(this.value)">
+      </div>
+      <button class="ma-close" onclick="closeMusicApp()" aria-label="Close">✕</button>
+    </div>
+
+    <div class="ma-body" id="maBody">
+      <div class="ma-featured" id="maFeatured">
+        <div class="ma-featured-art" id="maFeaturedArt"></div>
+        <div class="ma-featured-content">
+          <span class="ma-featured-eyebrow">Featured Mix</span>
+          <h2 class="ma-featured-title">Late Night Frequencies</h2>
+          <p class="ma-featured-sub">18 original tracks generated live — ambient, focus, drive and uplift, all synthesized in your browser.</p>
+          <button class="ma-featured-play" onclick="maPlaySong(0)">▶ Play Featured Mix</button>
+        </div>
+      </div>
+
+      <div class="ma-browse-row">
+        <div class="ma-section-title">Browse</div>
+        <div class="ma-browse-grid" id="maBrowseGrid"></div>
+      </div>
+
+      <div class="ma-songs-section">
+        <div class="ma-section-title" id="maSongsTitle">All Songs</div>
+        <div class="ma-song-list" id="maSongList"></div>
+        <div class="ma-no-results" id="maNoResults">No songs match your search.</div>
+      </div>
+    </div>
+
+    <div class="ma-player-bar">
+      <div class="ma-player-art" id="maPlayerArt"></div>
+      <div class="ma-player-info">
+        <div class="ma-player-title" id="maPlayerTitle">Select a song</div>
+        <div class="ma-player-artist" id="maPlayerArtist">AceNova Music</div>
+      </div>
+      <div class="ma-player-controls">
+        <button class="ma-player-btn" onclick="maPrev()" aria-label="Previous">⏮</button>
+        <button class="ma-player-btn ma-player-play" id="maPlayBtn" onclick="maTogglePlay()" aria-label="Play/Pause">▶</button>
+        <button class="ma-player-btn" onclick="maNext()" aria-label="Next">⏭</button>
+      </div>
+      <div class="ma-player-progress-wrap">
+        <span class="ma-player-time" id="maTimeCur">0:00</span>
+        <div class="ma-player-progress" id="maProgressTrack" onclick="maSeek(event)">
+          <div class="ma-player-progress-fill" id="maProgressFill"></div>
+          <div class="ma-player-progress-knob" id="maProgressKnob"></div>
+        </div>
+        <span class="ma-player-time" id="maTimeDur">0:00</span>
+      </div>
+      <div class="ma-player-volume">
+        <span>🔊</span>
+        <input type="range" id="maVolume" min="0" max="100" value="70" oninput="maSetVolume(this.value)">
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+.ma-overlay{position:fixed;inset:0;z-index:200000;display:grid;place-items:center;padding:clamp(.5rem,2vw,1.5rem);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .5s cubic-bezier(.23,1,.32,1),visibility .5s;}
+.ma-overlay.open{opacity:1;visibility:visible;pointer-events:auto;}
+.ma-backdrop{position:absolute;inset:0;background:rgba(2,3,6,.96);}
+.ma-shell{position:relative;z-index:2;width:min(1560px,98vw);height:min(960px,96vh);overflow:hidden;border-radius:28px;border:1px solid rgba(255,255,255,.1);background:#0a0c10;box-shadow:0 60px 180px rgba(0,0,0,.8);color:#fff;display:flex;flex-direction:column;transform:translateY(34px) scale(.94);opacity:0;transition:transform .8s cubic-bezier(.34,1.56,.64,1),opacity .55s ease;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display',sans-serif;}
+.ma-overlay.open .ma-shell{transform:none;opacity:1;}
+
+/* ambient, Now-Playing style background that shifts with the current track */
+.ma-ambient{position:absolute;inset:0;z-index:0;opacity:.55;transition:background 1.4s ease;pointer-events:none;
+  background:
+    radial-gradient(ellipse 55% 45% at 15% 10%, var(--ma-amb-1,#0071e3) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 40% at 85% 20%, var(--ma-amb-2,#22d3ee) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 50% at 50% 100%, var(--ma-amb-3,#0a1830) 0%, transparent 65%);
+  filter:blur(70px) saturate(140%);
+  animation:maAmbientDrift 14s ease-in-out infinite alternate;
+}
+@keyframes maAmbientDrift{to{transform:scale(1.12) translate(-2%,2%);}}
+.ma-grain{position:absolute;inset:0;z-index:1;opacity:.05;pointer-events:none;filter:url(#maGrain);mix-blend-mode:overlay;}
+
+.ma-topbar{position:relative;z-index:3;display:flex;align-items:center;gap:1.5rem;padding:1.1rem 1.75rem;border-bottom:1px solid rgba(255,255,255,.08);flex-shrink:0;background:rgba(10,12,16,.5);backdrop-filter:blur(24px) saturate(160%);-webkit-backdrop-filter:blur(24px) saturate(160%);}
+.ma-brand{font-weight:800;letter-spacing:-.02em;font-size:.95rem;display:flex;align-items:center;gap:.6rem;flex-shrink:0;}
+.ma-dot{width:9px;height:9px;border-radius:50%;background:#22d3ee;box-shadow:0 0 14px #22d3ee;animation:maDotPulse 1.6s ease-in-out infinite;}
+@keyframes maDotPulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.5;transform:scale(1.3);}}
+.ma-search-wrap{flex:1;max-width:420px;display:flex;align-items:center;gap:.6rem;padding:10px 18px;border-radius:99px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(10px);transition:border-color .25s,background .25s;}
+.ma-search-wrap:focus-within{border-color:rgba(34,211,238,.5);background:rgba(255,255,255,.1);}
+.ma-search-icon{font-size:.85rem;opacity:.6;}
+.ma-search-input{flex:1;background:none;border:none;outline:none;color:#fff;font-size:.85rem;font-family:inherit;}
+.ma-search-input::placeholder{color:rgba(255,255,255,.4);}
+.ma-close{width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.15);background:rgba(30,34,44,.9);color:#fff;cursor:pointer;font-size:.95rem;transition:.3s cubic-bezier(.34,1.56,.64,1);flex-shrink:0;margin-left:auto;}
+.ma-close:hover{transform:rotate(90deg) scale(1.08);background:#fff;color:#000;}
+
+.ma-body{position:relative;z-index:3;flex:1;min-height:0;overflow-y:auto;padding:1.75rem clamp(1.25rem,3vw,2.75rem);}
+.ma-body::-webkit-scrollbar{width:6px;}
+.ma-body::-webkit-scrollbar-thumb{background:rgba(255,255,255,.18);border-radius:99px;}
+.ma-section-title{font-size:.95rem;font-weight:800;letter-spacing:-.01em;margin-bottom:1.1rem;}
+
+.ma-featured{position:relative;border-radius:22px;overflow:hidden;padding:clamp(1.75rem,4vw,2.75rem);margin-bottom:2.25rem;min-height:220px;display:flex;align-items:center;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);opacity:0;transform:translateY(16px);animation:maIn .6s cubic-bezier(.23,1,.32,1) .05s forwards;}
+.ma-featured-art{position:absolute;inset:0;z-index:0;}
+.ma-featured::after{content:'';position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(5,6,8,.92) 30%,rgba(5,6,8,.55) 65%,rgba(5,6,8,.2));}
+.ma-featured-content{position:relative;z-index:2;max-width:560px;}
+.ma-featured-eyebrow{font-size:.7rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#67e8f9;}
+.ma-featured-title{font-size:clamp(1.6rem,3.2vw,2.4rem);font-weight:800;letter-spacing:-.03em;margin:.6rem 0 .8rem;text-shadow:0 4px 20px rgba(0,0,0,.5);}
+.ma-featured-sub{font-size:.88rem;color:rgba(255,255,255,.68);line-height:1.7;margin-bottom:1.4rem;}
+.ma-featured-play{padding:12px 26px;border-radius:99px;background:#fff;color:#050608;font-weight:800;font-size:.88rem;border:none;cursor:pointer;font-family:inherit;transition:all .3s cubic-bezier(.34,1.56,.64,1);}
+.ma-featured-play:hover{transform:translateY(-3px) scale(1.04);box-shadow:0 12px 30px rgba(255,255,255,.25);}
+
+.ma-browse-row{margin-bottom:2.25rem;}
+.ma-browse-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:1rem;}
+.ma-browse-tile{position:relative;aspect-ratio:1.5;border-radius:16px;overflow:hidden;cursor:pointer;display:flex;align-items:flex-end;padding:.9rem;font-weight:800;font-size:.95rem;letter-spacing:-.01em;color:#fff;opacity:0;transform:translateY(18px);animation:maIn .5s cubic-bezier(.23,1,.32,1) forwards;transition:transform .3s,box-shadow .3s;border:1px solid rgba(255,255,255,.08);}
+.ma-browse-tile::before{content:'';position:absolute;inset:0;z-index:0;}
+.ma-browse-tile::after{content:'';position:absolute;inset:0;z-index:1;background:linear-gradient(0deg,rgba(0,0,0,.55),transparent 60%);}
+.ma-browse-tile span{position:relative;z-index:2;text-shadow:0 2px 10px rgba(0,0,0,.5);}
+.ma-browse-tile:hover{transform:translateY(-5px) scale(1.02);box-shadow:0 20px 45px rgba(0,0,0,.5);}
+.ma-browse-tile.active{box-shadow:0 0 0 2px #fff inset;}
+@keyframes maIn{to{opacity:1;transform:translateY(0);}}
+
+.ma-song-list{display:flex;flex-direction:column;gap:.3rem;}
+.ma-song-row{display:grid;grid-template-columns:48px 1fr auto auto;align-items:center;gap:1rem;padding:.6rem .75rem;border-radius:12px;cursor:pointer;transition:background .2s;opacity:0;transform:translateY(12px);animation:maIn .4s cubic-bezier(.23,1,.32,1) forwards;}
+.ma-song-row:hover{background:rgba(255,255,255,.06);}
+.ma-song-row.playing{background:rgba(34,211,238,.12);}
+.ma-song-thumb{width:48px;height:48px;border-radius:9px;flex-shrink:0;position:relative;overflow:hidden;box-shadow:0 4px 14px rgba(0,0,0,.4);}
+.ma-song-thumb .ma-eq{position:absolute;inset:0;z-index:2;display:none;align-items:flex-end;justify-content:center;gap:2px;background:rgba(0,0,0,.45);border-radius:9px;}
+.ma-song-row.playing .ma-song-thumb .ma-eq{display:flex;}
+.ma-eq span{width:3px;background:#fff;border-radius:2px;height:30%;animation:maEqBounce 1s ease-in-out infinite;}
+.ma-eq span:nth-child(2){animation-delay:.15s;}
+.ma-eq span:nth-child(3){animation-delay:.3s;}
+@keyframes maEqBounce{0%,100%{height:25%;}50%{height:90%;}}
+.ma-song-name{font-size:.85rem;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ma-song-artist{font-size:.75rem;color:rgba(255,255,255,.5);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ma-song-genre{font-size:.7rem;color:rgba(255,255,255,.4);padding:3px 10px;border-radius:99px;background:rgba(255,255,255,.06);white-space:nowrap;}
+.ma-song-dur{font-size:.75rem;color:rgba(255,255,255,.45);font-variant-numeric:tabular-nums;}
+.ma-no-results{display:none;text-align:center;padding:2rem;color:rgba(255,255,255,.4);font-size:.85rem;}
+.ma-no-results.show{display:block;}
+
+.ma-player-bar{position:relative;z-index:3;display:grid;grid-template-columns:auto 1fr auto auto auto;align-items:center;gap:1.25rem;padding:1rem 1.75rem;border-top:1px solid rgba(255,255,255,.08);background:rgba(6,7,10,.6);backdrop-filter:blur(24px) saturate(160%);-webkit-backdrop-filter:blur(24px) saturate(160%);flex-shrink:0;}
+.ma-player-art{width:54px;height:54px;border-radius:10px;flex-shrink:0;transition:background 1.2s ease;box-shadow:0 6px 18px rgba(0,0,0,.5);position:relative;overflow:hidden;}
+.ma-player-info{min-width:0;}
+.ma-player-title{font-size:.85rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ma-player-artist{font-size:.72rem;color:rgba(255,255,255,.5);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ma-player-controls{display:flex;align-items:center;gap:.75rem;}
+.ma-player-btn{background:none;border:none;color:rgba(255,255,255,.7);font-size:1.05rem;cursor:pointer;transition:all .2s;}
+.ma-player-btn:hover{color:#fff;transform:scale(1.15);}
+.ma-player-play{width:40px;height:40px;border-radius:50%;background:#fff;color:#000;display:flex;align-items:center;justify-content:center;font-size:.95rem;}
+.ma-player-play:hover{transform:scale(1.08);}
+.ma-player-progress-wrap{display:flex;align-items:center;gap:.6rem;min-width:220px;}
+.ma-player-time{font-size:.68rem;color:rgba(255,255,255,.45);font-variant-numeric:tabular-nums;width:32px;}
+.ma-player-progress{position:relative;flex:1;height:4px;border-radius:99px;background:rgba(255,255,255,.14);cursor:pointer;}
+.ma-player-progress-fill{position:absolute;left:0;top:0;bottom:0;width:0%;border-radius:99px;background:linear-gradient(90deg,#22d3ee,#0071e3);}
+.ma-player-progress-knob{position:absolute;top:50%;left:0%;width:11px;height:11px;border-radius:50%;background:#fff;box-shadow:0 0 8px rgba(34,211,238,.8);transform:translate(-50%,-50%);}
+.ma-player-volume{display:flex;align-items:center;gap:.5rem;font-size:.8rem;}
+.ma-player-volume input::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;border-radius:50%;background:#22d3ee;cursor:pointer;}
+
+@media(max-width:920px){.ma-player-bar{grid-template-columns:auto 1fr auto;}.ma-player-progress-wrap,.ma-player-volume{display:none;}.ma-search-wrap{max-width:200px;}}
+</style>
+
+<script>
+(function(){
+  var genres = [
+    {id:'all', label:'All', c1:'#22d3ee', c2:'#0071e3'},
+    {id:'ambient', label:'Ambient', c1:'#0071e3', c2:'#60a5fa'},
+    {id:'focus', label:'Deep Focus', c1:'#a855f7', c2:'#6366f1'},
+    {id:'drive', label:'Night Drive', c1:'#ef4444', c2:'#f97316'},
+    {id:'uplift', label:'Uplift', c1:'#f59e0b', c2:'#eab308'},
+    {id:'chill', label:'Chill', c1:'#22d3ee', c2:'#14b8a6'},
+    {id:'focus2', label:'Study', c1:'#6366f1', c2:'#a855f7'},
+    {id:'party', label:'Party', c1:'#ec4899', c2:'#f97316'}
+  ];
+
+  var songs = [
+    {title:'Late Night Frequencies', artist:'NexOS Ambient', genre:'ambient', duration:16, chord:[196.00,246.94,293.66,392.00], c1:'#0071e3', c2:'#60a5fa'},
+    {title:'Neon Drift',      artist:'AceNova Drive',    genre:'drive',   duration:14, chord:[220.00,277.18,329.63,440.00], c1:'#ef4444', c2:'#f97316'},
+    {title:'Quiet Orbit',     artist:'AceNova Focus',    genre:'focus',   duration:18, chord:[174.61,220.00,261.63,349.23], c1:'#a855f7', c2:'#6366f1'},
+    {title:'Pulse Field',     artist:'AceNova Ambient',  genre:'ambient', duration:12, chord:[164.81,196.00,246.94,329.63], c1:'#0071e3', c2:'#22d3ee'},
+    {title:'Morning Signal',  artist:'AceNova Uplift',   genre:'uplift',  duration:15, chord:[261.63,329.63,392.00,523.25], c1:'#f59e0b', c2:'#eab308'},
+    {title:'Slow Static',     artist:' AceNova Chill',    genre:'chill',   duration:20, chord:[146.83,185.00,220.00,293.66], c1:'#22d3ee', c2:'#14b8a6'},
+    {title:'Midnight Route',  artist:'AceNova Drive',    genre:'drive',   duration:17, chord:[130.81,164.81,196.00,261.63], c1:'#f97316', c2:'#ef4444'},
+    {title:'Clear Signal',    artist:'AceNova Focus',    genre:'focus',   duration:19, chord:[196.00,246.94,293.66,349.23], c1:'#6366f1', c2:'#a855f7'},
+    {title:'Amber Skyline',   artist:'AceNova Uplift',   genre:'uplift',  duration:13, chord:[293.66,369.99,440.00,587.33], c1:'#eab308', c2:'#f59e0b'},
+    {title:'Soft Static',     artist:'AceNova Chill',    genre:'chill',   duration:16, chord:[164.81,207.65,246.94,329.63], c1:'#14b8a6', c2:'#22d3ee'},
+    {title:'Distant Orbit',   artist:'AceNova Ambient',  genre:'ambient', duration:14, chord:[220.00,261.63,329.63,415.30], c1:'#60a5fa', c2:'#0071e3'},
+    {title:'Late Drive',      artist:'AceNova Drive',    genre:'drive',   duration:18, chord:[146.83,174.61,220.00,293.66], c1:'#ef4444', c2:'#eab308'},
+    {title:'Library Hours',   artist:'AceNova Study',    genre:'focus2',  duration:21, chord:[130.81,164.81,196.00,246.94], c1:'#6366f1', c2:'#a855f7'},
+    {title:'Deadline Mode',   artist:'AceNova Study',    genre:'focus2',  duration:17, chord:[174.61,220.00,261.63,329.63], c1:'#a855f7', c2:'#6366f1'},
+    {title:'Rooftop Lights',  artist:'AceNova Party',    genre:'party',   duration:15, chord:[293.66,349.23,440.00,523.25], c1:'#ec4899', c2:'#f97316'},
+    {title:'After Hours Glow',artist:'AceNova Party',    genre:'party',   duration:16, chord:[233.08,293.66,349.23,466.16], c1:'#f97316', c2:'#ec4899'},
+    {title:'Warm Static',     artist:'AceNova Chill',    genre:'chill',   duration:19, chord:[155.56,196.00,233.08,311.13], c1:'#14b8a6', c2:'#0071e3'},
+    {title:'First Light',     artist:'AceNova Uplift',   genre:'uplift',  duration:14, chord:[277.18,349.23,415.30,554.37], c1:'#eab308', c2:'#ec4899'}
+  ];
+
+  var mctx = null, masterGain = null, nodes = [];
+  var current = -1, playing = false, elapsed = 0, tickId = null;
+  var activeGenre = 'all', searchQuery = '', filteredSongs = songs.slice();
+  var built = false;
+
+  function artStyle(c1, c2){
+    return 'background:'+
+      'radial-gradient(circle at 25% 20%, rgba(255,255,255,.35), transparent 42%),'+
+      'radial-gradient(circle at 78% 30%, '+c2+' 0%, transparent 55%),'+
+      'radial-gradient(circle at 25% 85%, '+c1+' 0%, transparent 55%),'+
+      'linear-gradient(150deg,'+c1+','+c2+');';
+  }
+
+  function ctx(){
+    if(!mctx){
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if(AC){ mctx = new AC(); masterGain = mctx.createGain(); masterGain.gain.value = .7; masterGain.connect(mctx.destination); }
+    }
+    if(mctx && mctx.state === 'suspended') mctx.resume();
+    return mctx;
+  }
+
+  function stopNodes(){
+    if(!mctx) return;
+    var c = mctx;
+    nodes.forEach(function(n){
+      try{
+        var t = c.currentTime;
+        n.gain.gain.cancelScheduledValues(t);
+        n.gain.gain.setValueAtTime(n.gain.gain.value, t);
+        n.gain.gain.linearRampToValueAtTime(0, t+.25);
+        n.osc.stop(t+.3);
+      }catch(e){}
+    });
+    nodes = [];
+  }
+
+  function startTrackAudio(song){
+    var c = ctx();
+    if(!c) return;
+    stopNodes();
+    var t0 = c.currentTime;
+    song.chord.forEach(function(freq, i){
+      var osc = c.createOscillator();
+      var gain = c.createGain();
+      osc.type = i === song.chord.length-1 ? 'triangle' : 'sine';
+      osc.frequency.setValueAtTime(freq, t0);
+      osc.detune.setValueAtTime((i%2===0? -4:4), t0);
+      gain.gain.setValueAtTime(0, t0);
+      gain.gain.linearRampToValueAtTime(.12/(i*.4+1), t0+1.2);
+      osc.connect(gain).connect(masterGain);
+      osc.start(t0);
+      nodes.push({osc:osc, gain:gain});
+    });
+  }
+
+  function fmt(s){
+    s = Math.max(0, Math.floor(s));
+    var m = Math.floor(s/60), sec = s%60;
+    return m+':'+(sec<10?'0':'')+sec;
+  }
+
+  function buildBrowseGrid(){
+    var el = document.getElementById('maBrowseGrid');
+    el.innerHTML = genres.map(function(g,i){
+      return '<div class="ma-browse-tile'+(activeGenre===g.id?' active':'')+'" style="animation-delay:'+(i*.05)+'s" onclick="maFilterGenre(\''+g.id+'\')">'+
+        '<div style="position:absolute;inset:0;z-index:0;'+artStyle(g.c1,g.c2)+'"></div><span>'+g.label+'</span></div>';
+    }).join('');
+  }
+
+  function applyFilters(){
+    filteredSongs = songs.filter(function(s){
+      var matchesGenre = activeGenre === 'all' || s.genre === activeGenre;
+      var q = searchQuery.trim().toLowerCase();
+      var matchesSearch = !q || s.title.toLowerCase().indexOf(q) > -1 || s.artist.toLowerCase().indexOf(q) > -1;
+      return matchesGenre && matchesSearch;
+    });
+  }
+
+  function renderSongList(){
+    applyFilters();
+    var listEl = document.getElementById('maSongList');
+    var noResults = document.getElementById('maNoResults');
+    var title = document.getElementById('maSongsTitle');
+    title.textContent = searchQuery ? 'Results for "'+searchQuery+'"' : (activeGenre === 'all' ? 'All Songs' : genres.filter(function(g){return g.id===activeGenre;})[0].label);
+
+    if(filteredSongs.length === 0){
+      listEl.innerHTML = '';
+      noResults.classList.add('show');
+      return;
+    }
+    noResults.classList.remove('show');
+
+    listEl.innerHTML = filteredSongs.map(function(s,i){
+      var globalIdx = songs.indexOf(s);
+      var isPlaying = globalIdx === current;
+      return '<div class="ma-song-row'+(isPlaying?' playing':'')+'" style="animation-delay:'+(i*.03)+'s" onclick="maPlaySong('+globalIdx+')">'+
+        '<div class="ma-song-thumb" style="'+artStyle(s.c1,s.c2)+'"><div class="ma-eq"><span></span><span></span><span></span></div></div>'+
+        '<div><div class="ma-song-name">'+s.title+'</div><div class="ma-song-artist">'+s.artist+'</div></div>'+
+        '<div class="ma-song-genre">'+genres.filter(function(g){return g.id===s.genre;})[0].label+'</div>'+
+        '<div class="ma-song-dur">'+fmt(s.duration)+'</div>'+
+      '</div>';
+    }).join('');
+  }
+
+  window.maFilterGenre = function(id){
+    activeGenre = id;
+    buildBrowseGrid();
+    renderSongList();
+  };
+
+  window.maSearch = function(q){
+    searchQuery = q;
+    renderSongList();
+  };
+
+  function updateAmbient(song){
+    var el = document.getElementById('maAmbient');
+    if(!el) return;
+    if(song){
+      el.style.setProperty('--ma-amb-1', song.c1);
+      el.style.setProperty('--ma-amb-2', song.c2);
+      el.style.setProperty('--ma-amb-3', '#0a1830');
+    } else {
+      el.style.setProperty('--ma-amb-1', '#0071e3');
+      el.style.setProperty('--ma-amb-2', '#22d3ee');
+      el.style.setProperty('--ma-amb-3', '#0a1830');
+    }
+  }
+
+  function updatePlayerUI(){
+    var song = current > -1 ? songs[current] : null;
+    document.getElementById('maPlayerTitle').textContent = song ? song.title : 'Select a song';
+    document.getElementById('maPlayerArtist').textContent = song ? song.artist : 'NexOS Music';
+    document.getElementById('maPlayerArt').setAttribute('style', song ? artStyle(song.c1,song.c2) : 'background:rgba(255,255,255,.08)');
+    document.getElementById('maTimeDur').textContent = song ? fmt(song.duration) : '0:00';
+    document.getElementById('maTimeCur').textContent = fmt(elapsed);
+    var pct = song ? Math.min(100,(elapsed/song.duration)*100) : 0;
+    document.getElementById('maProgressFill').style.width = pct+'%';
+    document.getElementById('maProgressKnob').style.left = pct+'%';
+    document.getElementById('maPlayBtn').textContent = playing ? '⏸' : '▶';
+    updateAmbient(song);
+  }
+
+  window.maPlaySong = function(idx){
+    current = idx;
+    elapsed = 0;
+    playing = true;
+    startTrackAudio(songs[idx]);
+    startTicking();
+    updatePlayerUI();
+    renderSongList();
+  };
+
+  function startTicking(){
+    clearInterval(tickId);
+    tickId = setInterval(function(){
+      if(!playing || current === -1) return;
+      elapsed += .2;
+      var song = songs[current];
+      if(elapsed >= song.duration){
+        maNext();
+        return;
+      }
+      updatePlayerUI();
+    }, 200);
+  }
+
+  window.maTogglePlay = function(){
+    if(current === -1){ if(songs.length) maPlaySong(0); return; }
+    playing = !playing;
+    if(playing){ startTrackAudio(songs[current]); startTicking(); }
+    else{ stopNodes(); clearInterval(tickId); }
+    updatePlayerUI();
+    renderSongList();
+  };
+
+  window.maNext = function(){
+    if(!filteredSongs.length) return;
+    var idx = filteredSongs.indexOf(songs[current]);
+    var nextSong = filteredSongs[(idx+1) % filteredSongs.length] || filteredSongs[0];
+    maPlaySong(songs.indexOf(nextSong));
+  };
+  window.maPrev = function(){
+    if(elapsed > 2){ elapsed = 0; updatePlayerUI(); return; }
+    if(!filteredSongs.length) return;
+    var idx = filteredSongs.indexOf(songs[current]);
+    var prevSong = filteredSongs[(idx-1+filteredSongs.length) % filteredSongs.length] || filteredSongs[0];
+    maPlaySong(songs.indexOf(prevSong));
+  };
+
+  window.maSeek = function(e){
+    if(current === -1) return;
+    var track = document.getElementById('maProgressTrack');
+    var rect = track.getBoundingClientRect();
+    var ratio = Math.min(1, Math.max(0, (e.clientX-rect.left)/rect.width));
+    elapsed = ratio * songs[current].duration;
+    updatePlayerUI();
+  };
+
+  window.maSetVolume = function(v){
+    if(masterGain) masterGain.gain.value = v/100;
+  };
+
+  window.openMusicApp = function(){
+    if(!built){
+      built = true;
+      buildBrowseGrid();
+      renderSongList();
+      document.getElementById('maFeaturedArt').setAttribute('style', 'position:absolute;inset:0;z-index:0;'+artStyle('#0071e3','#22d3ee'));
+      updateAmbient(null);
+    }
+    document.getElementById('music-app-overlay').classList.add('open');
+  };
+  window.closeMusicApp = function(){
+    document.getElementById('music-app-overlay').classList.remove('open');
+    if(playing){ playing = false; stopNodes(); clearInterval(tickId); updatePlayerUI(); renderSongList(); }
+  };
+
+  document.addEventListener('keydown', function(e){
+    if(e.key !== 'Escape') return;
+    var el = document.getElementById('music-app-overlay');
+    if(el && el.classList.contains('open')) closeMusicApp();
+  });
+})();
+</script>
+
+<!-- ══ TRENDING FEED — separate popup for "Audiomack→" ══ -->
+<div id="trending-overlay" class="tf-overlay">
+  <div class="tf-backdrop" onclick="closeTrendingFeed()"></div>
+  <div class="tf-shell">
+    <div class="tf-ambient" id="tfAmbient"></div>
+    <div class="tf-topbar">
+      <div class="tf-brand"><span class="tf-dot"></span>TRENDING NOW</div>
+      <button class="tf-close" onclick="closeTrendingFeed()" aria-label="Close">✕</button>
+    </div>
+    <div class="tf-cat-row" id="tfCatRow"></div>
+    <div class="tf-feed" id="tfFeed"></div>
+    <div class="tf-tools-row" id="tfToolsRow">
+      <button class="tf-tool-btn" id="tfReverbBtn" onclick="tfToggleReverb()">✨ Reverb</button>
+      <button class="tf-tool-btn" id="tfBassBtn" onclick="tfToggleBass()">🔊 Bass Boost</button>
+      <div class="tf-speed-wrap">
+        <span class="tf-speed-label">Speed</span>
+        <input type="range" id="tfSpeedSlider" min="50" max="200" value="100" oninput="tfSetSpeed(this.value)">
+        <b id="tfSpeedVal">1.0x</b>
+      </div>
+    </div>
+    <div class="tf-player-bar">
+      <div class="tf-player-art" id="tfPlayerArt"></div>
+      <div class="tf-player-info">
+        <div class="tf-player-title" id="tfPlayerTitle">Tap a track to play</div>
+        <div class="tf-player-artist" id="tfPlayerArtist">Trending charts</div>
+      </div>
+      <button class="tf-player-play" id="tfPlayBtn" onclick="tfTogglePlay()">▶</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ APP STORE — separate popup for "Download NexOS Free" ══ -->
+<div id="appstore-overlay" class="as-overlay">
+  <div class="as-backdrop" onclick="closeAppStore()"></div>
+  <div class="as-shell">
+    <div class="as-topbar">
+      <div class="as-brand"><span class="as-dot"></span>AceNova APP STORE</div>
+      <div class="as-search-wrap">
+        <span>🔍</span>
+        <input type="text" id="asSearchInput" class="as-search-input" placeholder="Search apps…" oninput="asSearch(this.value)">
+      </div>
+      <button class="as-close" onclick="closeAppStore()" aria-label="Close">✕</button>
+    </div>
+    <div class="as-body">
+      <div class="as-featured">
+        <div class="as-featured-icon">🎵</div>
+        <div class="as-featured-text">
+          <span class="as-featured-tag">Editor's Choice</span>
+          <h2>AceNova Music</h2>
+          <p>The full music experience — search, browse, and play, built right into your OS.</p>
+        </div>
+        <button class="as-get-btn" onclick="asInstall(this,'featured')">GET</button>
+      </div>
+      <div class="as-cat-row" id="asCatRow"></div>
+      <div class="as-grid" id="asGrid"></div>
+    </div>
+  </div>
+</div>
+
+<style>
+/* ══ TRENDING FEED ══ */
+.tf-overlay{position:fixed;inset:0;z-index:200001;display:grid;place-items:center;padding:clamp(.5rem,2vw,1.5rem);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .5s cubic-bezier(.23,1,.32,1),visibility .5s;}
+.tf-overlay.open{opacity:1;visibility:visible;pointer-events:auto;}
+.tf-backdrop{position:absolute;inset:0;background:rgba(2,3,6,.96);}
+.tf-shell{position:relative;z-index:2;width:min(560px,96vw);height:min(880px,95vh);overflow:hidden;border-radius:28px;border:1px solid rgba(255,255,255,.1);background:#0a0c10;box-shadow:0 60px 180px rgba(0,0,0,.8);color:#fff;display:flex;flex-direction:column;transform:translateY(34px) scale(.94);opacity:0;transition:transform .8s cubic-bezier(.34,1.56,.64,1),opacity .55s ease;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display',sans-serif;}
+.tf-overlay.open .tf-shell{transform:none;opacity:1;}
+.tf-ambient{position:absolute;inset:0;z-index:0;opacity:.5;transition:background 1.4s ease;background:radial-gradient(ellipse 70% 40% at 50% 0%,var(--tf-amb,#f97316),transparent 65%);filter:blur(60px);}
+.tf-topbar{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;padding:1.1rem 1.5rem;border-bottom:1px solid rgba(255,255,255,.08);background:rgba(10,12,16,.5);backdrop-filter:blur(20px);}
+.tf-brand{font-weight:800;letter-spacing:-.01em;font-size:.9rem;display:flex;align-items:center;gap:.6rem;}
+.tf-dot{width:9px;height:9px;border-radius:50%;background:#f97316;box-shadow:0 0 14px #f97316;animation:tfDotPulse 1.6s ease-in-out infinite;}
+@keyframes tfDotPulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.5;transform:scale(1.3);}}
+.tf-close{width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.15);background:rgba(30,34,44,.9);color:#fff;cursor:pointer;font-size:.9rem;transition:.3s cubic-bezier(.34,1.56,.64,1);}
+.tf-close:hover{transform:rotate(90deg) scale(1.08);background:#fff;color:#000;}
+.tf-feed{position:relative;z-index:2;flex:1;min-height:0;overflow-y:auto;padding:1.25rem;}
+.tf-feed::-webkit-scrollbar{width:5px;}
+.tf-feed::-webkit-scrollbar-thumb{background:rgba(255,255,255,.18);border-radius:99px;}
+.tf-card{display:flex;align-items:center;gap:1rem;padding:.9rem;border-radius:18px;margin-bottom:.6rem;cursor:pointer;transition:background .2s;opacity:0;transform:translateX(-16px);animation:tfIn .45s cubic-bezier(.23,1,.32,1) forwards;}
+@keyframes tfIn{to{opacity:1;transform:none;}}
+.tf-card:hover{background:rgba(255,255,255,.05);}
+.tf-card.playing{background:rgba(249,115,22,.12);}
+.tf-rank{font-size:1.3rem;font-weight:800;color:rgba(255,255,255,.25);width:28px;text-align:center;flex-shrink:0;}
+.tf-card.playing .tf-rank{color:#f97316;}
+.tf-art{width:64px;height:64px;border-radius:12px;flex-shrink:0;position:relative;box-shadow:0 8px 20px rgba(0,0,0,.4);overflow:hidden;}
+.tf-art .tf-eq{position:absolute;inset:0;display:none;align-items:flex-end;justify-content:center;gap:3px;background:rgba(0,0,0,.45);}
+.tf-card.playing .tf-art .tf-eq{display:flex;}
+.tf-eq span{width:4px;background:#fff;border-radius:2px;height:30%;animation:tfEqBounce 1s ease-in-out infinite;}
+.tf-eq span:nth-child(2){animation-delay:.15s;}
+.tf-eq span:nth-child(3){animation-delay:.3s;}
+@keyframes tfEqBounce{0%,100%{height:25%;}50%{height:90%;}}
+.tf-info{flex:1;min-width:0;}
+.tf-title{font-size:.9rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.tf-artist{font-size:.76rem;color:rgba(255,255,255,.5);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.tf-plays{font-size:.68rem;color:rgba(255,255,255,.35);margin-top:.15rem;}
+.tf-play-mini{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.08);border:none;color:#fff;font-size:.85rem;cursor:pointer;flex-shrink:0;transition:all .2s;}
+.tf-card:hover .tf-play-mini{background:#f97316;}
+.tf-cat-row{position:relative;z-index:2;display:flex;gap:.5rem;padding:.9rem 1.25rem;flex-wrap:wrap;border-bottom:1px solid rgba(255,255,255,.06);}
+.tf-cat-chip{padding:6px 14px;border-radius:99px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.03);color:rgba(255,255,255,.65);font-size:.74rem;font-weight:600;cursor:pointer;font-family:inherit;transition:all .2s;}
+.tf-cat-chip:hover{color:#fff;}
+.tf-cat-chip.active{background:#f97316;border-color:#f97316;color:#fff;}
+.tf-tools-row{position:relative;z-index:2;display:flex;align-items:center;gap:.75rem;padding:.75rem 1.25rem;border-top:1px solid rgba(255,255,255,.06);flex-wrap:wrap;background:rgba(0,0,0,.2);}
+.tf-tool-btn{padding:7px 14px;border-radius:99px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:rgba(255,255,255,.65);font-size:.74rem;font-weight:600;cursor:pointer;font-family:inherit;transition:all .2s;}
+.tf-tool-btn:hover{color:#fff;}
+.tf-tool-btn.active{background:#f97316;border-color:#f97316;color:#fff;box-shadow:0 0 14px rgba(249,115,22,.4);}
+.tf-speed-wrap{display:flex;align-items:center;gap:.5rem;margin-left:auto;font-size:.74rem;color:rgba(255,255,255,.55);}
+.tf-speed-wrap input::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:#f97316;cursor:pointer;box-shadow:0 0 8px rgba(249,115,22,.7);}
+.tf-speed-wrap b{color:#f97316;min-width:34px;}
+.tf-player-bar{position:relative;z-index:2;display:flex;align-items:center;gap:1rem;padding:1rem 1.5rem;border-top:1px solid rgba(255,255,255,.08);background:rgba(6,7,10,.6);backdrop-filter:blur(20px);}
+.tf-player-art{width:44px;height:44px;border-radius:9px;flex-shrink:0;transition:background 1s ease;}
+.tf-player-info{flex:1;min-width:0;}
+.tf-player-title{font-size:.82rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.tf-player-artist{font-size:.72rem;color:rgba(255,255,255,.5);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.tf-player-play{width:38px;height:38px;border-radius:50%;background:#fff;color:#000;border:none;font-size:.9rem;cursor:pointer;transition:transform .2s;}
+.tf-player-play:hover{transform:scale(1.08);}
+
+/* ══ APP STORE ══ */
+.as-overlay{position:fixed;inset:0;z-index:200002;display:grid;place-items:center;padding:clamp(.5rem,2vw,1.5rem);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .5s cubic-bezier(.23,1,.32,1),visibility .5s;}
+.as-overlay.open{opacity:1;visibility:visible;pointer-events:auto;}
+.as-backdrop{position:absolute;inset:0;background:rgba(2,3,6,.96);}
+.as-shell{position:relative;z-index:2;width:min(1200px,98vw);height:min(900px,95vh);overflow:hidden;border-radius:28px;border:1px solid rgba(255,255,255,.1);background:#0a0c10;box-shadow:0 60px 180px rgba(0,0,0,.8);color:#fff;display:flex;flex-direction:column;transform:translateY(34px) scale(.94);opacity:0;transition:transform .8s cubic-bezier(.34,1.56,.64,1),opacity .55s ease;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display',sans-serif;}
+.as-overlay.open .as-shell{transform:none;opacity:1;}
+.as-topbar{display:flex;align-items:center;gap:1.5rem;padding:1.1rem 1.75rem;border-bottom:1px solid rgba(255,255,255,.08);flex-shrink:0;}
+.as-brand{font-weight:800;letter-spacing:-.02em;font-size:.95rem;display:flex;align-items:center;gap:.6rem;flex-shrink:0;}
+.as-dot{width:9px;height:9px;border-radius:50%;background:#34d399;box-shadow:0 0 14px #34d399;animation:tfDotPulse 1.6s ease-in-out infinite;}
+.as-search-wrap{flex:1;max-width:380px;display:flex;align-items:center;gap:.6rem;padding:10px 18px;border-radius:99px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);}
+.as-search-input{flex:1;background:none;border:none;outline:none;color:#fff;font-size:.85rem;font-family:inherit;}
+.as-search-input::placeholder{color:rgba(255,255,255,.4);}
+.as-close{width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.15);background:rgba(30,34,44,.9);color:#fff;cursor:pointer;font-size:.95rem;transition:.3s cubic-bezier(.34,1.56,.64,1);flex-shrink:0;margin-left:auto;}
+.as-close:hover{transform:rotate(90deg) scale(1.08);background:#fff;color:#000;}
+.as-body{flex:1;min-height:0;overflow-y:auto;padding:1.75rem clamp(1.25rem,3vw,2.5rem);}
+.as-body::-webkit-scrollbar{width:6px;}
+.as-body::-webkit-scrollbar-thumb{background:rgba(255,255,255,.18);border-radius:99px;}
+.as-featured{display:flex;align-items:center;gap:1.5rem;padding:1.75rem;border-radius:22px;background:linear-gradient(120deg,rgba(52,211,153,.1),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.08);margin-bottom:2rem;opacity:0;transform:translateY(16px);animation:asIn .6s cubic-bezier(.23,1,.32,1) forwards;}
+@keyframes asIn{to{opacity:1;transform:none;}}
+.as-featured-icon{width:80px;height:80px;border-radius:20px;background:linear-gradient(135deg,#0071e3,#22d3ee);display:flex;align-items:center;justify-content:center;font-size:2.2rem;flex-shrink:0;box-shadow:0 12px 30px rgba(0,113,227,.35);}
+.as-featured-text{flex:1;}
+.as-featured-tag{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:#34d399;}
+.as-featured-text h2{font-size:1.4rem;font-weight:800;letter-spacing:-.02em;margin:.4rem 0 .4rem;}
+.as-featured-text p{font-size:.85rem;color:rgba(255,255,255,.55);line-height:1.6;}
+.as-get-btn{padding:10px 26px;border-radius:99px;background:#0071e3;color:#fff;font-weight:700;font-size:.85rem;border:none;cursor:pointer;font-family:inherit;transition:all .25s;flex-shrink:0;min-width:90px;}
+.as-get-btn:hover{background:#0077ed;transform:translateY(-2px);}
+.as-get-btn.installing{background:rgba(255,255,255,.1);cursor:default;}
+.as-get-btn.installed{background:#34d399;color:#03181a;cursor:default;}
+.as-cat-row{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1.75rem;}
+.as-cat-chip{padding:8px 16px;border-radius:99px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.03);color:rgba(255,255,255,.65);font-size:.78rem;font-weight:600;cursor:pointer;font-family:inherit;transition:all .2s;}
+.as-cat-chip:hover{color:#fff;}
+.as-cat-chip.active{background:#34d399;border-color:#34d399;color:#03181a;}
+.as-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:1rem;}
+.as-card{display:flex;align-items:center;gap:1rem;padding:1rem;border-radius:16px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.03);opacity:0;transform:translateY(16px);animation:asIn .5s cubic-bezier(.23,1,.32,1) forwards;transition:transform .25s,border-color .25s;}
+.as-card:hover{transform:translateY(-4px);border-color:rgba(255,255,255,.2);}
+.as-icon{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:1.6rem;flex-shrink:0;}
+.as-card-info{flex:1;min-width:0;}
+.as-card-name{font-size:.85rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.as-card-cat{font-size:.7rem;color:rgba(255,255,255,.45);}
+.as-card-rating{font-size:.68rem;color:#fbbf24;margin-top:.15rem;}
+</style>
+
+<script>
+/* ══ TRENDING FEED engine (independent from Music App) ══ */
+(function(){
+  var tracks = [
+    {rank:1, title:'Rooftop Lights',  artist:'AceNova Party',   plays:'2.4M plays', duration:15, bpm:118, chord:[293.66,349.23,440.00,523.25], c1:'#ec4899', c2:'#f97316', cat:'trending', synth:'pad'},
+    {rank:2, title:'Neon Drift',      artist:'AceNova Drive',   plays:'1.9M plays', duration:14, bpm:124, chord:[220.00,277.18,329.63,440.00], c1:'#ef4444', c2:'#f97316', cat:'trending', synth:'pad'},
+    {rank:3, title:'After Hours Glow',artist:'AceNova Party',   plays:'1.6M plays', duration:16, bpm:120, chord:[233.08,293.66,349.23,466.16], c1:'#f97316', c2:'#ec4899', cat:'trending', synth:'pad'},
+    {rank:4, title:'First Light',     artist:'AceNova Uplift',  plays:'1.3M plays', duration:14, bpm:110, chord:[277.18,349.23,415.30,554.37], c1:'#eab308', c2:'#ec4899', cat:'trending', synth:'pad'},
+    {rank:5, title:'Late Night Frequencies', artist:'AceNova Ambient', plays:'1.1M plays', duration:16, bpm:90,  chord:[196.00,246.94,293.66,392.00], c1:'#0071e3', c2:'#60a5fa', cat:'trending', synth:'pad'},
+    {rank:6, title:'Midnight Route',  artist:'AceNova Drive',   plays:'980K plays', duration:17, bpm:100, chord:[130.81,164.81,196.00,261.63], c1:'#f97316', c2:'#ef4444', cat:'trending', synth:'pad'},
+    {rank:7, title:'Amber Skyline',   artist:'AceNova Uplift',  plays:'870K plays', duration:13, bpm:128, chord:[293.66,369.99,440.00,587.33], c1:'#eab308', c2:'#f59e0b', cat:'trending', synth:'pad'},
+    {rank:8, title:'Warm Static',     artist:'AceNova Chill',   plays:'640K plays', duration:19, bpm:82,  chord:[155.56,196.00,233.08,311.13], c1:'#14b8a6', c2:'#0071e3', cat:'trending', synth:'pad'},
+    {rank:9, title:'Bass Drop City',  artist:'AceNova Drive',   plays:'590K plays', duration:15, bpm:132, chord:[110.00,146.83,164.81,220.00], c1:'#ef4444', c2:'#a855f7', cat:'trending', synth:'pad'},
+    {rank:10,title:'Golden Hour',     artist:'AceNova Uplift',  plays:'520K plays', duration:16, bpm:112, chord:[261.63,329.63,392.00,440.00], c1:'#eab308', c2:'#22d3ee', cat:'trending', synth:'pad'},
+    {rank:11,title:'Club Static',     artist:'AceNova Party',   plays:'480K plays', duration:14, bpm:126, chord:[246.94,311.13,369.99,415.30], c1:'#ec4899', c2:'#6366f1', cat:'trending', synth:'pad'},
+    {rank:12,title:'Deep End',        artist:'AceNova Chill',   plays:'410K plays', duration:18, bpm:86,  chord:[146.83,185.00,220.00,261.63], c1:'#14b8a6', c2:'#a855f7', cat:'trending', synth:'pad'},
+    {rank:13,title:'Rush Hour',       artist:'AceNova Drive',   plays:'380K plays', duration:15, bpm:130, chord:[196.00,233.08,261.63,349.23], c1:'#f97316', c2:'#eab308', cat:'trending', synth:'pad'},
+    {rank:14,title:'Slow Burn',       artist:'AceNova Ambient', plays:'350K plays', duration:20, bpm:76,  chord:[130.81,164.81,196.00,246.94], c1:'#0071e3', c2:'#a855f7', cat:'trending', synth:'pad'}
+  ];
+
+  /* 50 new original tracks across 4 new sound categories — all synthesized
+     from scratch, no samples, no real recordings, no real artists */
+  var baseFreqs=[130.81,146.83,164.81,174.61,196.00,220.00,246.94,261.63,293.66,329.63,349.23,392.00,440.00];
+  function pushSet(names,catLabel,synth,c1,c2){
+    names.forEach(function(name,idx){
+      tracks.push({
+        rank: tracks.length+1,
+        title:name, artist:'NexOS '+catLabel,
+        plays:(Math.floor(Math.random()*380)+40)+'K plays',
+        duration: 22+Math.floor(Math.random()*22),
+        bpm: 68+Math.floor(Math.random()*14),
+        chord:[baseFreqs[idx%baseFreqs.length], baseFreqs[(idx+3)%baseFreqs.length], baseFreqs[(idx+5)%baseFreqs.length]],
+        c1:c1, c2:c2, cat:catLabel.toLowerCase(), synth:synth
+      });
+    });
+  }
+  pushSet(['Tide Line','Coral Drift','Deep Current','Shoreline','Blue Horizon','Salt Air','Wave Break','Harbor Mist','Open Water','Reef Song','Low Tide','Storm Swell','Calm Bay'], 'Ocean', 'ocean', '#0071e3', '#14b8a6');
+  pushSet(['Quiet Keys','Morning Piano','Soft Chords','Falling Notes','Empty Room','First Snow','Candlelight','Still Water','Grand Hall','Solo Piano','Warm Ivory','Late Sonata','Gentle Hands'], 'Piano', 'piano', '#6366f1', '#a855f7');
+  pushSet(['Deep Rest','Slow Breath','Evening Calm','Soft Focus','Weightless','Drift Off','Quiet Mind','Gentle Hum','Still Air','Slow Fade','Easy Sleep','Low Light','Rest Point'], 'Relaxing', 'relaxing', '#22d3ee', '#60a5fa');
+  pushSet(['Choir Glow','Soft Voices','Hollow Hum','Distant Choir','Warm Harmony','Angel Tone','Gentle Choir','Open Voice','Still Voices','Soft Hymn','Morning Praise'], 'Vocal', 'vocal', '#f59e0b', '#ec4899');
+
+  var categories = [{id:'all',label:'All'},{id:'trending',label:'Trending'},{id:'ocean',label:'🌊 Ocean'},{id:'piano',label:'🎹 Piano'},{id:'relaxing',label:'😌 Relaxing'},{id:'vocal',label:'🎤 Vocal'}];
+  var activeCat = 'all';
+
+  var tctx=null, tGain=null, tBassFilter=null, tReverbSend=null, tConvolver=null;
+  var tNodes=[], tCurrent=-1, tPlaying=false, built=false, tBeatTimer=null, tExtraTimer=null, tBeatStep=0;
+  var tfSpeed = 1.0, reverbOn=false, bassOn=false;
+
+  function impulseBuffer(c){
+    var rate=c.sampleRate, len=Math.floor(rate*1.3);
+    var buf=c.createBuffer(2,len,rate);
+    for(var ch=0;ch<2;ch++){
+      var data=buf.getChannelData(ch);
+      for(var i=0;i<len;i++){ data[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.4); }
+    }
+    return buf;
+  }
+
+  function ctx(){
+    if(!tctx){
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if(AC){
+        tctx = new AC();
+        tGain = tctx.createGain(); tGain.gain.value=.7;
+        tBassFilter = tctx.createBiquadFilter(); tBassFilter.type='lowshelf'; tBassFilter.frequency.value=180; tBassFilter.gain.value=0;
+        tGain.connect(tBassFilter); tBassFilter.connect(tctx.destination);
+        tReverbSend = tctx.createGain(); tReverbSend.gain.value=0;
+        tConvolver = tctx.createConvolver(); tConvolver.buffer = impulseBuffer(tctx);
+        tGain.connect(tReverbSend); tReverbSend.connect(tConvolver); tConvolver.connect(tctx.destination);
+      }
+    }
+    if(tctx && tctx.state==='suspended') tctx.resume();
+    return tctx;
+  }
+
+  function stopNodes(){
+    if(!tctx) return;
+    var c = tctx;
+    tNodes.forEach(function(n){
+      try{
+        var t=c.currentTime;
+        n.gain.gain.cancelScheduledValues(t);
+        n.gain.gain.setValueAtTime(n.gain.gain.value,t);
+        n.gain.gain.linearRampToValueAtTime(0,t+.3);
+        if(n.osc) n.osc.stop(t+.35);
+        if(n.src) n.src.stop(t+.35);
+        if(n.stopFns) n.stopFns.forEach(function(fn){ fn(t+.35); });
+      }catch(e){}
+    });
+    tNodes = [];
+    clearInterval(tBeatTimer); tBeatTimer=null;
+    clearInterval(tExtraTimer); tExtraTimer=null;
+  }
+  function art(c1,c2){ return 'background:radial-gradient(circle at 25% 20%, rgba(255,255,255,.35), transparent 42%),radial-gradient(circle at 78% 30%, '+c2+' 0%, transparent 55%),radial-gradient(circle at 25% 85%, '+c1+' 0%, transparent 55%),linear-gradient(150deg,'+c1+','+c2+');'; }
+
+  /* ── percussion (used by 'pad' tracks) ── */
+  function kick(c,t0){
+    var o=c.createOscillator(), g=c.createGain();
+    o.frequency.setValueAtTime(140,t0); o.frequency.exponentialRampToValueAtTime(38,t0+.14);
+    g.gain.setValueAtTime(.45,t0); g.gain.exponentialRampToValueAtTime(.001,t0+.26);
+    o.connect(g).connect(tGain); o.start(t0); o.stop(t0+.28);
+  }
+  function hihat(c,t0,vol){
+    var bufferSize = c.sampleRate*.05;
+    var buffer = c.createBuffer(1,bufferSize,c.sampleRate);
+    var data = buffer.getChannelData(0);
+    for(var i=0;i<bufferSize;i++){ data[i]=(Math.random()*2-1)*(1-i/bufferSize); }
+    var noise=c.createBufferSource(); noise.buffer=buffer;
+    var filt=c.createBiquadFilter(); filt.type='highpass'; filt.frequency.value=7000;
+    var g=c.createGain(); g.gain.setValueAtTime(vol||.09,t0); g.gain.exponentialRampToValueAtTime(.001,t0+.05);
+    noise.connect(filt); filt.connect(g); g.connect(tGain); noise.start(t0);
+  }
+  function clap(c,t0){
+    var bufferSize = c.sampleRate*.08;
+    var buffer = c.createBuffer(1,bufferSize,c.sampleRate);
+    var data = buffer.getChannelData(0);
+    for(var i=0;i<bufferSize;i++){ data[i]=(Math.random()*2-1)*(1-i/bufferSize); }
+    var noise=c.createBufferSource(); noise.buffer=buffer;
+    var g=c.createGain(); g.gain.setValueAtTime(.16,t0); g.gain.exponentialRampToValueAtTime(.001,t0+.08);
+    noise.connect(g); g.connect(tGain); noise.start(t0);
+  }
+  function startBeat(bpm,speed){
+    clearInterval(tBeatTimer);
+    tBeatStep = 0;
+    var stepMs = (60/bpm/2/speed)*1000;
+    tBeatTimer = setInterval(function(){
+      var c = ctx(); if(!c) return;
+      var t0 = c.currentTime;
+      var step = tBeatStep % 8;
+      if(step===0 || step===4) kick(c,t0);
+      if(step===2 || step===6) clap(c,t0);
+      hihat(c,t0, step%2===0 ? .1 : .06);
+      tBeatStep++;
+    }, stepMs);
+  }
+
+  /* ── per-genre synthesis, all original, no samples ── */
+  function playPad(track,c,t0,speed){
+    track.chord.forEach(function(freq,j){
+      var osc=c.createOscillator(), g=c.createGain();
+      osc.type = j===track.chord.length-1?'triangle':'sine';
+      osc.frequency.setValueAtTime(freq*speed,t0);
+      g.gain.setValueAtTime(0,t0); g.gain.linearRampToValueAtTime(.1/(j*.4+1),t0+1);
+      osc.connect(g).connect(tGain); osc.start(t0);
+      tNodes.push({osc:osc,gain:g});
+    });
+    if(track.bpm) startBeat(track.bpm,speed);
+  }
+  function playOcean(track,c,t0,speed){
+    var bufLen = c.sampleRate*4;
+    var buffer = c.createBuffer(1,bufLen,c.sampleRate);
+    var data = buffer.getChannelData(0);
+    for(var i=0;i<bufLen;i++){ data[i]=(Math.random()*2-1); }
+    var src=c.createBufferSource(); src.buffer=buffer; src.loop=true;
+    var filt=c.createBiquadFilter(); filt.type='lowpass'; filt.frequency.value=450;
+    var g=c.createGain(); g.gain.setValueAtTime(0,t0); g.gain.linearRampToValueAtTime(.2,t0+1.6);
+    src.connect(filt); filt.connect(g); g.connect(tGain);
+    var lfo=c.createOscillator(); lfo.frequency.value=.14*speed;
+    var lfoGain=c.createGain(); lfoGain.gain.value=320;
+    lfo.connect(lfoGain); lfoGain.connect(filt.frequency);
+    lfo.start(t0); src.start(t0);
+    tNodes.push({gain:g, stopFns:[function(t){ try{lfo.stop(t);}catch(e){} }, function(t){ try{src.stop(t);}catch(e){} }]});
+  }
+  function playPiano(track,c,t0,speed){
+    var noteIdx = 0;
+    function note(){
+      var cc = ctx(); if(!cc) return;
+      var tt0 = cc.currentTime;
+      var freq = track.chord[noteIdx % track.chord.length]*speed;
+      var osc=cc.createOscillator(), g=cc.createGain();
+      osc.type='triangle'; osc.frequency.setValueAtTime(freq,tt0);
+      g.gain.setValueAtTime(.16,tt0); g.gain.exponentialRampToValueAtTime(.001,tt0+1.6);
+      osc.connect(g).connect(tGain); osc.start(tt0); osc.stop(tt0+1.7);
+      tNodes.push({osc:osc,gain:g});
+      noteIdx++;
+    }
+    note();
+    tExtraTimer = setInterval(note, Math.max(250, 1300/speed));
+  }
+  function playRelaxing(track,c,t0,speed){
+    track.chord.forEach(function(freq,j){
+      var osc=c.createOscillator(), g=c.createGain();
+      osc.type='sine'; osc.frequency.setValueAtTime(freq*speed,t0);
+      g.gain.setValueAtTime(0,t0); g.gain.linearRampToValueAtTime(.09/(j*.5+1),t0+2.6);
+      osc.connect(g).connect(tGain); osc.start(t0);
+      tNodes.push({osc:osc,gain:g});
+    });
+  }
+  function playVocal(track,c,t0,speed){
+    track.chord.forEach(function(freq,j){
+      var osc=c.createOscillator(), g=c.createGain(), filt=c.createBiquadFilter();
+      osc.type='sawtooth'; osc.frequency.setValueAtTime(freq*speed,t0);
+      filt.type='bandpass'; filt.frequency.value=freq*2.1; filt.Q.value=4.5;
+      g.gain.setValueAtTime(0,t0); g.gain.linearRampToValueAtTime(.055/(j*.5+1),t0+1.8);
+      osc.connect(filt); filt.connect(g); g.connect(tGain); osc.start(t0);
+      var lfo=c.createOscillator(); lfo.frequency.value=5;
+      var lfoGain=c.createGain(); lfoGain.gain.value=3;
+      lfo.connect(lfoGain); lfoGain.connect(osc.frequency); lfo.start(t0);
+      tNodes.push({osc:osc,gain:g,stopFns:[function(t){ try{lfo.stop(t);}catch(e){} }]});
+    });
+  }
+
+  function buildCats(){
+    document.getElementById('tfCatRow').innerHTML = categories.map(function(cg){
+      return '<button type="button" class="tf-cat-chip'+(activeCat===cg.id?' active':'')+'" onclick="tfFilterCat(\''+cg.id+'\')">'+cg.label+'</button>';
+    }).join('');
+  }
+
+  function renderFeed(){
+    var filtered = activeCat==='all' ? tracks : tracks.filter(function(t){ return t.cat===activeCat; });
+    document.getElementById('tfFeed').innerHTML = filtered.map(function(t,i){
+      var globalIdx = tracks.indexOf(t);
+      return '<div class="tf-card'+(globalIdx===tCurrent?' playing':'')+'" style="animation-delay:'+(Math.min(i,20)*.03)+'s" onclick="tfPlay('+globalIdx+')">'+
+        '<div class="tf-rank">'+(i+1)+'</div>'+
+        '<div class="tf-art" style="'+art(t.c1,t.c2)+'"><div class="tf-eq"><span></span><span></span><span></span></div></div>'+
+        '<div class="tf-info"><div class="tf-title">'+t.title+'</div><div class="tf-artist">'+t.artist+'</div><div class="tf-plays">'+t.plays+'</div></div>'+
+        '<button class="tf-play-mini" onclick="event.stopPropagation();tfPlay('+globalIdx+')">▶</button>'+
+      '</div>';
+    }).join('');
+  }
+
+  window.tfFilterCat = function(id){ activeCat = id; buildCats(); renderFeed(); };
+
+  function build(){
+    if(built) return;
+    built = true;
+    buildCats();
+    renderFeed();
+  }
+
+  function updateUI(){
+    renderFeed();
+    var t = tCurrent>-1 ? tracks[tCurrent] : null;
+    document.getElementById('tfPlayerTitle').textContent = t ? t.title : 'Tap a track to play';
+    document.getElementById('tfPlayerArtist').textContent = t ? t.artist : 'Trending charts';
+    document.getElementById('tfPlayerArt').setAttribute('style', t ? art(t.c1,t.c2) : 'background:rgba(255,255,255,.08)');
+    document.getElementById('tfPlayBtn').textContent = tPlaying ? '⏸' : '▶';
+    document.getElementById('tfAmbient').style.setProperty('--tf-amb', t ? t.c1 : '#f97316');
+  }
+
+  window.tfPlay = function(i){
+    tCurrent = i; tPlaying = true;
+    var c = ctx(); if(!c) return;
+    stopNodes();
+    var t0 = c.currentTime;
+    var track = tracks[i];
+    if(track.synth==='ocean') playOcean(track,c,t0,tfSpeed);
+    else if(track.synth==='piano') playPiano(track,c,t0,tfSpeed);
+    else if(track.synth==='relaxing') playRelaxing(track,c,t0,tfSpeed);
+    else if(track.synth==='vocal') playVocal(track,c,t0,tfSpeed);
+    else playPad(track,c,t0,tfSpeed);
+    updateUI();
+  };
+  window.tfTogglePlay = function(){
+    if(tCurrent===-1){ tfPlay(0); return; }
+    tPlaying = !tPlaying;
+    if(tPlaying){ tfPlay(tCurrent); } else { stopNodes(); updateUI(); }
+  };
+
+  window.tfSetSpeed = function(v){
+    tfSpeed = v/100;
+    document.getElementById('tfSpeedVal').textContent = tfSpeed.toFixed(1)+'x';
+    if(tPlaying && tCurrent>-1){ tfPlay(tCurrent); }
+  };
+  window.tfToggleReverb = function(){
+    var c = ctx(); if(!c) return;
+    reverbOn = !reverbOn;
+    tReverbSend.gain.setTargetAtTime(reverbOn?.4:0, c.currentTime, .1);
+    document.getElementById('tfReverbBtn').classList.toggle('active', reverbOn);
+  };
+  window.tfToggleBass = function(){
+    var c = ctx(); if(!c) return;
+    bassOn = !bassOn;
+    tBassFilter.gain.setTargetAtTime(bassOn?9:0, c.currentTime, .1);
+    document.getElementById('tfBassBtn').classList.toggle('active', bassOn);
+  };
+
+  window.openTrendingFeed = function(){
+    build();
+    document.getElementById('trending-overlay').classList.add('open');
+  };
+  window.closeTrendingFeed = function(){
+    document.getElementById('trending-overlay').classList.remove('open');
+    if(tPlaying){ tPlaying=false; stopNodes(); updateUI(); }
+  };
+  document.addEventListener('keydown', function(e){
+    if(e.key!=='Escape') return;
+    var el=document.getElementById('trending-overlay');
+    if(el && el.classList.contains('open')) closeTrendingFeed();
+  });
+})();
+
+/* ══ APP STORE engine (independent, no audio — a catalog UI) ══ */
+(function(){
+  var cats = ['All','Music','Productivity','Creativity','Utilities'];
+  var apps = [
+    {name:'NexOS Music',    cat:'Music',        icon:'🎵', color:'linear-gradient(135deg,#0071e3,#22d3ee)', rating:'4.9'},
+    {name:'NexOS Notes',    cat:'Productivity', icon:'📝', color:'linear-gradient(135deg,#f59e0b,#eab308)', rating:'4.7'},
+    {name:'NexOS Cloud',    cat:'Utilities',    icon:'☁️', color:'linear-gradient(135deg,#60a5fa,#0071e3)', rating:'4.6'},
+    {name:'NexOS Browser',  cat:'Utilities',    icon:'🌐', color:'linear-gradient(135deg,#22d3ee,#14b8a6)', rating:'4.8'},
+    {name:'NexOS Studio',   cat:'Creativity',   icon:'🎨', color:'linear-gradient(135deg,#ec4899,#a855f7)', rating:'4.9'},
+    {name:'NexOS Mail',     cat:'Productivity', icon:'✉️', color:'linear-gradient(135deg,#34d399,#0071e3)', rating:'4.5'},
+    {name:'NexOS Calendar', cat:'Productivity', icon:'📅', color:'linear-gradient(135deg,#ef4444,#f97316)', rating:'4.6'},
+    {name:'NexOS Camera',   cat:'Creativity',   icon:'📷', color:'linear-gradient(135deg,#a855f7,#6366f1)', rating:'4.7'},
+    {name:'NexOS Files',    cat:'Utilities',    icon:'📁', color:'linear-gradient(135deg,#6366f1,#0071e3)', rating:'4.5'},
+    {name:'NexOS Podcasts', cat:'Music',        icon:'🎙️', color:'linear-gradient(135deg,#f97316,#eab308)', rating:'4.6'}
+  ];
+  var activeCat = 'All', query = '', built = false;
+
+  function buildCats(){
+    document.getElementById('asCatRow').innerHTML = cats.map(function(c){
+      return '<button type="button" class="as-cat-chip'+(activeCat===c?' active':'')+'" onclick="asFilterCat(\''+c+'\')">'+c+'</button>';
+    }).join('');
+  }
+
+  function renderGrid(){
+    var filtered = apps.filter(function(a){
+      var mCat = activeCat==='All' || a.cat===activeCat;
+      var q = query.trim().toLowerCase();
+      var mQ = !q || a.name.toLowerCase().indexOf(q)>-1;
+      return mCat && mQ;
+    });
+    document.getElementById('asGrid').innerHTML = filtered.map(function(a,i){
+      return '<div class="as-card" style="animation-delay:'+(i*.04)+'s">'+
+        '<div class="as-icon" style="background:'+a.color+'">'+a.icon+'</div>'+
+        '<div class="as-card-info"><div class="as-card-name">'+a.name+'</div><div class="as-card-cat">'+a.cat+'</div><div class="as-card-rating">★ '+a.rating+'</div></div>'+
+        '<button class="as-get-btn" onclick="asInstall(this,\''+a.name+'\')">GET</button>'+
+      '</div>';
+    }).join('');
+  }
+
+  window.asFilterCat = function(c){ activeCat = c; buildCats(); renderGrid(); };
+  window.asSearch = function(q){ query = q; renderGrid(); };
+
+  window.asInstall = function(btn, id){
+    if(btn.classList.contains('installing') || btn.classList.contains('installed')) return;
+    btn.classList.add('installing');
+    btn.textContent = 'Installing…';
+    setTimeout(function(){
+      btn.classList.remove('installing');
+      btn.classList.add('installed');
+      btn.textContent = '✓ Installed';
+    }, 1300);
+  };
+
+  window.openAppStore = function(){
+    if(!built){ built = true; buildCats(); renderGrid(); }
+    document.getElementById('appstore-overlay').classList.add('open');
+  };
+  window.closeAppStore = function(){
+    document.getElementById('appstore-overlay').classList.remove('open');
+  };
+  document.addEventListener('keydown', function(e){
+    if(e.key!=='Escape') return;
+    var el=document.getElementById('appstore-overlay');
+    if(el && el.classList.contains('open')) closeAppStore();
+  });
+})();
+</script>
+
+<!-- ══ APP EXPLORER — premium Play Store-style catalog for "Explore Apps" ══ -->
+<div id="explorer-overlay" class="ax-overlay">
+  <div class="ax-backdrop" onclick="closeAppExplorer()"></div>
+  <div class="ax-shell">
+    <div class="ax-topbar">
+      <div class="ax-brand"><span class="ax-dot"></span>AceNova STORE</div>
+      <div class="ax-search-wrap">
+        <span>🔍</span>
+        <input type="text" id="axSearchInput" class="ax-search-input" placeholder="Search apps and games…" oninput="axSearch(this.value)">
+      </div>
+      <button class="ax-close" onclick="closeAppExplorer()" aria-label="Close">✕</button>
+    </div>
+
+    <div class="ax-tabs" id="axTabs"></div>
+
+    <div class="ax-body" id="axBody">
+      <div class="ax-hero-card" id="axHero"></div>
+      <div class="ax-section-title" id="axSectionTitle">Top Charts</div>
+      <div class="ax-list" id="axList"></div>
+    </div>
+
+    <div class="ax-toast" id="axToast">
+      <div class="ax-toast-icon" id="axToastIcon">✓</div>
+      <div class="ax-toast-text">
+        <div class="ax-toast-title" id="axToastTitle">App installed</div>
+        <div class="ax-toast-sub">Ready to open</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+.ax-overlay{position:fixed;inset:0;z-index:200003;display:grid;place-items:center;padding:clamp(.5rem,2vw,1.5rem);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .5s cubic-bezier(.23,1,.32,1),visibility .5s;}
+.ax-overlay.open{opacity:1;visibility:visible;pointer-events:auto;}
+.ax-backdrop{position:absolute;inset:0;background:rgba(2,3,6,.96);}
+.ax-shell{position:relative;z-index:2;width:min(1300px,98vw);height:min(940px,95vh);overflow:hidden;border-radius:28px;border:1px solid rgba(255,255,255,.1);background:#0a0c10;box-shadow:0 60px 180px rgba(0,0,0,.8);color:#fff;display:flex;flex-direction:column;transform:translateY(34px) scale(.94);opacity:0;transition:transform .8s cubic-bezier(.34,1.56,.64,1),opacity .55s ease;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display',sans-serif;}
+.ax-overlay.open .ax-shell{transform:none;opacity:1;}
+
+.ax-topbar{display:flex;align-items:center;gap:1.5rem;padding:1.1rem 1.75rem;border-bottom:1px solid rgba(255,255,255,.08);flex-shrink:0;}
+.ax-brand{font-weight:800;letter-spacing:-.02em;font-size:.95rem;display:flex;align-items:center;gap:.6rem;flex-shrink:0;}
+.ax-dot{width:9px;height:9px;border-radius:50%;background:#4285f4;box-shadow:0 0 14px #4285f4;animation:axDotPulse 1.6s ease-in-out infinite;}
+@keyframes axDotPulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.5;transform:scale(1.3);}}
+.ax-search-wrap{flex:1;max-width:400px;display:flex;align-items:center;gap:.6rem;padding:10px 18px;border-radius:99px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);}
+.ax-search-input{flex:1;background:none;border:none;outline:none;color:#fff;font-size:.85rem;font-family:inherit;}
+.ax-search-input::placeholder{color:rgba(255,255,255,.4);}
+.ax-close{width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.15);background:rgba(30,34,44,.9);color:#fff;cursor:pointer;font-size:.95rem;transition:.3s cubic-bezier(.34,1.56,.64,1);flex-shrink:0;margin-left:auto;}
+.ax-close:hover{transform:rotate(90deg) scale(1.08);background:#fff;color:#000;}
+
+.ax-tabs{display:flex;gap:.5rem;padding:1rem 1.75rem;border-bottom:1px solid rgba(255,255,255,.06);flex-shrink:0;overflow-x:auto;}
+.ax-tab{padding:8px 18px;border-radius:99px;border:1px solid rgba(255,255,255,.12);background:transparent;color:rgba(255,255,255,.6);font-size:.8rem;font-weight:600;cursor:pointer;font-family:inherit;transition:all .2s;white-space:nowrap;}
+.ax-tab:hover{color:#fff;}
+.ax-tab.active{background:#4285f4;border-color:#4285f4;color:#fff;}
+
+.ax-body{flex:1;min-height:0;overflow-y:auto;padding:1.75rem clamp(1.25rem,3vw,2.5rem);}
+.ax-body::-webkit-scrollbar{width:6px;}
+.ax-body::-webkit-scrollbar-thumb{background:rgba(255,255,255,.18);border-radius:99px;}
+.ax-section-title{font-size:.95rem;font-weight:800;letter-spacing:-.01em;margin-bottom:1.1rem;}
+
+.ax-hero-card{position:relative;border-radius:22px;overflow:hidden;padding:clamp(1.75rem,4vw,2.5rem);margin-bottom:2rem;min-height:170px;display:flex;align-items:center;gap:1.5rem;background:linear-gradient(120deg,rgba(66,133,244,.15),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.08);opacity:0;transform:translateY(16px);animation:axIn .6s cubic-bezier(.23,1,.32,1) forwards;}
+@keyframes axIn{to{opacity:1;transform:none;}}
+.ax-hero-icon{width:88px;height:88px;border-radius:22px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:2.5rem;box-shadow:0 16px 40px rgba(0,0,0,.4);}
+.ax-hero-info{flex:1;}
+.ax-hero-tag{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:#4285f4;}
+.ax-hero-info h2{font-size:1.5rem;font-weight:800;letter-spacing:-.02em;margin:.4rem 0 .3rem;}
+.ax-hero-meta{font-size:.78rem;color:rgba(255,255,255,.5);margin-bottom:.9rem;}
+.ax-hero-meta span{margin-right:1rem;}
+
+.ax-list{display:flex;flex-direction:column;gap:.5rem;}
+.ax-card{display:grid;grid-template-columns:60px 1fr auto;align-items:center;gap:1.1rem;padding:.85rem;border-radius:16px;opacity:0;transform:translateY(14px);animation:axIn .5s cubic-bezier(.23,1,.32,1) forwards;transition:background .2s;}
+.ax-card:hover{background:rgba(255,255,255,.04);}
+.ax-icon{width:60px;height:60px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:1.7rem;flex-shrink:0;box-shadow:0 8px 20px rgba(0,0,0,.35);}
+.ax-card-info{min-width:0;}
+.ax-card-name{font-size:.9rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ax-card-dev{font-size:.74rem;color:rgba(255,255,255,.45);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ax-card-meta{display:flex;gap:.9rem;margin-top:.3rem;font-size:.7rem;color:rgba(255,255,255,.4);}
+.ax-card-meta span::before{content:'';}
+.ax-stars{color:#fbbf24;}
+
+.ax-install-btn{position:relative;width:96px;height:36px;border-radius:99px;background:#4285f4;color:#fff;font-weight:700;font-size:.8rem;border:none;cursor:pointer;font-family:inherit;overflow:hidden;flex-shrink:0;transition:background .25s,transform .2s;}
+.ax-install-btn:hover{transform:translateY(-1px);}
+.ax-install-btn .ax-install-fill{position:absolute;left:0;top:0;bottom:0;width:0%;background:rgba(255,255,255,.28);transition:width .05s linear;}
+.ax-install-btn .ax-install-label{position:relative;z-index:1;}
+.ax-install-btn.installing{background:#2d3748;cursor:default;}
+.ax-install-btn.installed{background:#34a853;cursor:default;}
+
+.ax-toast{position:absolute;left:50%;bottom:-80px;transform:translateX(-50%);z-index:10;display:flex;align-items:center;gap:.9rem;padding:.9rem 1.4rem;border-radius:16px;background:#1f2229;border:1px solid rgba(255,255,255,.12);box-shadow:0 20px 50px rgba(0,0,0,.5);transition:bottom .45s cubic-bezier(.34,1.56,.64,1);min-width:280px;}
+.ax-toast.show{bottom:24px;}
+.ax-toast-icon{width:34px;height:34px;border-radius:50%;background:#34a853;display:flex;align-items:center;justify-content:center;font-size:.9rem;font-weight:800;flex-shrink:0;}
+.ax-toast-title{font-size:.85rem;font-weight:700;}
+.ax-toast-sub{font-size:.72rem;color:rgba(255,255,255,.5);}
+
+@media(max-width:700px){.ax-card{grid-template-columns:50px 1fr auto;}.ax-hero-card{flex-direction:column;align-items:flex-start;}}
+</style>
+
+<script>
+/* ══ APP EXPLORER engine — Play Store-style catalog, independent of everything else ══ */
+(function(){
+  var tabs = ['Top Charts','Editor\'s Choice','Games','Productivity'];
+  var apps = [
+    {name:'AceNova Music',    dev:'AceNova Inc.', icon:'🎵', color:'linear-gradient(135deg,#0071e3,#22d3ee)', rating:4.9, downloads:'50M+', size:'34 MB', tab:'Top Charts'},
+    {name:'AceNova Racer',    dev:'AceNova Games',icon:'🏎️', color:'linear-gradient(135deg,#ef4444,#f97316)', rating:4.7, downloads:'20M+', size:'112 MB', tab:'Games'},
+    {name:'AceNova Notes',    dev:'AceNova Inc.', icon:'📝', color:'linear-gradient(135deg,#f59e0b,#eab308)', rating:4.7, downloads:'30M+', size:'18 MB', tab:'Productivity'},
+    {name:'AceNovaChess',    dev:'AceNova Games',icon:'♟️', color:'linear-gradient(135deg,#a855f7,#6366f1)', rating:4.8, downloads:'8M+',  size:'26 MB', tab:'Games'},
+    {name:'AceNova Cloud',    dev:'AceNova Inc.', icon:'☁️', color:'linear-gradient(135deg,#60a5fa,#0071e3)', rating:4.6, downloads:'40M+', size:'22 MB', tab:'Top Charts'},
+    {name:'AceNova Studio',   dev:'AceNova Labs', icon:'🎨', color:'linear-gradient(135deg,#ec4899,#a855f7)', rating:4.9, downloads:'12M+', size:'88 MB', tab:'Editor\'s Choice'},
+    {name:'AceNova Mail',     dev:'AceNova Inc.', icon:'✉️', color:'linear-gradient(135deg,#34d399,#0071e3)', rating:4.5, downloads:'60M+', size:'20 MB', tab:'Productivity'},
+    {name:'AceNova Beat Pad', dev:'AceNova Labs', icon:'🥁', color:'linear-gradient(135deg,#f97316,#eab308)', rating:4.8, downloads:'6M+',  size:'40 MB', tab:'Editor\'s Choice'},
+    {name:'AceNova Fit',      dev:'AceNova Inc.', icon:'🏃', color:'linear-gradient(135deg,#22c55e,#14b8a6)', rating:4.6, downloads:'25M+', size:'31 MB', tab:'Top Charts'},
+    {name:'AceNova Camera',   dev:'AceNova Labs', icon:'📷', color:'linear-gradient(135deg,#a855f7,#6366f1)', rating:4.7, downloads:'18M+', size:'55 MB', tab:'Editor\'s Choice'},
+    {name:'AceNova Puzzle',   dev:'AceNova Games',icon:'🧩', color:'linear-gradient(135deg,#eab308,#f59e0b)', rating:4.5, downloads:'15M+', size:'64 MB', tab:'Games'},
+    {name:'AceNova Calendar', dev:'AceNova Inc.', icon:'📅', color:'linear-gradient(135deg,#ef4444,#f97316)', rating:4.6, downloads:'35M+', size:'16 MB', tab:'Productivity'}
+  ];
+  var activeTab = 'Top Charts', query = '', built = false, toastTimer = null;
+
+  function buildTabs(){
+    document.getElementById('axTabs').innerHTML = tabs.map(function(t){
+      return '<button type="button" class="ax-tab'+(activeTab===t?' active':'')+'" onclick="axFilterTab(\''+t.replace("'","\\'")+'\')">'+t+'</button>';
+    }).join('');
+  }
+
+  function renderList(){
+    var title = document.getElementById('axSectionTitle');
+    title.textContent = query ? 'Results for "'+query+'"' : activeTab;
+    var filtered = apps.filter(function(a){
+      var mTab = query ? true : a.tab === activeTab;
+      var q = query.trim().toLowerCase();
+      var mQ = !q || a.name.toLowerCase().indexOf(q) > -1;
+      return mTab && mQ;
+    });
+    document.getElementById('axList').innerHTML = filtered.map(function(a,i){
+      var stars = '★'.repeat(Math.round(a.rating)) + '☆'.repeat(5-Math.round(a.rating));
+      return '<div class="ax-card" style="animation-delay:'+(i*.04)+'s">'+
+        '<div class="ax-icon" style="background:'+a.color+'">'+a.icon+'</div>'+
+        '<div class="ax-card-info"><div class="ax-card-name">'+a.name+'</div><div class="ax-card-dev">'+a.dev+'</div>'+
+        '<div class="ax-card-meta"><span class="ax-stars">'+a.rating+' ★</span><span>'+a.downloads+' downloads</span><span>'+a.size+'</span></div></div>'+
+        '<button class="ax-install-btn" onclick="axInstall(this,\''+a.name+'\')"><span class="ax-install-fill"></span><span class="ax-install-label">Install</span></button>'+
+      '</div>';
+    }).join('');
+  }
+
+  function buildHero(){
+    var hero = apps[0];
+    document.getElementById('axHero').innerHTML =
+      '<div class="ax-hero-icon" style="background:'+hero.color+'">'+hero.icon+'</div>'+
+      '<div class="ax-hero-info"><span class="ax-hero-tag">Editor\'s Choice</span><h2>'+hero.name+'</h2>'+
+      '<div class="ax-hero-meta"><span>★ '+hero.rating+'</span><span>'+hero.downloads+' downloads</span><span>'+hero.size+'</span></div>'+
+      '<button class="ax-install-btn" style="width:120px" onclick="axInstall(this,\''+hero.name+'\')"><span class="ax-install-fill"></span><span class="ax-install-label">Install</span></button></div>';
+  }
+
+  window.axFilterTab = function(t){ activeTab = t; query=''; document.getElementById('axSearchInput').value=''; buildTabs(); renderList(); };
+  window.axSearch = function(q){ query = q; renderList(); };
+
+  window.axInstall = function(btn, name){
+    if(btn.classList.contains('installing') || btn.classList.contains('installed')) return;
+    btn.classList.add('installing');
+    var label = btn.querySelector('.ax-install-label');
+    var fill = btn.querySelector('.ax-install-fill');
+    label.textContent = '0%';
+    var pct = 0;
+    var iv = setInterval(function(){
+      pct += 4 + Math.random()*6;
+      if(pct >= 100){
+        pct = 100;
+        clearInterval(iv);
+        fill.style.width = '100%';
+        label.textContent = '';
+        setTimeout(function(){
+          btn.classList.remove('installing');
+          btn.classList.add('installed');
+          label.textContent = '✓ Open';
+          showToast(name);
+        }, 200);
+        return;
+      }
+      fill.style.width = pct+'%';
+      label.textContent = Math.floor(pct)+'%';
+    }, 90);
+  };
+
+  function showToast(name){
+    var toast = document.getElementById('axToast');
+    document.getElementById('axToastTitle').textContent = name+' installed';
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toast.classList.remove('show'); }, 2600);
+  }
+
+  window.openAppExplorer = function(){
+    if(!built){ built = true; buildTabs(); buildHero(); renderList(); }
+    document.getElementById('explorer-overlay').classList.add('open');
+  };
+  window.closeAppExplorer = function(){
+    document.getElementById('explorer-overlay').classList.remove('open');
+  };
+  document.addEventListener('keydown', function(e){
+    if(e.key!=='Escape') return;
+    var el=document.getElementById('explorer-overlay');
+    if(el && el.classList.contains('open')) closeAppExplorer();
+  });
+})();
+</script>
+
+</body>
+</html>

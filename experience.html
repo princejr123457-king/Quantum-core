@@ -1,0 +1,1083 @@
+
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NexOS Experience</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&display=swap" rel="stylesheet">
+
+<style>
+/* LOADER */
+
+#loader{
+  position:fixed;
+  inset:0;
+  background:#000;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  z-index:99999;
+  overflow:hidden;
+  transition:opacity .5s ease;
+}
+
+#content{
+  display:none;
+}
+
+.ring-3{
+  position:relative;
+  box-shadow:0 0 10px 15px #fff;
+  border-radius:50%;
+  padding:2px;
+}
+
+.ring-2{
+  box-shadow:0 0 2px 10px #000;
+  border-radius:50%;
+  padding:2px;
+}
+
+.ring-1{
+  box-shadow:0 0 10px 15px #fff;
+  border-radius:50%;
+  padding:2px;
+}
+
+.black-hole{
+  height:128px;
+  width:128px;
+  background:#000;
+  border-radius:50%;
+  box-shadow:
+    0 0 20px 10px #000,
+    inset 0 0 10px rgba(255,255,255,.5);
+}
+
+.glow{
+  position:absolute;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  width:350px;
+  height:350px;
+  border-radius:50%;
+  background:radial-gradient(
+    circle,
+    rgba(255,255,255,.2) 5%,
+    rgba(255,255,255,.1) 20%,
+    rgba(255,255,255,0) 70%
+  );
+}
+
+.container{
+  position:absolute;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%) rotateX(75deg);
+}
+
+.crescent{
+  position:absolute;
+  top:50%;
+  left:50%;
+  width:200px;
+  height:12px;
+
+  filter:
+    drop-shadow(0 0 5px #fff)
+    drop-shadow(0 0 15px #fff)
+    drop-shadow(0 0 25px #fff);
+
+  clip-path:ellipse(60% 100% at 100% 50%);
+  offset-path:path("M 0,-100 A 100,100 0 1,1 0,100 A 100,100 0 1,1 0,-100 Z");
+  opacity:0;
+}
+
+.crescent-1{animation:moveOval .5s ease-in-out 0ms infinite;}
+.crescent-2{animation:moveOval .5s ease-in-out 83ms infinite;}
+.crescent-3{animation:moveOval .5s ease-in-out 167ms infinite;}
+.crescent-4{animation:moveOval .5s ease-in-out 250ms infinite;}
+.crescent-5{animation:moveOval .5s ease-in-out 333ms infinite;}
+.crescent-6{animation:moveOval .5s ease-in-out 417ms infinite;}
+
+@keyframes moveOval{
+  18%{
+    offset-distance:25%;
+    opacity:0;
+  }
+
+  25%{
+    opacity:1;
+  }
+
+  75%{
+    opacity:1;
+  }
+
+  100%{
+    offset-distance:90%;
+    opacity:0;
+  }
+}
+
+
+:root{
+  --bg:#000;
+  --bg2:#0a0a0a;
+  --fg:#fff;
+  --fg2:rgba(255,255,255,.65);
+  --fg3:rgba(255,255,255,.22);
+  --border:rgba(255,255,255,.08);
+  --sep:rgba(255,255,255,.1);
+  --blue:#0071e3;
+}
+
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+}
+
+body{
+  background:var(--bg);
+  color:var(--fg);
+  font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display',sans-serif;
+  overflow-x:hidden;
+}
+
+/* NAV */
+
+nav{
+  position:fixed;
+  top:0;
+  left:0;
+  right:0;
+  height:52px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:0 3rem;
+  background:rgba(0,0,0,.88);
+  backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+  z-index:999;
+}
+
+.logo{
+  font-size:1.15rem;
+  font-weight:700;
+}
+
+.nav-links{
+  display:flex;
+  gap:2rem;
+  list-style:none;
+}
+
+.nav-links a{
+  color:var(--fg2);
+  text-decoration:none;
+  transition:.3s;
+}
+
+.nav-links a:hover{
+  color:white;
+}
+
+.cta{
+  padding:8px 16px;
+  border:none;
+  border-radius:999px;
+  background:var(--blue);
+  color:white;
+  cursor:pointer;
+}
+
+/* HERO */
+
+.hero{
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  text-align:center;
+  padding:120px 20px;
+  position:relative;
+  overflow:hidden;
+}
+
+.hero-bg-img{
+  position:absolute;
+  inset:0;
+  z-index:0;
+  background-image:url('https://wallpapers.com/images/file/gaming-pc-setup-4032-x-3024-wallpaper-hddrabo28apipl3y.jpg');
+  background-size:cover;
+  background-position:center 30%;
+  opacity:.32;
+  transform:scale(1.1);
+  animation:heroBgDrift 22s ease-in-out infinite alternate;
+  filter:saturate(1.15) contrast(1.05);
+}
+@keyframes heroBgDrift{
+  0%{transform:scale(1.1) translate(0,0);}
+  100%{transform:scale(1.18) translate(-1.5%,-1%);}
+}
+
+.hero-bg-fade{
+  position:absolute;
+  inset:0;
+  z-index:1;
+  background:
+    linear-gradient(180deg, rgba(0,0,0,.55) 0%, rgba(0,0,0,.25) 30%, rgba(0,0,0,.55) 62%, #000 100%),
+    radial-gradient(ellipse 70% 55% at 50% 42%, rgba(0,113,227,.14), transparent 70%);
+}
+
+.hero-grid-overlay{
+  position:absolute;
+  inset:0;
+  z-index:2;
+  pointer-events:none;
+  opacity:.35;
+  background-image:
+    linear-gradient(rgba(96,165,250,.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(96,165,250,.08) 1px, transparent 1px);
+  background-size:48px 48px;
+  mask-image:radial-gradient(ellipse 60% 50% at 50% 45%, #000 40%, transparent 78%);
+  animation:heroGridPulse 6s ease-in-out infinite;
+}
+@keyframes heroGridPulse{0%,100%{opacity:.22;}50%{opacity:.42;}}
+
+.hero .badge,.hero h1,.hero p{position:relative;z-index:3;}
+
+.badge{
+  color:var(--blue);
+  letter-spacing:.2em;
+  margin-bottom:20px;
+  font-size:.8rem;
+  opacity:0;
+  animation:heroFadeUp .8s .1s cubic-bezier(.23,1,.32,1) forwards;
+}
+@keyframes heroFadeUp{from{opacity:0;transform:translateY(22px);}to{opacity:1;transform:translateY(0);}}
+
+.hero h1{
+  font-size:clamp(4rem,10vw,8rem);
+  letter-spacing:-.06em;
+  line-height:.9;
+}
+
+.hero-title-gaming{
+  font-family:'Orbitron','SF Pro Display',-apple-system,sans-serif;
+  font-weight:900;
+  text-transform:uppercase;
+  letter-spacing:-.01em !important;
+  opacity:0;
+  transform:translateY(30px);
+  animation:heroFadeUp 1s .25s cubic-bezier(.23,1,.32,1) forwards;
+  background:linear-gradient(100deg,#fff 20%,#7cc4ff 40%,#0071e3 50%,#7cc4ff 60%,#fff 80%);
+  background-size:250% 100%;
+  -webkit-background-clip:text;
+  background-clip:text;
+  -webkit-text-fill-color:transparent;
+  animation:heroFadeUp 1s .25s cubic-bezier(.23,1,.32,1) forwards, heroTitleShimmer 6s linear 1.2s infinite;
+  filter:drop-shadow(0 0 34px rgba(0,113,227,.35));
+}
+@keyframes heroTitleShimmer{
+  0%{background-position:0% 0%;}
+  100%{background-position:250% 0%;}
+}
+
+.hero p{
+  max-width:700px;
+  margin-top:30px;
+  color:var(--fg2);
+  line-height:1.8;
+  font-size:1.1rem;
+  opacity:0;
+  animation:heroFadeUp .8s .45s cubic-bezier(.23,1,.32,1) forwards;
+}
+
+/* LOGOS */
+
+.logo-strip{
+  display:flex;
+  justify-content:center;
+  flex-wrap:wrap;
+  gap:60px;
+  padding:60px 20px;
+}
+
+.ai-logo{
+  font-size:4rem;
+  opacity:.75;
+  transition:.5s;
+}
+
+.ai-logo:hover{
+  transform:translateY(-10px) scale(1.1);
+  opacity:1;
+}
+
+/* FEATURES */
+
+.features{
+  max-width:1300px;
+  margin:auto;
+  padding:80px 20px;
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+  gap:24px;
+}
+
+.card{
+  padding:35px;
+  border-radius:28px;
+  background:#090909;
+  border:1px solid var(--border);
+  transition:.5s;
+}
+
+.card:hover{
+  transform:translateY(-10px);
+  border-color:var(--blue);
+}
+
+.card span{
+  font-size:2.2rem;
+}
+
+.card h3{
+  margin:15px 0;
+}
+
+.card p{
+  color:var(--fg2);
+  line-height:1.7;
+}
+
+/* SHOWCASE */
+
+.showcase{
+  padding:120px 20px;
+  text-align:center;
+}
+
+.showcase h2{
+  font-size:clamp(2rem,5vw,4rem);
+  margin-bottom:30px;
+}
+
+.showcase p{
+  max-width:650px;
+  margin:auto;
+  color:var(--fg2);
+  line-height:1.8;
+}
+
+.visual{
+  margin:60px auto 0;
+  width:min(1000px,95%);
+  height:500px;
+  border-radius:30px;
+  background:
+    radial-gradient(circle at center,
+    rgba(0,113,227,.3),
+    transparent 65%),
+    #070707;
+  border:1px solid var(--border);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:8rem;
+  animation:float 5s ease-in-out infinite;
+}
+
+@keyframes float{
+  0%,100%{
+    transform:translateY(0);
+  }
+  50%{
+    transform:translateY(-15px);
+  }
+}
+
+/* CTA */
+
+.bottom{
+  text-align:center;
+  padding:120px 20px;
+}
+
+.bottom h2{
+  font-size:clamp(2rem,5vw,4rem);
+}
+
+.bottom p{
+  color:var(--fg2);
+  max-width:600px;
+  margin:20px auto 40px;
+}
+
+.btn{
+  display:inline-block;
+  padding:14px 28px;
+  border-radius:999px;
+  background:var(--blue);
+  color:white;
+  text-decoration:none;
+  font-weight:600;
+}
+
+/* MOBILE */
+
+@media(max-width:768px){
+
+  .nav-links{
+    display:none;
+  }
+
+  nav{
+    padding:0 20px;
+  }
+
+  .ai-logo{
+    font-size:2.5rem;
+  }
+
+  .visual{
+    height:300px;
+    font-size:4rem;
+  }
+}
+
+/* ══════════════════════════════════════════════════════════
+   GALLERY SHOWCASE — added block (does not change anything above)
+   Edge-to-edge image strip, from the very left of the page to the
+   very right, mixing square and long-rectangle images, with
+   smooth fade-in-on-scroll and hover animation.
+   ══════════════════════════════════════════════════════════ */
+
+.gallery-section{
+  padding:100px 0 110px;
+  text-align:center;
+}
+
+.gallery-heading{
+  padding:0 20px;
+  margin-bottom:56px;
+}
+
+.gallery-badge{
+  color:var(--blue);
+  letter-spacing:.2em;
+  margin-bottom:16px;
+  font-size:.8rem;
+  text-transform:uppercase;
+}
+
+.gallery-heading h2{
+  font-size:clamp(2rem,5vw,3.6rem);
+  letter-spacing:-.03em;
+  margin-bottom:16px;
+}
+
+.gallery-heading p{
+  max-width:650px;
+  margin:0 auto;
+  color:var(--fg2);
+  line-height:1.8;
+}
+
+/* Full-bleed stack: each image is its own full-width row, stretching
+   from the true left edge of the page to the true right edge,
+   arranged one above the other. */
+.gallery-strip{
+  columns:2 320px;
+  column-gap:28px;
+  width:100vw;
+  position:relative;
+  left:50%;
+  right:50%;
+  margin-left:-50vw;
+  margin-right:-50vw;
+  padding:0 28px;
+}
+
+.gallery-col{
+  position:relative;
+  overflow:hidden;
+  background:#090909;
+  opacity:0;
+  transform:translateY(60px) scale(.98);
+  transition:opacity 1s cubic-bezier(.23,1,.32,1),transform 1s cubic-bezier(.23,1,.32,1),box-shadow .4s ease;
+  width:100%;
+  break-inside:avoid;
+  margin-bottom:28px;
+  border-radius:18px;
+  box-shadow:0 0 0 1px rgba(255,255,255,.05);
+}
+.gallery-col.in{
+  opacity:1;
+  transform:translateY(0) scale(1);
+}
+.gallery-col:hover{
+  box-shadow:0 24px 60px rgba(0,113,227,.18),0 0 0 1px rgba(96,165,250,.25);
+}
+.gallery-col:nth-child(odd){margin-top:0;}
+.gallery-col:nth-child(even){margin-top:56px;}
+
+.gallery-col .gallery-img-wrap{
+  overflow:hidden;
+  width:100%;
+  border-radius:18px;
+}
+
+.gallery-col img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  display:block;
+  transition:transform .7s cubic-bezier(.23,1,.32,1),filter .5s ease;
+  filter:brightness(.94);
+}
+
+.gallery-col:hover img{
+  transform:scale(1.05);
+  filter:brightness(1);
+}
+
+.gallery-cap{
+  padding:30px 20px 6px;
+  text-align:center;
+}
+
+.gallery-cap h3{
+  font-size:1.6rem;
+  font-weight:700;
+  margin-bottom:20px;
+  letter-spacing:-.01em;
+}
+
+.gallery-btn{
+  display:inline-block;
+  padding:12px 28px;
+  border-radius:999px;
+  border:1px solid var(--fg);
+  color:var(--fg);
+  text-decoration:none;
+  font-weight:600;
+  font-size:.9rem;
+  transition:all .3s ease;
+}
+
+.gallery-btn:hover{
+  background:var(--fg);
+  color:#000;
+  transform:translateY(-2px);
+}
+
+/* large, wide rows — every image is big; shape only changes how tall it is */
+.gallery-col[data-shape="wide"]   .gallery-img-wrap{ aspect-ratio:21/9; }
+.gallery-col[data-shape="square"] .gallery-img-wrap{ aspect-ratio:16/10; }
+.gallery-col[data-shape="tall"]   .gallery-img-wrap{ aspect-ratio:16/11; }
+
+/* stagger the fade-in slightly row to row */
+.gallery-col:nth-child(1){transition-delay:0s;}
+.gallery-col:nth-child(2){transition-delay:.08s;}
+.gallery-col:nth-child(3){transition-delay:.16s;}
+.gallery-col:nth-child(4){transition-delay:.24s;}
+.gallery-col:nth-child(5){transition-delay:.32s;}
+
+@media(max-width:768px){
+  .gallery-strip{column-gap:20px;columns:1 320px;}
+  .gallery-col[data-shape="wide"]   .gallery-img-wrap,
+  .gallery-col[data-shape="square"] .gallery-img-wrap,
+  .gallery-col[data-shape="tall"]   .gallery-img-wrap{ aspect-ratio:4/5; }
+}
+
+/* ══════════════════════════════════════════════════════════
+   LIGHTBOX — added block. Clicking "View" draws a crosshair of
+   lines outward, then morphs into a large centred box that shows
+   the image at full, unclipped clarity.
+   ══════════════════════════════════════════════════════════ */
+
+.lightbox-overlay{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.9);
+  opacity:0;
+  pointer-events:none;
+  transition:opacity .35s ease;
+  z-index:99998;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.lightbox-overlay.open{
+  opacity:1;
+  pointer-events:all;
+}
+
+/* the moving lines */
+.lightbox-line{
+  position:fixed;
+  background:#fff;
+  box-shadow:0 0 20px 4px rgba(255,255,255,.85);
+  z-index:99999;
+  opacity:0;
+  pointer-events:none;
+}
+.lightbox-line-h{
+  left:50%; top:50%;
+  height:2px; width:0;
+  transform:translate(-50%,-50%);
+}
+.lightbox-line-v{
+  left:50%; top:50%;
+  width:2px; height:0;
+  transform:translate(-50%,-50%);
+}
+.lightbox-overlay.open .lightbox-line-h{
+  opacity:1;
+  width:min(70vw,900px);
+  transition:width .4s cubic-bezier(.23,1,.32,1);
+}
+.lightbox-overlay.open .lightbox-line-v{
+  opacity:1;
+  height:min(70vh,600px);
+  transition:height .4s cubic-bezier(.23,1,.32,1);
+}
+.lightbox-overlay.lines-out .lightbox-line-h,
+.lightbox-overlay.lines-out .lightbox-line-v{
+  opacity:0;
+  transition:opacity .3s ease;
+}
+
+/* the box that grows out of the crosshair to hold the image */
+.lightbox-box{
+  position:relative;
+  width:min(92vw,1100px);
+  max-height:88vh;
+  background:#000;
+  border:1px solid rgba(255,255,255,.15);
+  border-radius:18px;
+  overflow:hidden;
+  transform:scale(.2);
+  opacity:0;
+  transition:transform .5s cubic-bezier(.23,1,.32,1) .32s, opacity .4s ease .32s;
+  box-shadow:0 40px 100px rgba(0,0,0,.7);
+}
+.lightbox-overlay.open .lightbox-box{
+  transform:scale(1);
+  opacity:1;
+}
+
+#lightboxImg{
+  width:100%;
+  height:100%;
+  max-height:88vh;
+  object-fit:contain;
+  display:block;
+  background:#000;
+  opacity:0;
+  transition:opacity .45s ease;
+}
+#lightboxImg.show{
+  opacity:1;
+}
+
+.lightbox-close{
+  position:absolute;
+  top:14px; right:14px;
+  width:38px; height:38px;
+  border-radius:50%;
+  background:rgba(255,255,255,.1);
+  border:1px solid rgba(255,255,255,.25);
+  color:#fff;
+  font-size:1rem;
+  cursor:pointer;
+  display:flex; align-items:center; justify-content:center;
+  transition:background .2s ease;
+  z-index:2;
+}
+.lightbox-close:hover{ background:rgba(255,255,255,.28); }
+
+.lightbox-title{
+  position:absolute;
+  bottom:0; left:0; right:0;
+  padding:20px 24px;
+  background:linear-gradient(to top, rgba(0,0,0,.82), transparent);
+  color:#fff;
+  font-weight:700;
+  font-size:1.1rem;
+  letter-spacing:-.01em;
+  text-align:left;
+}
+
+footer{background:var(--bg);border-top:1px solid var(--sep);padding:3rem clamp(1.5rem,5vw,6rem);}
+.ft-inner{max-width:1080px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;}
+.ft-copy{font-size:.78rem;color:var(--fg3);}
+.ft-links{display:flex;gap:1.5rem;}
+.ft-links a{font-size:.78rem;color:var(--fg3);text-decoration:none;transition:color .2s;}
+.ft-links a:hover{color:var(--fg);}
+</style>
+</head>
+  <body>
+
+<div id="loader">
+
+  <div class="ring-3">
+    <div class="ring-2">
+      <div class="ring-1">
+        <div class="black-hole"></div>
+        <div class="glow"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+
+    <svg class="crescent crescent-1" viewBox="0 0 50 50">
+      <path d="M 0 0 C 54 50 185 57 226 0 C 198 39 35 32 0 0" fill="#ffffff55"></path>
+    </svg>
+
+    <svg class="crescent crescent-2" viewBox="0 0 50 50">
+      <path d="M 0 0 C 54 50 185 57 226 0 C 198 39 35 32 0 0" fill="#ffffff55"></path>
+    </svg>
+
+    <svg class="crescent crescent-3" viewBox="0 0 50 50">
+      <path d="M 0 0 C 54 50 185 57 226 0 C 198 39 35 32 0 0" fill="#ffffff55"></path>
+    </svg>
+
+    <svg class="crescent crescent-4" viewBox="0 0 50 50">
+      <path d="M 0 0 C 54 50 185 57 226 0 C 198 39 35 32 0 0" fill="#ffffff55"></path>
+    </svg>
+
+    <svg class="crescent crescent-5" viewBox="0 0 50 50">
+      <path d="M 0 0 C 54 50 185 57 226 0 C 198 39 35 32 0 0" fill="#ffffff55"></path>
+    </svg>
+
+    <svg class="crescent crescent-6" viewBox="0 0 50 50">
+      <path d="M 0 0 C 54 50 185 57 226 0 C 198 39 35 32 0 0" fill="#ffffff55"></path>
+    </svg>
+
+  </div>
+
+</div>
+
+<div id="content">
+
+<nav>
+
+<div class="logo">ACENOVA
+  
+</div>
+
+<ul class="nav-links">
+  <li><a href="apps.html">Apps</a></li>
+  <li><a href="experience.html">Experience</a></li>
+  <li><a href="display.html">Display</a></li>
+  <li><a href="performance.html">Performance</a></li>
+  <li><a href="explore.html">Explore</a></li>
+</ul>
+
+<a href="index.html">
+<button class="cta">Home</button>
+</a>
+
+</nav>
+
+<section class="hero">
+
+<div class="hero-bg-img" aria-hidden="true"></div>
+<div class="hero-bg-fade" aria-hidden="true"></div>
+<div class="hero-grid-overlay" aria-hidden="true"></div>
+
+<div class="badge">
+AceNova EXPERIENCE
+</div>
+
+<h1 class="hero-title-gaming">
+Experience.<br>
+Reinvented.
+</h1>
+
+<p>
+Every interaction has been redesigned from the ground up.
+Fluid motion, intelligent layouts, immersive visuals and
+blazing-fast performance combine into an experience that
+feels effortless.
+</p>
+
+</section>
+
+<section class="logo-strip">
+
+<div class="ai-logo">✦</div>
+<div class="ai-logo">◎</div>
+<div class="ai-logo">✺</div>
+<div class="ai-logo">❈</div>
+<div class="ai-logo">◈</div>
+
+</section>
+
+<!-- ══ GALLERY SHOWCASE — added section, does not touch anything else ══ -->
+<section class="gallery-section">
+
+  <div class="gallery-heading">
+    <div class="gallery-badge">Visual Showcase</div>
+    <h2>Immersive, edge to edge.</h2>
+    <p>A glimpse of the kind of rich, high-resolution visuals AceNova renders beautifully — full bleed, from the very left of the screen to the very right.</p>
+  </div>
+
+  <div class="gallery-strip" id="galleryStrip">
+
+    <div class="gallery-col" data-shape="wide">
+      <div class="gallery-img-wrap">
+        <img src="https://th.bing.com/th/id/R.a93e1dfd874744e75c797537c9093ba5?rik=nfRK5vpcASi3GA&riu=http%3a%2f%2fwww.pixelstalk.net%2fwp-content%2fuploads%2f2016%2f05%2fHigh-Gaming-Wallpapers-Images.jpg&ehk=kxGzhp%2fF9zDK7sdTCBX2gGwvc5xthMJp8p8twIpDaIs%3d&risl=&pid=ImgRaw&r=0" alt="Immersive visual one" loading="lazy">
+      </div>
+      <div class="gallery-cap">
+        <h3>Immersive Worlds</h3>
+        <a href="#" class="gallery-btn" onclick="event.preventDefault(); openLightbox(this, 'https://th.bing.com/th/id/R.a93e1dfd874744e75c797537c9093ba5?rik=nfRK5vpcASi3GA&riu=http%3a%2f%2fwww.pixelstalk.net%2fwp-content%2fuploads%2f2016%2f05%2fHigh-Gaming-Wallpapers-Images.jpg&ehk=kxGzhp%2fF9zDK7sdTCBX2gGwvc5xthMJp8p8twIpDaIs%3d&risl=&pid=ImgRaw&r=0', 'Immersive Worlds');">View</a>
+      </div>
+    </div>
+
+    <div class="gallery-col" data-shape="square">
+      <div class="gallery-img-wrap">
+        <img src="https://wallpaperaccess.com/full/228252.jpg" alt="Immersive visual two" loading="lazy">
+      </div>
+      <div class="gallery-cap">
+        <h3>Vivid Detail</h3>
+        <a href="#" class="gallery-btn" onclick="event.preventDefault(); openLightbox(this, 'https://wallpaperaccess.com/full/228252.jpg', 'Vivid Detail');">View</a>
+      </div>
+    </div>
+
+    <div class="gallery-col" data-shape="tall">
+      <div class="gallery-img-wrap">
+        <img src="https://th.bing.com/th/id/R.f9569103fee03d843f977494291efe58?rik=GRL7QCwLQ2wOAg&riu=http%3a%2f%2fwww.pixelstalk.net%2fwp-content%2fuploads%2f2016%2f05%2fGaming-Wallpapers-High-Quality.jpg&ehk=bqjcqgFqnYc4sX97T30e%2fSajHTmr%2bKbFGslL3aY%2bB7E%3d&risl=&pid=ImgRaw&r=0" alt="Immersive visual three" loading="lazy">
+      </div>
+      <div class="gallery-cap">
+        <h3>Depth & Clarity</h3>
+        <a href="#" class="gallery-btn" onclick="event.preventDefault(); openLightbox(this, 'https://th.bing.com/th/id/R.f9569103fee03d843f977494291efe58?rik=GRL7QCwLQ2wOAg&riu=http%3a%2f%2fwww.pixelstalk.net%2fwp-content%2fuploads%2f2016%2f05%2fGaming-Wallpapers-High-Quality.jpg&ehk=bqjcqgFqnYc4sX97T30e%2fSajHTmr%2bKbFGslL3aY%2bB7E%3d&risl=&pid=ImgRaw&r=0', 'Depth &amp; Clarity');">View</a>
+      </div>
+    </div>
+
+<div class="gallery-col" data-shape="tall">
+      <div class="gallery-img-wrap">
+        <img src="https://staticdelivery.nexusmods.com/images/3333/224336880-1746121356.png" alt="Immersive visual three" loading="lazy">
+      </div>
+      <div class="gallery-cap">
+        <h3>Machine Reloaded</h3>
+        <a href="#" class="gallery-btn" onclick="event.preventDefault(); openLightbox(this, 'https://www.callofduty.com/content/dam/atvi/callofduty/cod-touchui/blog/body/mwiii/MWIII-REVEAL-FULL-005.jpg', 'Depth &amp; Clarity');">View</a>
+      </div>
+    </div>
+
+    <div class="gallery-col" data-shape="square">
+      <div class="gallery-img-wrap">
+        <img src="https://wallpaperaccess.com/full/902627.jpg" alt="Immersive visual four" loading="lazy">
+      </div>
+      <div class="gallery-cap">
+        <h3>Bold Colour</h3>
+        <a href="#" class="gallery-btn" onclick="event.preventDefault(); openLightbox(this, 'https://wallpaperaccess.com/full/902627.jpg', 'Bold Colour');">View</a>
+      </div>
+    </div>
+
+    <div class="gallery-col" data-shape="wide">
+      <div class="gallery-img-wrap">
+        <img src="https://wallpaperaccess.com/full/902615.png" alt="Immersive visual five" loading="lazy">
+      </div>
+      <div class="gallery-cap">
+        <h3>Cinematic Scale</h3>
+        <a href="#" class="gallery-btn" onclick="event.preventDefault(); openLightbox(this, 'https://wallpaperaccess.com/full/902615.png', 'Cinematic Scale');">View</a>
+      </div>
+    </div>
+
+  </div>
+
+</section>
+
+<!-- ══ LIGHTBOX — added block, does not touch anything else ══ -->
+<div class="lightbox-overlay" id="lightboxOverlay" onclick="if(event.target===this) closeLightbox();">
+  <span class="lightbox-line lightbox-line-h" id="lightboxLineH"></span>
+  <span class="lightbox-line lightbox-line-v" id="lightboxLineV"></span>
+  <div class="lightbox-box" id="lightboxBox">
+    <button class="lightbox-close" onclick="closeLightbox()" aria-label="Close">✕</button>
+    <img id="lightboxImg" src="" alt="">
+    <div class="lightbox-title" id="lightboxTitle"></div>
+  </div>
+</div>
+
+<section class="features">
+
+<div class="card">
+<span>⚡</span>
+<h3>Instant Response</h3>
+<p>Apps launch instantly with ultra-low latency interaction.</p>
+</div>
+
+<div class="card">
+<span>🧠</span>
+<h3>Adaptive Intelligence</h3>
+<p>The system understands your workflow and adapts automatically.</p>
+</div>
+
+<div class="card">
+<span>🎨</span>
+<h3>Fluid Design</h3>
+<p>Every animation is purposefully crafted and smooth.</p>
+</div>
+
+<div class="card">
+<span>☁️</span>
+<h3>Universal Sync</h3>
+<p>Your settings, files and workflow follow every device.</p>
+</div>
+
+<div class="card">
+<span>🔒</span>
+<h3>Privacy First</h3>
+<p>Security and privacy are built directly into the system.</p>
+</div>
+
+<div class="card">
+<span>🚀</span>
+<h3>Performance</h3>
+<p>Optimized for maximum efficiency and responsiveness.</p>
+</div>
+
+</section>
+
+<section class="showcase">
+
+<h2>The Future of Computing.</h2>
+
+<p>
+Built around simplicity and power, AceNova delivers a premium
+experience designed to help you focus, create and perform
+at your best.
+</p>
+
+<div class="visual">
+💻
+</div>
+
+</section>
+
+<section class="bottom">
+
+<h2>Ready to experience AceNova?</h2>
+
+<p>
+Discover a cleaner, faster and smarter operating system
+designed for the modern world.
+</p>
+
+<a href="apps.html" class="btn">
+Explore Apps
+</a>
+
+</section>
+
+<footer>
+  <div class="ft-inner">
+    <span class="ft-copy">© 2026 ACE NOVA. All rights reserved.</span>
+    <div class="ft-links">
+      <a href="index.html">Home</a>
+      <a href="apps.html">Apps</a>
+      <a href="experience.html">Experience</a>
+      <a href="display.html">Display</a>
+      <a href="performance.html">Performance</a>
+    </div>
+  <a href="explore.html">Explore</a>
+    </div>
+</footer>
+
+<script>
+window.addEventListener("load", () => {
+
+  setTimeout(() => {
+
+    const loader = document.getElementById("loader");
+    const content = document.getElementById("content");
+
+    loader.style.opacity = "0";
+
+    setTimeout(() => {
+      loader.style.display = "none";
+      content.style.display = "block";
+    }, 500);
+
+  }, 590);
+
+});
+</script>
+
+<script>
+/* ══ GALLERY SHOWCASE — scroll fade-in animation (added block only) ══ */
+(function(){
+  function initGalleryObserver(){
+    var cols = document.querySelectorAll('.gallery-col');
+    if(!cols.length) return;
+    var obs = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        if(entry.isIntersecting){
+          entry.target.classList.add('in');
+        }
+      });
+    }, {threshold:.12, rootMargin:'0px 0px -60px 0px'});
+    cols.forEach(function(col){ obs.observe(col); });
+  }
+  if(document.readyState === 'loading'){
+    document.addEventListener('DOMContentLoaded', initGalleryObserver);
+  }else{
+    initGalleryObserver();
+  }
+})();
+</script>
+
+<script>
+/* ══ LIGHTBOX — added block only. Draws the crosshair lines out,
+   then fades them and grows the box to reveal the image sharply. ══ */
+function openLightbox(btn, url, title){
+  var overlay  = document.getElementById('lightboxOverlay');
+  var img      = document.getElementById('lightboxImg');
+  var titleEl  = document.getElementById('lightboxTitle');
+  if(!overlay || !img) return;
+
+  img.classList.remove('show');
+  img.src = url;
+  titleEl.textContent = title || '';
+
+  overlay.classList.remove('lines-out');
+  overlay.classList.add('open');
+
+  // let the crosshair lines fully extend, then fade them and reveal the box + image
+  clearTimeout(overlay._t1);
+  clearTimeout(overlay._t2);
+  overlay._t1 = setTimeout(function(){
+    overlay.classList.add('lines-out');
+  }, 380);
+  overlay._t2 = setTimeout(function(){
+    img.classList.add('show');
+  }, 680);
+}
+
+function closeLightbox(){
+  var overlay = document.getElementById('lightboxOverlay');
+  var img     = document.getElementById('lightboxImg');
+  if(!overlay) return;
+  overlay.classList.remove('open');
+  overlay.classList.remove('lines-out');
+  if(img) img.classList.remove('show');
+}
+
+document.addEventListener('keydown', function(e){
+  if(e.key === 'Escape') closeLightbox();
+});
+</script>
+</body>
+</html>

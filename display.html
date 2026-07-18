@@ -1,0 +1,1564 @@
+
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ACE NOVA — Display</title>
+<style>
+:root{--ease:cubic-bezier(.23,1,.32,1);--spring:cubic-bezier(.34,1.56,.64,1);}
+[data-theme="dark"]{--bg:#000;--bg2:#0a0a0a;--bg3:#111;--fg:#fff;--fg2:rgba(255,255,255,.55);--fg3:rgba(255,255,255,.22);--border:rgba(255,255,255,.08);--card:rgba(255,255,255,.04);--shadow:rgba(0,0,0,.8);--nav-bg:rgba(0,0,0,.88);--sep:rgba(255,255,255,.1);}
+[data-theme="light"]{--bg:#fff;--bg2:#f5f5f7;--bg3:#e8e8ed;--fg:#1d1d1f;--fg2:rgba(29,29,31,.55);--fg3:rgba(29,29,31,.28);--border:rgba(0,0,0,.08);--card:rgba(0,0,0,.03);--shadow:rgba(0,0,0,.08);--nav-bg:rgba(255,255,255,.88);--sep:rgba(0,0,0,.1);}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--fg);font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Inter',system-ui,sans-serif;overflow-x:hidden;cursor:none;transition:background .4s,color .4s;}
+::selection{background:#0071e3;color:#fff;}
+#cur-dot{position:fixed;width:8px;height:8px;background:var(--fg);border-radius:50%;pointer-events:none;z-index:99999;transform:translate(-50%,-50%);box-shadow:0 0 0 1.5px rgba(0,0,0,.3);transition:width .15s,height .15s;}
+#cur-ring{position:fixed;width:38px;height:38px;border:1.5px solid rgba(0,113,227,.6);border-radius:50%;pointer-events:none;z-index:99998;transform:translate(-50%,-50%);transition:width .35s var(--ease),height .35s var(--ease),border-radius .3s;}
+body.ch #cur-dot{width:12px;height:12px;background:#0071e3;}
+body.ch #cur-ring{width:56px;height:56px;border-radius:12px;}
+body.cc #cur-dot{transform:translate(-50%,-50%) scale(.4);}
+#sprog{position:fixed;top:0;left:0;height:2px;width:0%;z-index:99997;pointer-events:none;background:linear-gradient(90deg,#0071e3,#60a5fa);}
+#loader{position:fixed;inset:0;z-index:999999;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-bottom:4vh;}
+#ld-apple{margin-bottom:28px;opacity:0;animation:ldlogo .7s .15s ease forwards;}
+@keyframes ldlogo{from{opacity:0}to{opacity:1}}
+#ld-apple svg{width:clamp(80px,12vw,148px);height:auto;fill:#fff;display:block;}
+#ld-bar-wrap{width:clamp(130px,16vw,196px);height:3px;background:rgba(255,255,255,.18);border-radius:99px;overflow:hidden;opacity:0;animation:ldbwin .2s .95s ease forwards;}
+@keyframes ldbwin{to{opacity:1}}
+#ld-bar{height:3px;width:0%;background:#fff;border-radius:99px;animation:ldfill 3.2s 1.1s ease-in-out forwards;}
+@keyframes ldfill{0%{width:0%}35%{width:55%}60%{width:72%}78%{width:82%}90%{width:90%}97%{width:95%}100%{width:100%}}
+nav{position:fixed;top:0;left:0;right:0;z-index:8000;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(1.5rem,4vw,3rem);height:52px;transition:background .4s;}
+nav.scrolled{background:var(--nav-bg);backdrop-filter:blur(20px) saturate(180%);border-bottom:1px solid var(--border);}
+.nav-left{display:flex;align-items:center;gap:14px;}
+.ios-toggle{position:relative;width:46px;height:26px;cursor:pointer;display:block;flex-shrink:0;}
+.ios-toggle input{opacity:0;width:0;height:0;position:absolute;}
+.ios-track{position:absolute;inset:0;border-radius:99px;background:rgba(120,120,128,.3);transition:background .4s;}
+[data-theme="dark"] .ios-track{background:rgba(255,255,255,.18);}
+.ios-toggle input:checked~.ios-track{background:#0071e3;}
+.ios-thumb{position:absolute;top:2px;left:2px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.3);transition:transform .42s var(--spring);z-index:1;}
+.ios-toggle input:checked~.ios-thumb{transform:translateX(20px);}
+.nav-logo{font-size:1.15rem;font-weight:700;letter-spacing:-.04em;color:var(--fg);transition:color .4s;text-decoration:none;}
+.nav-links{display:flex;gap:2rem;list-style:none;}
+.nav-links a{color:var(--fg2);font-size:.84rem;font-weight:400;text-decoration:none;transition:color .2s;}
+.nav-links a:hover,.nav-links a.active{color:var(--fg);font-weight:600;}
+.nav-cta{padding:7px 16px;border-radius:99px;background:#0071e3;color:#fff;font-size:.82rem;font-weight:600;border:none;cursor:pointer;transition:all .25s var(--spring);font-family:inherit;}
+.nav-cta:hover{background:#0077ed;transform:scale(1.04);}
+#page-wrap{opacity:0;transition:opacity .7s ease;}
+.section{padding:clamp(5rem,10vw,9rem) clamp(1.5rem,5vw,6rem);position:relative;}
+.section-inner{max-width:1080px;margin:0 auto;}
+.sec-label{font-size:.72rem;font-weight:600;color:#0071e3;text-transform:uppercase;letter-spacing:.14em;margin-bottom:.75rem;}
+.sec-h2{font-size:clamp(2rem,4vw,3.5rem);font-weight:700;letter-spacing:-.04em;line-height:1.05;}
+.sec-sub{font-size:1.05rem;color:var(--fg2);line-height:1.8;max-width:520px;margin-top:.85rem;}
+.section.alt{background:var(--bg2);}
+[data-theme="dark"] .section.alt{background:#080808;}
+.page-hero{min-height:80vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;position:relative;overflow:hidden;padding:120px clamp(1.5rem,5vw,8rem) 80px;}
+.hero-bg{position:absolute;inset:0;background:radial-gradient(ellipse 70% 50% at 50% 40%,rgba(0,113,227,.1),transparent 70%),var(--bg);}
+.hero-img-bg{position:absolute;inset:0;background-size:cover;background-position:center;opacity:.16;filter:saturate(1.3);}
+.hero-h1{font-size:clamp(3rem,7vw,7rem);font-weight:700;letter-spacing:-.05em;line-height:1;margin-bottom:1.5rem;}
+.hero-sub{font-size:clamp(1.1rem,2.2vw,1.3rem);color:var(--fg2);line-height:1.7;max-width:600px;margin:0 auto 2.5rem;}
+.hero-eyebrow{font-size:.75rem;font-weight:600;color:var(--fg3);text-transform:uppercase;letter-spacing:.14em;margin-bottom:1.4rem;}
+.hero-btns{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;}
+.btn-blue{padding:13px 28px;border-radius:99px;background:#0071e3;color:#fff;font-size:.95rem;font-weight:600;border:none;cursor:pointer;font-family:inherit;transition:all .3s var(--spring);}
+.btn-blue:hover{background:#0077ed;transform:translateY(-3px) scale(1.04);}
+.btn-ghost{padding:13px 28px;border-radius:99px;background:transparent;color:var(--fg);font-size:.95rem;font-weight:600;border:1px solid var(--border);cursor:pointer;font-family:inherit;transition:all .3s;}
+.btn-ghost:hover{border-color:var(--fg3);transform:translateY(-3px);}
+.scroll-hint{position:absolute;bottom:40px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--fg3);font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;animation:si 2.5s ease-in-out infinite;}
+@keyframes si{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(9px)}}
+.sh-bar{width:1px;height:36px;background:linear-gradient(to bottom,transparent,var(--fg3));}
+.cards-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.25rem;margin-top:3rem;}
+.pg-card{padding:2rem;border-radius:18px;border:1px solid var(--border);background:var(--card);transition:transform .4s var(--ease),box-shadow .4s,border-color .3s;cursor:pointer;position:relative;overflow:hidden;}
+.pg-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,#0071e3,transparent);opacity:0;transition:opacity .3s;}
+.pg-card:hover{transform:translateY(-8px);box-shadow:0 24px 60px var(--shadow);border-color:rgba(0,113,227,.3);}
+.pg-card:hover::before{opacity:1;}
+.pg-card h3{font-size:1.05rem;font-weight:700;margin-bottom:.5rem;letter-spacing:-.02em;}
+.pg-card p{font-size:.87rem;color:var(--fg2);line-height:1.65;}
+.pc-icon{font-size:2rem;margin-bottom:1.1rem;display:block;}
+.pc-tag{display:inline-block;margin-top:1rem;padding:4px 12px;border-radius:99px;background:rgba(0,113,227,.1);color:#0071e3;font-size:.72rem;font-weight:600;}
+#modal-overlay{position:fixed;inset:0;z-index:90000;background:rgba(0,0,0,.6);backdrop-filter:blur(8px);opacity:0;pointer-events:none;transition:opacity .3s;}
+#modal-overlay.open{opacity:1;pointer-events:all;}
+#modal-box{position:fixed;top:50%;left:50%;z-index:90001;transform:translate(-50%,-54%) scale(.96);transition:transform .35s var(--spring),opacity .3s;opacity:0;pointer-events:none;width:min(540px,calc(100vw - 2rem));max-height:85vh;overflow-y:auto;background:var(--bg);border-radius:22px;border:1px solid var(--border);box-shadow:0 32px 80px rgba(0,0,0,.6);padding:2.5rem;}
+#modal-overlay.open #modal-box{transform:translate(-50%,-50%) scale(1);opacity:1;pointer-events:all;}
+.modal-close{position:absolute;top:1.25rem;right:1.25rem;width:28px;height:28px;border-radius:50%;border:none;background:var(--card);color:var(--fg2);cursor:pointer;font-size:.9rem;display:flex;align-items:center;justify-content:center;transition:all .2s;}
+.modal-close:hover{background:var(--border);color:var(--fg);}
+.modal-icon{font-size:3rem;margin-bottom:1rem;}
+.modal-title{font-size:1.5rem;font-weight:700;margin-bottom:.5rem;letter-spacing:-.03em;}
+.modal-sub{font-size:.95rem;color:var(--fg2);line-height:1.7;margin-bottom:1.5rem;}
+.modal-feats{list-style:none;display:flex;flex-direction:column;gap:.6rem;}
+.modal-feat{display:flex;align-items:flex-start;gap:.6rem;font-size:.88rem;color:var(--fg2);}
+.modal-feat::before{content:'✓';color:#0071e3;font-weight:700;flex-shrink:0;}
+.sr{opacity:0;transition:opacity .9s var(--ease),transform .9s var(--ease);}
+.sr.up{transform:translateY(45px);}
+.sr.left{transform:translateX(-45px);}
+.sr.right{transform:translateX(45px);}
+.sr.sc{transform:scale(.92);}
+.sr.in{opacity:1!important;transform:none!important;}
+.sd1{transition-delay:.08s!important;}.sd2{transition-delay:.16s!important;}.sd3{transition-delay:.24s!important;}
+footer{background:var(--bg);border-top:1px solid var(--sep);padding:3rem clamp(1.5rem,5vw,6rem);}
+.ft-inner{max-width:1080px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;}
+.ft-copy{font-size:.78rem;color:var(--fg3);}
+.ft-links{display:flex;gap:1.5rem;}
+.ft-links a{font-size:.78rem;color:var(--fg3);text-decoration:none;transition:color .2s;}
+.ft-links a:hover{color:var(--fg);}
+@media(max-width:900px){.cards-grid{grid-template-columns:1fr 1fr;}}
+@media(max-width:600px){.nav-links{display:none;}.cards-grid{grid-template-columns:1fr;}}
+
+/* ══ EVO LOADER ══ */
+#loader {
+  position: fixed;
+  inset: 0;
+  z-index: 999999;
+  background: #000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.evo-loader {
+  display: flex;
+  margin: 0.25em 0;
+}
+.evo-absolute {
+  position: absolute;
+}
+.evo-inline {
+  display: inline-block;
+}
+.evo-dash {
+  animation:
+    evoDashArray 2s ease-in-out infinite,
+    evoDashOffset 2s linear infinite;
+}
+.evo-spin {
+  animation:
+    evoSpinDashArray 2s ease-in-out infinite,
+    evoSpin 8s ease-in-out infinite,
+    evoDashOffset 2s linear infinite;
+  transform-origin: center;
+}
+@keyframes evoDashArray {
+  0%   { stroke-dasharray: 0 1 359 0; }
+  50%  { stroke-dasharray: 0 359 1 0; }
+  100% { stroke-dasharray: 359 1 0 0; }
+}
+@keyframes evoSpinDashArray {
+  0%   { stroke-dasharray: 270 90; }
+  50%  { stroke-dasharray: 0 360; }
+  100% { stroke-dasharray: 250 90; }
+}
+@keyframes evoDashOffset {
+  0%   { stroke-dashoffset: 385; }
+  100% { stroke-dashoffset: 5; }
+}
+@keyframes evoSpin {
+  0%             { rotate: 0deg; }
+  12.5%, 25%     { rotate: 270deg; }
+  37.5%, 50%     { rotate: 540deg; }
+  62.5%, 75%     { rotate: 810deg; }
+  87.5%, 100%    { rotate: 1080deg; }
+}
+
+/* ══ CINEMATIC DISPLAY EXPERIENCE ══ */
+body.showcase-open{overflow:hidden;}
+#explore-popup,#learn-popup,#hotpursuit-overlay{position:fixed;inset:0;z-index:120000;display:grid;place-items:center;padding:clamp(.5rem,2vw,1.5rem);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .55s var(--ease),visibility .55s;}
+#explore-popup.open,#learn-popup.open,#hotpursuit-overlay.open{opacity:1;visibility:visible;pointer-events:auto;}
+.showcase-backdrop{position:absolute;inset:0;z-index:1;background:rgba(2,3,6,.95);}
+.showcase-shell{position:relative;z-index:2;width:min(1780px,98vw);height:min(980px,96vh);overflow:hidden;border:1px solid rgba(255,255,255,.14);border-radius:32px;background:#0b0e15;box-shadow:0 60px 180px rgba(0,0,0,.72);transform:translateY(34px) scale(.94);opacity:0;transition:transform .8s var(--spring),opacity .55s ease;}
+.explore-shell{position:relative;z-index:2;width:min(1780px,98vw);height:min(980px,96vh);overflow:hidden;border:1px solid rgba(255,255,255,.14);border-radius:32px;background:#0b0e15;box-shadow:0 60px 180px rgba(0,0,0,.72);transform:translateY(34px) scale(.94);opacity:0;transition:transform .8s var(--spring),opacity .55s ease;}
+.explore-stage{position:absolute;inset:0;right:112px;}
+
+/* side thumbnail rail */
+.explore-rail{
+  position:absolute;top:76px;right:0;bottom:0;width:112px;z-index:9;
+  display:flex;flex-direction:column;gap:.6rem;
+  padding:1rem .75rem;overflow-y:auto;
+  background:linear-gradient(180deg,rgba(6,8,13,.9),rgba(6,8,13,.98));
+  border-left:1px solid rgba(255,255,255,.08);
+}
+.explore-rail::-webkit-scrollbar{width:4px;}
+.explore-rail::-webkit-scrollbar-thumb{background:rgba(255,255,255,.15);border-radius:99px;}
+.explore-thumb{
+  position:relative;width:100%;aspect-ratio:4/3;border-radius:10px;overflow:hidden;
+  border:2px solid transparent;cursor:pointer;flex-shrink:0;
+  opacity:.5;transition:opacity .3s,border-color .3s,transform .3s;
+}
+.explore-thumb img{width:100%;height:100%;object-fit:cover;display:block;}
+.explore-thumb:hover{opacity:.85;transform:translateX(-2px);}
+.explore-thumb.active{opacity:1;border-color:#0071e3;box-shadow:0 0 0 1px #0071e3,0 0 20px rgba(0,113,227,.5);}
+.explore-thumb-num{position:absolute;top:4px;left:5px;font-size:.6rem;font-weight:800;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.9);}
+@media(max-width:920px){
+  .explore-rail{display:none;}
+  .explore-stage{right:0;}
+}
+.showcase-row-view{
+  position:absolute;z-index:6;right:clamp(1.2rem,4vw,3.6rem);bottom:1.8rem;
+  padding:11px 24px;border-radius:99px;
+  background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.3);
+  color:#fff;font-size:.85rem;font-weight:700;font-family:inherit;
+  cursor:pointer;transition:all .3s var(--spring);
+  opacity:0;transform:translateY(14px);
+}
+.showcase-slide.active .showcase-row-view{opacity:1;transform:none;transition:opacity .6s ease .35s,transform .6s ease .35s,background .3s,border-color .3s;}
+.showcase-row-view:hover{background:#0071e3;border-color:#0071e3;transform:translateY(-3px)!important;}
+#explore-popup.open .showcase-shell,#learn-popup.open .showcase-shell,#explore-popup.open .explore-shell,#hotpursuit-overlay.open .explore-shell{transform:none;opacity:1;}
+.showcase-glow{position:absolute;width:52vw;height:52vw;border-radius:50%;filter:blur(90px);opacity:.22;pointer-events:none;animation:showGlow 10s ease-in-out infinite alternate;}
+.showcase-glow.one{left:-18%;top:-28%;background:#0071e3;}
+.showcase-glow.two{right:-18%;bottom:-35%;background:#6d28d9;animation-delay:-4s;}
+@keyframes showGlow{to{transform:translate3d(8vw,5vh,0) scale(1.18);opacity:.34;}}
+.showcase-shape{position:absolute;border:1px solid rgba(255,255,255,.13);border-radius:28%;pointer-events:none;}
+.showcase-shape.s1{width:180px;height:180px;right:9%;top:9%;animation:shapeDrift 14s ease-in-out infinite;}
+.showcase-shape.s2{width:90px;height:90px;left:4%;bottom:9%;border-radius:50%;animation:shapeDrift 10s ease-in-out infinite reverse;}
+@keyframes shapeDrift{50%{transform:translateY(-24px) rotate(25deg) scale(1.08);}}
+.showcase-topbar{position:absolute;z-index:8;top:0;left:0;right:0;height:76px;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(1rem,3vw,2rem);background:linear-gradient(to bottom,rgba(0,0,0,.7),transparent);}
+.showcase-brand{display:flex;align-items:center;gap:.75rem;font-weight:700;letter-spacing:-.02em;color:#fff;}
+.showcase-brand-dot{width:10px;height:10px;border-radius:50%;background:#34d399;box-shadow:0 0 22px #34d399;}
+.showcase-mode-badge{margin-left:.5rem;padding:4px 12px;border-radius:99px;font-size:.68rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;background:rgba(96,165,250,.15);border:1px solid rgba(96,165,250,.4);color:#93c5fd;}
+.showcase-close{width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.15);background:rgba(30,34,44,.95);color:#fff;cursor:pointer;font-size:1rem;transition:.3s var(--spring);}
+.showcase-close:hover{transform:rotate(90deg) scale(1.08);background:#fff;color:#000;}
+.showcase-grid{position:relative;z-index:3;height:100%;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(360px,.9fr);}
+.showcase-stage{position:relative;min-width:0;overflow:hidden;background:#030507;}
+.showcase-slide{position:absolute;inset:0;opacity:0;transform:scale(1.08);transition:opacity .9s ease,transform 1.4s var(--ease);}
+.showcase-slide.active{opacity:1;transform:scale(1);}
+.showcase-slide img{width:100%;height:100%;object-fit:cover;display:block;animation:kenBurns 14s ease-in-out infinite alternate;}
+@keyframes kenBurns{
+  0%{transform:scale(1) translate3d(0,0,0);}
+  50%{transform:scale(1.24) translate3d(-2.2%,1.6%,0);}
+  100%{transform:scale(1.05) translate3d(1.4%,-1%,0);}
+}
+.showcase-slide::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent 35%,rgba(3,5,7,.2) 75%,rgba(3,5,7,.72)),linear-gradient(0deg,rgba(0,0,0,.8),transparent 48%);}
+
+/* moving light-sweep beam across the active image */
+.showcase-slide .light-sweep{
+  position:absolute;top:-40%;left:-60%;
+  width:45%;height:200%;
+  background:linear-gradient(75deg,transparent 0%,rgba(255,255,255,0) 35%,rgba(255,255,255,.22) 48%,rgba(96,165,250,.28) 52%,rgba(255,255,255,0) 65%,transparent 100%);
+  transform:rotate(8deg);
+  pointer-events:none;
+  z-index:3;
+  animation:lightSweep 6s ease-in-out infinite;
+  animation-delay:1.2s;
+}
+@keyframes lightSweep{
+  0%{left:-60%;opacity:0;}
+  8%{opacity:1;}
+  38%{opacity:1;}
+  48%{left:130%;opacity:0;}
+  100%{left:130%;opacity:0;}
+}
+
+/* speed streaks — motion-blur lines for the racing/speed-themed slides */
+.speed-streaks{position:absolute;inset:0;z-index:3;pointer-events:none;overflow:hidden;opacity:0;}
+.showcase-slide.speed-slide.active .speed-streaks{opacity:1;}
+.speed-streaks span{
+  position:absolute;height:2px;left:-30%;width:40%;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.9),rgba(96,165,250,.6),transparent);
+  border-radius:99px;filter:blur(.5px);
+  animation:speedStreakMove 1.4s linear infinite;
+}
+.speed-streaks span:nth-child(1){top:18%;animation-delay:0s;width:50%;}
+.speed-streaks span:nth-child(2){top:34%;animation-delay:.22s;width:35%;}
+.speed-streaks span:nth-child(3){top:52%;animation-delay:.44s;width:60%;}
+.speed-streaks span:nth-child(4){top:68%;animation-delay:.66s;width:30%;}
+.speed-streaks span:nth-child(5){top:82%;animation-delay:.88s;width:45%;}
+@keyframes speedStreakMove{
+  0%{transform:translateX(0);opacity:0;}
+  10%{opacity:1;}
+  85%{opacity:1;}
+  100%{transform:translateX(340%);opacity:0;}
+}
+.showcase-slide.speed-slide.active .showcase-title{animation:speedTitleKick .6s var(--spring) both;}
+@keyframes speedTitleKick{0%{transform:translateX(-18px) skewX(-6deg);opacity:0;}100%{transform:none;opacity:1;}}
+
+/* soft pulsing glow ring around the whole stage while a slide is active */
+.showcase-stage::before{
+  content:'';position:absolute;inset:0;z-index:5;pointer-events:none;
+  box-shadow:inset 0 0 0 1px rgba(96,165,250,0),inset 0 0 60px rgba(96,165,250,0);
+  animation:stageGlowPulse 5s ease-in-out infinite;
+}
+@keyframes stageGlowPulse{
+  0%,100%{box-shadow:inset 0 0 0 1px rgba(96,165,250,.08),inset 0 0 50px rgba(96,165,250,.05);}
+  50%{box-shadow:inset 0 0 0 1px rgba(96,165,250,.22),inset 0 0 90px rgba(96,165,250,.14);}
+}
+.showcase-caption{position:absolute;z-index:4;left:clamp(1.2rem,4vw,3.6rem);bottom:clamp(6rem,11vh,8.4rem);max-width:680px;color:#fff;transform:translateY(26px);opacity:0;transition:.75s .2s var(--ease);}
+.showcase-slide.active .showcase-caption{transform:none;opacity:1;}
+.showcase-kicker{font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;color:#67e8f9;font-weight:700;margin-bottom:.85rem;}
+.showcase-title{font-size:clamp(2.3rem,5.2vw,5.7rem);line-height:.94;letter-spacing:-.055em;margin-bottom:1rem;}
+.showcase-copy{font-size:clamp(.95rem,1.5vw,1.15rem);line-height:1.7;color:rgba(255,255,255,.72);max-width:570px;}
+.showcase-controls{position:absolute;z-index:7;left:clamp(1.2rem,4vw,3.6rem);right:clamp(1rem,3vw,2rem);bottom:1.8rem;display:flex;align-items:center;justify-content:space-between;gap:1rem;}
+.showcase-dots{display:flex;gap:.55rem;}
+.showcase-dot{width:30px;height:4px;border:0;border-radius:99px;background:rgba(255,255,255,.2);cursor:pointer;overflow:hidden;transition:.3s;}
+.showcase-dot.active{width:66px;background:#fff;}
+.showcase-arrows{display:flex;gap:.65rem;}
+.showcase-arrow{width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,255,255,.15);background:rgba(10,12,17,.85);color:#fff;font-size:1.15rem;cursor:pointer;transition:.3s var(--spring);}
+.showcase-arrow:hover{transform:scale(1.08);background:#fff;color:#000;}
+.showcase-panel{position:relative;z-index:4;padding:96px clamp(1.25rem,3vw,2.4rem) 2rem;border-left:1px solid rgba(255,255,255,.1);background:linear-gradient(180deg,rgba(13,17,25,.88),rgba(4,6,11,.94));overflow:auto;color:#fff;}
+.showcase-panel::-webkit-scrollbar{width:6px}.showcase-panel::-webkit-scrollbar-thumb{background:rgba(255,255,255,.18);border-radius:99px;}
+.panel-eyebrow{font-size:.72rem;letter-spacing:.15em;text-transform:uppercase;color:#60a5fa;font-weight:700;}
+.panel-heading{font-size:clamp(1.8rem,3vw,3rem);line-height:1.02;letter-spacing:-.045em;margin:.7rem 0 1rem;}
+.panel-intro{color:rgba(255,255,255,.6);line-height:1.7;font-size:.92rem;}
+.metric-grid{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin:1.7rem 0;}
+.metric{padding:1rem;border:1px solid rgba(255,255,255,.1);border-radius:17px;background:rgba(255,255,255,.045);transition:.35s var(--spring);}
+.metric:hover{transform:translateY(-5px);border-color:rgba(96,165,250,.45);}
+.metric strong{display:block;font-size:1.45rem;letter-spacing:-.04em;}
+.metric span{display:block;color:rgba(255,255,255,.48);font-size:.72rem;margin-top:.2rem;}
+.tech-list{display:grid;gap:.7rem;}
+.tech-item{display:grid;grid-template-columns:40px 1fr;gap:.8rem;align-items:start;padding:.9rem;border-radius:16px;transition:.3s;background:rgba(255,255,255,.025);}
+.tech-item:hover{background:rgba(255,255,255,.07);transform:translateX(5px);}
+.tech-icon{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,rgba(0,113,227,.35),rgba(109,40,217,.35));}
+.tech-item h4{font-size:.9rem;margin-bottom:.25rem}.tech-item p{font-size:.76rem;line-height:1.5;color:rgba(255,255,255,.5);}
+.showcase-tabs{display:flex;gap:.55rem;margin:1.3rem 0 1.55rem;flex-wrap:wrap;}
+.showcase-tab{padding:8px 13px;border-radius:99px;border:1px solid rgba(255,255,255,.12);background:transparent;color:rgba(255,255,255,.55);cursor:pointer;font:inherit;font-size:.76rem;font-weight:700;}
+.showcase-tab.active{background:#fff;color:#050505;}
+.learn-block{display:none}.learn-block.active{display:block;animation:panelIn .6s var(--ease);}
+@keyframes panelIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.spec-row{padding:.9rem 0;border-bottom:1px solid rgba(255,255,255,.09);display:flex;justify-content:space-between;gap:1rem;font-size:.82rem;}
+.spec-row span{color:rgba(255,255,255,.48)}
+.source-note{margin-top:1.4rem;padding-top:1rem;border-top:1px solid rgba(255,255,255,.08);font-size:.7rem;line-height:1.6;color:rgba(255,255,255,.35);}
+@media(max-width:920px){.showcase-shell,.explore-shell{height:96vh}.showcase-grid{grid-template-columns:1fr!important}.showcase-stage{min-height:56vh}.showcase-panel{border-left:0;border-top:1px solid rgba(255,255,255,.1);padding-top:2rem}.showcase-topbar{position:fixed}.showcase-caption{bottom:5.5rem}.showcase-title{font-size:clamp(2rem,10vw,4rem)}}
+@media(max-width:600px){#explore-popup,#learn-popup{padding:0}.showcase-shell,.explore-shell{height:100vh;border-radius:0}.showcase-stage{min-height:52vh}.showcase-copy{font-size:.85rem}.showcase-controls{bottom:1rem}.showcase-arrow{width:40px;height:40px}.showcase-dot{width:18px}.showcase-dot.active{width:38px}.metric-grid{grid-template-columns:1fr 1fr}}
+
+/* ══ LIGHT POPUP — single-image bright reveal ══ */
+#light-popup{position:fixed;inset:0;z-index:130000;display:flex;align-items:center;justify-content:center;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .3s ease,visibility .3s;padding:2rem;}
+#light-popup.open{opacity:1;visibility:visible;pointer-events:auto;}
+#light-popup::before{content:'';position:absolute;inset:0;background:rgba(0,0,0,.9);z-index:0;}
+.light-burst{
+  position:absolute;top:50%;left:50%;width:10px;height:10px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,255,255,.9),rgba(96,165,250,.4) 40%,transparent 70%);
+  transform:translate(-50%,-50%) scale(0);
+  z-index:1;pointer-events:none;
+}
+#light-popup.open .light-burst{animation:lightBurst .7s cubic-bezier(.16,1,.3,1) forwards;}
+@keyframes lightBurst{
+  0%{transform:translate(-50%,-50%) scale(0);opacity:1;}
+  60%{transform:translate(-50%,-50%) scale(45);opacity:.7;}
+  100%{transform:translate(-50%,-50%) scale(65);opacity:0;}
+}
+.light-popup-box{
+  position:relative;z-index:2;width:min(1200px,100%);max-height:88vh;
+  border-radius:20px;overflow:hidden;
+  box-shadow:0 0 0 1px rgba(255,255,255,.12),0 60px 160px rgba(0,0,0,.85),0 0 120px rgba(96,165,250,.25);
+  transform:scale(.85);opacity:0;transition:transform .55s var(--spring) .15s,opacity .4s ease .15s;
+}
+#light-popup.open .light-popup-box{transform:scale(1);opacity:1;}
+.light-popup-box img{width:100%;max-height:88vh;object-fit:contain;display:block;background:#000;}
+.light-popup-caption{position:absolute;left:0;right:0;bottom:0;padding:1.5rem 2rem;background:linear-gradient(to top,rgba(0,0,0,.85),transparent);color:#fff;font-size:1.1rem;font-weight:700;}
+.light-popup-close{position:absolute;top:1.25rem;right:1.25rem;z-index:3;}
+/* ══ GAMING PC SHOWCASE — added block ══ */
+.gpc-shell{width:min(1400px,98vw)!important;height:min(920px,95vh)!important;}
+.gpc-body{position:relative;z-index:3;height:100%;overflow-y:auto;padding:clamp(2rem,4vw,3.5rem);color:#fff;}
+.gpc-body::-webkit-scrollbar{width:6px;}
+.gpc-body::-webkit-scrollbar-thumb{background:rgba(255,255,255,.18);border-radius:99px;}
+
+.gpc-hero{display:grid;grid-template-columns:1.15fr 1fr;gap:clamp(1.5rem,4vw,3rem);align-items:center;margin-bottom:2.5rem;}
+.gpc-eyebrow{font-size:.75rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#22d3ee;opacity:0;transform:translateY(14px);animation:gpcIn .6s var(--ease) .05s forwards;}
+.gpc-title{font-size:clamp(2rem,4vw,3.2rem);font-weight:800;letter-spacing:-.03em;line-height:1.02;margin:.6rem 0 1rem;opacity:0;transform:translateY(14px);animation:gpcIn .6s var(--ease) .12s forwards;}
+.gpc-sub{font-size:1rem;line-height:1.75;color:rgba(255,255,255,.6);max-width:520px;opacity:0;transform:translateY(14px);animation:gpcIn .6s var(--ease) .2s forwards;}
+@keyframes gpcIn{to{opacity:1;transform:none;}}
+.gpc-hero-img{border-radius:24px;overflow:hidden;box-shadow:0 40px 100px rgba(0,0,0,.6);opacity:0;transform:scale(.92);animation:gpcImgIn .7s var(--spring) .2s forwards;}
+@keyframes gpcImgIn{to{opacity:1;transform:none;}}
+.gpc-hero-img img{width:100%;height:100%;object-fit:cover;display:block;aspect-ratio:4/3;transition:transform .6s var(--ease);}
+.gpc-hero-img:hover img{transform:scale(1.06);}
+
+.gpc-specs{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:2.5rem;}
+.gpc-spec-card{padding:1.5rem 1rem;text-align:center;border-radius:18px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.03);transition:all .3s var(--spring);opacity:0;transform:translateY(20px);animation:gpcIn .55s var(--ease) forwards;}
+.gpc-spec-card:nth-child(1){animation-delay:.28s;}
+.gpc-spec-card:nth-child(2){animation-delay:.34s;}
+.gpc-spec-card:nth-child(3){animation-delay:.4s;}
+.gpc-spec-card:nth-child(4){animation-delay:.46s;}
+.gpc-spec-card:hover{transform:translateY(-6px);border-color:rgba(34,211,238,.4);box-shadow:0 20px 50px rgba(34,211,238,.15);}
+.gpc-num{display:block;font-size:clamp(1.6rem,3vw,2.2rem);font-weight:800;letter-spacing:-.03em;color:#22d3ee;}
+.gpc-spec-card span{display:block;font-size:.72rem;color:rgba(255,255,255,.45);margin-top:.35rem;text-transform:uppercase;letter-spacing:.06em;}
+
+.gpc-games-strip{display:grid;grid-template-columns:1fr 320px;gap:2rem;align-items:center;padding:2rem;border-radius:24px;background:linear-gradient(120deg,rgba(34,211,238,.07),rgba(96,165,250,.04));border:1px solid rgba(255,255,255,.08);margin-bottom:2.5rem;}
+.gpc-games-text h3{font-size:1.3rem;font-weight:700;letter-spacing:-.01em;margin-bottom:.75rem;}
+.gpc-games-text p{font-size:.9rem;line-height:1.7;color:rgba(255,255,255,.6);}
+.gpc-games-img{border-radius:16px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.5);}
+.gpc-games-img img{width:100%;height:100%;object-fit:cover;display:block;aspect-ratio:4/3;}
+
+.gpc-customizer{padding-top:1rem;}
+.gpc-cust-title{font-size:1.3rem;font-weight:700;letter-spacing:-.01em;}
+.gpc-cust-sub{font-size:.85rem;color:rgba(255,255,255,.5);margin:.4rem 0 1.5rem;}
+.gpc-cust-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;margin-bottom:2rem;}
+.gpc-cust-label{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:rgba(255,255,255,.4);margin-bottom:.6rem;}
+.gpc-cust-opts{display:flex;flex-wrap:wrap;gap:.5rem;}
+.gpc-opt{padding:8px 15px;border-radius:99px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.03);color:rgba(255,255,255,.7);font-size:.78rem;font-weight:600;cursor:pointer;font-family:inherit;transition:all .25s;}
+.gpc-opt:hover{border-color:rgba(34,211,238,.5);color:#fff;}
+.gpc-opt.active{background:#22d3ee;border-color:#22d3ee;color:#03181a;}
+
+.gpc-preview{position:relative;border-radius:24px;border:1px solid rgba(255,255,255,.1);background:#05070a;padding:2.5rem;display:flex;flex-direction:column;align-items:center;gap:1.25rem;overflow:hidden;min-height:260px;justify-content:center;}
+.gpc-preview-glow{position:absolute;inset:0;background:radial-gradient(circle at 50% 40%,var(--gpc-rgb,#0071e3),transparent 65%);opacity:.18;transition:background 1s ease;pointer-events:none;}
+.gpc-preview-tower{position:relative;z-index:1;width:180px;height:180px;border-radius:20px;transition:background 1s ease,box-shadow 1s ease;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;padding:16px;}
+.gpc-preview-tower.finish-black{background:linear-gradient(160deg,#1c2128,#0c0f14);border:1px solid rgba(255,255,255,.1);}
+.gpc-preview-tower.finish-white{background:linear-gradient(160deg,#e6e8ec,#c7cbd3);border:1px solid rgba(0,0,0,.1);}
+.gpc-preview-tower.finish-glass{background:linear-gradient(160deg,rgba(34,211,238,.12),rgba(10,12,16,.6));border:1px solid rgba(34,211,238,.4);}
+.gpc-preview-fan{width:46px;height:46px;border-radius:50%;background:radial-gradient(circle,#111,#000);border:2px solid var(--gpc-rgb,#0071e3);box-shadow:0 0 16px var(--gpc-rgb,#0071e3);animation:gpcFanSpin 2s linear infinite;transition:border-color .5s,box-shadow .5s;}
+@keyframes gpcFanSpin{to{transform:rotate(360deg);}}
+.gpc-preview-gpu{width:100%;text-align:center;font-size:.62rem;font-weight:800;letter-spacing:.08em;color:rgba(255,255,255,.55);margin-top:.5rem;}
+.gpc-preview-summary{position:relative;z-index:1;font-size:.8rem;font-weight:600;color:rgba(255,255,255,.6);text-align:center;transition:opacity .3s;}
+
+@media(max-width:820px){.gpc-hero{grid-template-columns:1fr;}.gpc-specs{grid-template-columns:1fr 1fr;}.gpc-games-strip{grid-template-columns:1fr;}.gpc-cust-grid{grid-template-columns:1fr;}}
+/* ══ GAME SHOWCASE — Explore Display transformed into a store-page-style experience ══ */
+.gpu-store-shell{overflow:visible!important;}
+.gst-body{position:relative;z-index:2;height:100%;overflow-y:auto;}
+.gst-body::-webkit-scrollbar{width:6px;}
+.gst-body::-webkit-scrollbar-thumb{background:rgba(255,255,255,.18);border-radius:99px;}
+
+.gst-hero{position:relative;height:min(54vh,460px);overflow:hidden;}
+.gst-hero-img{width:100%;height:100%;object-fit:cover;display:block;transform:scale(1.08);animation:gstHeroZoom 12s ease-in-out infinite alternate;}
+@keyframes gstHeroZoom{to{transform:scale(1);}}
+.gst-hero-fade{position:absolute;inset:0;background:linear-gradient(0deg,#0b0e15 8%,rgba(11,14,21,.35) 55%,transparent 100%),linear-gradient(90deg,rgba(11,14,21,.9),rgba(11,14,21,.2) 55%,transparent 85%);}
+.gst-hero-content{position:absolute;left:0;bottom:0;padding:clamp(1.5rem,4vw,3.2rem);max-width:640px;z-index:2;color:#fff;}
+.gst-eyebrow{font-size:.72rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#67e8f9;opacity:0;transform:translateY(14px);animation:gstIn .6s var(--ease) .1s forwards;}
+.gst-title{font-size:clamp(1.9rem,4.2vw,3.4rem);font-weight:800;letter-spacing:-.035em;line-height:1.02;margin:.6rem 0 1rem;opacity:0;transform:translateY(14px);animation:gstIn .6s var(--ease) .18s forwards;}
+.gst-sub{font-size:.95rem;line-height:1.7;color:rgba(255,255,255,.68);opacity:0;transform:translateY(14px);animation:gstIn .6s var(--ease) .26s forwards;}
+.gst-sub strong{color:#fff;}
+@keyframes gstIn{to{opacity:1;transform:none;}}
+.gst-cta-row{display:flex;align-items:center;gap:1.5rem;margin-top:1.5rem;opacity:0;transform:translateY(14px);animation:gstIn .6s var(--ease) .34s forwards;}
+.gst-cta-primary{padding:14px 30px;border-radius:99px;background:#0071e3;color:#fff;font-size:.92rem;font-weight:700;border:none;cursor:pointer;font-family:inherit;transition:all .3s var(--spring);}
+.gst-cta-primary:hover{background:#0077ed;transform:translateY(-3px) scale(1.03);}
+.gst-cta-primary.pulsed{animation:gstCtaPulse .5s ease;}
+@keyframes gstCtaPulse{0%{box-shadow:0 0 0 0 rgba(0,113,227,.7);}100%{box-shadow:0 0 0 18px rgba(0,113,227,0);}}
+.gst-platforms{display:flex;gap:.75rem;font-size:1.3rem;opacity:.75;}
+
+.gst-feature-row{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;padding:2rem clamp(1.5rem,3vw,3.2rem) 0;}
+.gst-feature-card{padding:1.4rem;border-radius:16px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.03);opacity:0;transform:translateY(20px);animation:gstIn .5s var(--ease) forwards;transition:transform .3s,border-color .3s;}
+.gst-feature-card:hover{transform:translateY(-5px);border-color:rgba(0,113,227,.4);}
+.gst-feature-card:nth-child(1){animation-delay:.4s;}
+.gst-feature-card:nth-child(2){animation-delay:.46s;}
+.gst-feature-card:nth-child(3){animation-delay:.52s;}
+.gst-feature-card:nth-child(4){animation-delay:.58s;}
+.gst-feature-icon{font-size:1.5rem;margin-bottom:.6rem;display:block;}
+.gst-feature-card h4{font-size:.88rem;font-weight:700;margin-bottom:.4rem;color:#fff;}
+.gst-feature-card p{font-size:.78rem;color:rgba(255,255,255,.5);line-height:1.55;}
+
+.gst-gallery-row{display:flex;gap:1rem;height:420px;margin:2rem clamp(1.5rem,3vw,3.2rem) 2.5rem;}
+.gst-gallery{position:relative;flex:1;min-width:0;overflow:hidden;border-radius:20px;background:#030507;}
+.gst-gallery-row .explore-rail{position:relative;top:0;right:0;bottom:0;width:140px;flex-shrink:0;border-radius:16px;border:1px solid rgba(255,255,255,.08);}
+
+@media(max-width:920px){.gst-feature-row{grid-template-columns:1fr 1fr;}.gst-gallery-row{flex-direction:column;height:auto;}.gst-gallery-row .explore-rail{width:100%;flex-direction:row;height:100px;}.gst-gallery{height:320px;}}
+@media(max-width:600px){.gst-feature-row{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+<div id="loader">
+  <div class="evo-loader">
+    <svg height="0" width="0" viewBox="0 0 100 100" class="evo-absolute">
+      <defs xmlns="http://www.w3.org/2000/svg">
+        <linearGradient gradientUnits="userSpaceOnUse" y2="2" x2="0" y1="62" x1="0" id="evo-b">
+          <stop stop-color="#0369a1"></stop>
+          <stop stop-color="#67e8f9" offset="1.5"></stop>
+        </linearGradient>
+        <linearGradient gradientUnits="userSpaceOnUse" y2="0" x2="0" y1="64" x1="0" id="evo-c">
+          <stop stop-color="#0369a1"></stop>
+          <stop stop-color="#22d3ee" offset="1"></stop>
+          <animateTransform repeatCount="indefinite"
+            keySplines=".42,0,.58,1;.42,0,.58,1;.42,0,.58,1;.42,0,.58,1;.42,0,.58,1;.42,0,.58,1;.42,0,.58,1;.42,0,.58,1"
+            keyTimes="0;0.125;0.25;0.375;0.5;0.625;0.75;0.875;1"
+            dur="8s"
+            values="0 32 32;-270 32 32;-270 32 32;-540 32 32;-540 32 32;-810 32 32;-810 32 32;-1080 32 32;-1080 32 32"
+            type="rotate" attributeName="gradientTransform">
+          </animateTransform>
+        </linearGradient>
+        <linearGradient gradientUnits="userSpaceOnUse" y2="2" x2="0" y1="62" x1="0" id="evo-d">
+          <stop stop-color="#38bdf8"></stop>
+          <stop stop-color="#075985" offset="1.5"></stop>
+        </linearGradient>
+      </defs>
+    </svg>
+    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 100 100" width="100" height="100" class="evo-inline">
+      <path stroke-linejoin="round" stroke-linecap="round" stroke-width="8"
+        stroke="url(#evo-b)"
+        d="M 20,20 L 80,20 L 80,27 L 27,27 L 27,50 L 70,50 L 70,57 L 25,57 L 25,80 L 80,80 L 80,87 L 20,87 Z"
+        class="evo-dash" pathLength="360">
+      </path>
+    </svg>
+    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 100 100" width="100" height="100" class="evo-inline">
+      <path stroke-linejoin="round" stroke-linecap="round" stroke-width="12"
+        stroke="url(#evo-d)"
+        d="M 20,20 L 50,80 L 80,20"
+        class="evo-dash" pathLength="360">
+      </path>
+    </svg>
+    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 100 100" width="100" height="100" class="evo-inline">
+      <path stroke-linejoin="round" stroke-linecap="round" stroke-width="11"
+        stroke="url(#evo-c)"
+        d="M 50,15 A 35,35 0 0 1 85,50 A 35,35 0 0 1 50,85 A 35,35 0 0 1 15,50 A 35,35 0 0 1 50,15 Z"
+        class="evo-spin" pathLength="360">
+      </path>
+    </svg>
+  </div>
+</div>
+<div id="cur-dot"></div><div id="cur-ring"></div><div id="sprog"></div>
+<div id="modal-overlay" onclick="if(event.target===this)closeModal()"><div id="modal-box"><button class="modal-close" onclick="closeModal()">✕</button><div id="modal-content"></div></div></div>
+
+<!-- ══ EXPLORE DISPLAY — separate, image-only cinematic popup ══ -->
+<div id="explore-popup" aria-hidden="true">
+  <div class="showcase-backdrop" onclick="closeExplorePopup()"></div>
+  <div class="explore-shell gpu-store-shell" role="dialog" aria-modal="true" aria-label="ACE NOVA high-speed gaming showcase">
+    <div class="showcase-glow one"></div><div class="showcase-glow two"></div>
+    <div class="showcase-shape s1"></div><div class="showcase-shape s2"></div>
+    <div class="showcase-topbar">
+      <div class="showcase-brand"><span class="showcase-brand-dot"></span>ACE NOVA DISPLAY LAB<span class="showcase-mode-badge">Gaming Showcase</span></div>
+      <button class="showcase-close" onclick="closeExplorePopup()" aria-label="Close">✕</button>
+    </div>
+
+    <div class="gst-body">
+      <div class="gst-hero">
+        <img class="gst-hero-img" src="https://images.unsplash.com/photo-1746981000074-f51024bc20df?fm=jpg&q=70&w=1800&auto=format&fit=crop" alt="Neon night street racing scene">
+        <div class="gst-hero-fade"></div>
+        <div class="gst-hero-content">
+          <div class="gst-eyebrow">Display Showcase · Built for speed</div>
+          <h1 class="gst-title">Tuned for open-world<br>street racing.</h1>
+          <p class="gst-sub">The kind of neon-soaked, high-speed racing found in games like <strong>Need for Speed™ Heat</strong> is exactly what this display pipeline is built to keep up with — fast colour, dense night lighting, zero smear.</p>
+          <div class="gst-cta-row">
+            <button class="gst-cta-primary" onclick="gstPulseCta(this)">▶ See It In Motion</button>
+            <div class="gst-platforms">
+              <span title="Windows">🖥️</span><span title="Console">🎮</span><span title="Cloud">☁️</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="gst-feature-row">
+        <div class="gst-feature-card"><span class="gst-feature-icon">⚡</span><h4>Zero motion smear</h4><p>Fast-panning night scenes stay crisp instead of dissolving into a blur trail.</p></div>
+        <div class="gst-feature-card"><span class="gst-feature-icon">🌆</span><h4>Dense HDR lighting</h4><p>Dozens of overlapping neon signs stay individually legible, not blown into a wash.</p></div>
+        <div class="gst-feature-card"><span class="gst-feature-icon">🎯</span><h4>Adaptive refresh</h4><p>Refresh rate tracks frame pacing automatically, so drift, nitrous, and chases stay fluid.</p></div>
+        <div class="gst-feature-card"><span class="gst-feature-icon">🎨</span><h4>Wide colour gamut</h4><p>Sunset skylines and neon reflections keep their full saturation, not a washed-out version.</p></div>
+      </div>
+
+      <div class="gst-gallery-row">
+        <div class="gst-gallery" id="exploreStage"></div>
+        <div class="explore-rail" id="exploreRail"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ LEARN MORE — high-end gaming PC showcase ══ -->
+<div id="learn-popup" aria-hidden="true">
+  <div class="showcase-backdrop" onclick="closeLearnPopup()"></div>
+  <div class="showcase-shell gpc-shell" role="dialog" aria-modal="true" aria-label="ACE NOVA high-end gaming PC showcase">
+    <div class="showcase-glow one"></div><div class="showcase-glow two"></div>
+    <div class="showcase-shape s1"></div><div class="showcase-shape s2"></div>
+    <div class="showcase-topbar">
+      <div class="showcase-brand"><span class="showcase-brand-dot"></span>ACE NOVA GAMING LAB<span class="showcase-mode-badge">High-End Build</span></div>
+      <button class="showcase-close" onclick="closeLearnPopup()" aria-label="Close">✕</button>
+    </div>
+
+    <div class="gpc-body">
+      <div class="gpc-hero">
+        <div class="gpc-hero-text">
+          <div class="gpc-eyebrow">Flagship GPU · Blackwell Architecture</div>
+          <h2 class="gpc-title">Built around the RTX 5090.</h2>
+          <p class="gpc-sub">The most powerful consumer GPU NVIDIA has shipped — 32GB of GDDR7, full ray tracing, and DLSS 4 Multi Frame Generation, tuned into an ACE NOVA rig built to run the most demanding games at 4K without compromise.</p>
+        </div>
+        <div class="gpc-hero-img">
+          <img src="https://images.unsplash.com/photo-1587202372634-32705e3bf49c?w=900&q=80" alt="High-end gaming PC with RGB lighting" loading="lazy">
+        </div>
+      </div>
+
+      <div class="gpc-specs">
+        <div class="gpc-spec-card"><b class="gpc-num" data-count="32">0</b><span>GB GDDR7 VRAM</span></div>
+        <div class="gpc-spec-card"><b class="gpc-num" data-count="21760">0</b><span>CUDA Cores</span></div>
+        <div class="gpc-spec-card"><b class="gpc-num" data-count="1792">0</b><span>GB/s Bandwidth</span></div>
+        <div class="gpc-spec-card"><b class="gpc-num" data-count="575">0</b><span>W Total Graphics Power</span></div>
+      </div>
+
+      <div class="gpc-games-strip">
+        <div class="gpc-games-text">
+          <h3>Built for the games that push hardware hardest.</h3>
+          <p>Free-to-play combat simulator <strong>War Thunder</strong> is a good stress test for a rig like this — dense vehicle detail, large-scale battles, and high draw distances that lean hard on VRAM and ray-traced lighting. This build is tuned to keep frame time steady even when a scene gets busy.</p>
+        </div>
+        <div class="gpc-games-img">
+          <img src="https://images.unsplash.com/photo-1542751371-adc38448a05e?w=700&q=80" alt="Gaming setup running a demanding title" loading="lazy">
+        </div>
+      </div>
+
+      <div class="gpc-customizer">
+        <h3 class="gpc-cust-title">Customize your build</h3>
+        <p class="gpc-cust-sub">Pick a configuration and watch the preview update live.</p>
+        <div class="gpc-cust-grid">
+          <div class="gpc-cust-group">
+            <div class="gpc-cust-label">Cooling</div>
+            <div class="gpc-cust-opts" id="gpcCoolOpts"></div>
+          </div>
+          <div class="gpc-cust-group">
+            <div class="gpc-cust-label">RGB Theme</div>
+            <div class="gpc-cust-opts" id="gpcRgbOpts"></div>
+          </div>
+          <div class="gpc-cust-group">
+            <div class="gpc-cust-label">Case Finish</div>
+            <div class="gpc-cust-opts" id="gpcFinishOpts"></div>
+          </div>
+        </div>
+        <div class="gpc-preview" id="gpcPreview">
+          <div class="gpc-preview-glow" id="gpcPreviewGlow"></div>
+          <div class="gpc-preview-tower" id="gpcPreviewTower">
+            <div class="gpc-preview-fan" id="gpcFan1"></div>
+            <div class="gpc-preview-fan" id="gpcFan2"></div>
+            <div class="gpc-preview-fan" id="gpcFan3"></div>
+            <div class="gpc-preview-gpu">GEFORCE RTX 5090</div>
+          </div>
+          <div class="gpc-preview-summary" id="gpcSummary">Liquid Cooling · Blue Aurora · Matte Black</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ LIGHT POPUP — single-image bright reveal, opened via "View" on a gallery image ══ -->
+<div id="light-popup" aria-hidden="true" onclick="if(event.target===this)closeLightPopup()">
+  <div class="light-burst"></div>
+  <div class="light-popup-box">
+    <button class="showcase-close light-popup-close" onclick="closeLightPopup()" aria-label="Close image view">✕</button>
+    <img id="lightPopupImg" src="" alt="">
+    <div class="light-popup-caption" id="lightPopupCaption"></div>
+  </div>
+</div>
+
+<nav id="mainNav">
+  <div class="nav-left">
+    <label class="ios-toggle"><input type="checkbox" id="themeChk" onchange="toggleTheme(this)"><div class="ios-track"></div><div class="ios-thumb"></div></label>
+    <a href="index.html" class="nav-logo">ACE NOVA</a>
+  </div>
+  <ul class="nav-links">
+    <li><a href="apps.html" >Apps</a></li>
+    <li><a href="experience.html" >Experience</a></li>
+    <li><a href="display.html" class="active">Display</a></li>
+    <li><a href="performance.html" >Performance</a></li>
+    <li><a href="explore.html">Explore</a></li>
+  </ul>
+  <button class="nav-cta">Get Started</button>
+</nav>
+<div id="page-wrap">
+
+<section class="page-hero">
+  <div class="hero-bg"></div>
+  <div class="hero-img-bg" style="background-image:url('https://images.unsplash.com/photo-1547082299-de196ea013d6?w=1600&q=80');"></div>
+  <div style="position:relative;z-index:2;">
+    <div class="hero-eyebrow">ACE NOVA — Display</div>
+    <h1 class="hero-h1">Every pixel.
+<span style="background:linear-gradient(135deg,#fff 0%,#34d399 50%,#059669 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">Perfected.</span></h1>
+    <p class="hero-sub">HDR10+, Dolby Vision, and ProMotion support across every screen. Colour accuracy that professionals demand. Clarity that everyone notices.</p>
+    <div class="hero-btns">
+      <button class="btn-blue" onclick="openExplorePopup()">Explore Display</button>
+      <button class="btn-ghost" onclick="openGamingPcShowcase()">Gaming Lab</button>
+    </div>
+  </div>
+  <div class="scroll-hint"><div class="sh-bar"></div>Scroll</div>
+</section>
+
+<section class="section">
+  <div class="section-inner">
+    <div class="sr up">
+      <div class="sec-label">Display Features</div>
+      <h2 class="sec-h2">Built with precision.</h2>
+      <p class="sec-sub">Every feature is intentional. Every detail is earned. Click any card to explore.</p>
+    </div>
+    <div class="cards-grid">
+      <div class="pg-card sr up" onclick="openModal('colour')">
+        <span class="pc-icon">🎨</span>
+        <h3>True Colour Engine</h3>
+        <p>P3 wide colour gamut. Delta-E < 1. Colour accuracy you can trust.</p>
+        <span class="pc-tag">Learn more →</span>
+      </div>
+      <div class="pg-card sr up" onclick="openModal('hdr')">
+        <span class="pc-icon">✨</span>
+        <h3>HDR & Dolby Vision</h3>
+        <p>HDR10+ and Dolby Vision tone mapping built into the kernel.</p>
+        <span class="pc-tag">Learn more →</span>
+      </div>
+      <div class="pg-card sr up" onclick="openModal('promotion')">
+        <span class="pc-icon">⚡</span>
+        <h3>ProMotion 120Hz</h3>
+        <p>Adaptive refresh from 1Hz to 120Hz. Silky smooth, always efficient.</p>
+        <span class="pc-tag">Learn more →</span>
+      </div>
+      <div class="pg-card sr up" onclick="openModal('brightness')">
+        <span class="pc-icon">🔆</span>
+        <h3>Brightness Control</h3>
+        <p>1,000 nits sustained. Peak 1,600 nits for HDR highlights.</p>
+        <span class="pc-tag">Learn more →</span>
+      </div>
+      <div class="pg-card sr up" onclick="openModal('night')">
+        <span class="pc-icon">🌙</span>
+        <h3>Night Display</h3>
+        <p>Intelligent blue-light reduction that doesn't wash out your work.</p>
+        <span class="pc-tag">Learn more →</span>
+      </div>
+      <div class="pg-card sr up" onclick="openModal('multi')">
+        <span class="pc-icon">🔄</span>
+        <h3>Multi-Display</h3>
+        <p>Up to 6 external displays. Each running independently at full refresh.</p>
+        <span class="pc-tag">Learn more →</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section alt">
+  <div class="section-inner">
+    <div class="sr up">
+      <div class="sec-label">More</div>
+      <h2 class="sec-h2">Professional calibration. Built in.</h2>
+      <p class="sec-sub">Display calibration profiles for sRGB, P3, DCI-P3, Rec.709, and Rec.2020. Switch in one click.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section" style="text-align:center;">
+  <div class="section-inner">
+    <div class="sr sc">
+      <div class="sec-label" style="display:flex;justify-content:center;">Get started</div>
+      <h2 class="sec-h2" style="max-width:560px;margin:0 auto 1rem;">Ready to experience ACE NOVA?</h2>
+      <p class="sec-sub" style="margin:0 auto 2.5rem;">Download free. No credit card. Works on any device from 2018.</p>
+      <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;">
+        <button class="btn-blue" onclick="openHotPursuitShowcase()">More Games</button>
+        <button class="btn-ghost" onclick="window.location.href='performance.html'">View Performance</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer><div class="ft-inner"><span class="ft-copy">&copy; 2026 ACE NOVA. All rights reserved.</span><div class="ft-links"><a href="index.html">Home</a><a href="apps.html">Apps</a><a href="experience.html">Experience</a><a href="display.html">Display</a><a href="performance.html">Performance</a></div></div></footer>
+</div>
+<script>
+(function(){var ld=document.getElementById('loader'),wrap=document.getElementById('page-wrap'),bar=document.getElementById('ld-bar');if(wrap)wrap.style.opacity='0';var gone=false;function reveal(){if(gone)return;gone=true;ld.style.transition='opacity .55s ease';ld.style.opacity='0';if(wrap){setTimeout(function(){wrap.style.opacity='1';wrap.style.transition='opacity .7s ease';},100);}setTimeout(function(){ld.style.display='none';},700);}if(bar){['animationend','webkitAnimationEnd'].forEach(function(e){bar.addEventListener(e,function(){setTimeout(reveal,300);},{once:true});});}setTimeout(reveal,4800);window.addEventListener('load',function(){setTimeout(reveal,200);});}());
+var cd=document.getElementById('cur-dot'),cr=document.getElementById('cur-ring'),mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',function(e){mx=e.clientX;my=e.clientY;cd.style.left=mx+'px';cd.style.top=my+'px';});
+(function loop(){rx+=(mx-rx)*.12;ry+=(my-ry)*.12;cr.style.left=rx+'px';cr.style.top=ry+'px';requestAnimationFrame(loop);})();
+document.addEventListener('mousedown',function(){document.body.classList.add('cc');});
+document.addEventListener('mouseup',function(){document.body.classList.remove('cc');});
+document.querySelectorAll('a,button,.pg-card').forEach(function(el){el.addEventListener('mouseenter',function(){document.body.classList.add('ch');});el.addEventListener('mouseleave',function(){document.body.classList.remove('ch');});});
+function toggleTheme(cb){document.documentElement.setAttribute('data-theme',cb.checked?'light':'dark');localStorage.setItem('nexos_theme',cb.checked?'light':'dark');}
+(function(){var t=localStorage.getItem('nexos_theme');if(t==='light'){document.documentElement.setAttribute('data-theme','light');document.getElementById('themeChk').checked=true;}})();
+window.addEventListener('scroll',function(){document.getElementById('mainNav').classList.toggle('scrolled',window.scrollY>40);},{passive:true});
+window.addEventListener('scroll',function(){var h=document.documentElement.scrollHeight-window.innerHeight;document.getElementById('sprog').style.width=(h>0?window.scrollY/h*100:0)+'%';},{passive:true});
+var obs=new IntersectionObserver(function(entries){entries.forEach(function(e){if(e.isIntersecting)e.target.classList.add('in');});},{threshold:.1,rootMargin:'0px 0px -55px 0px'});
+document.querySelectorAll('.sr').forEach(function(el){obs.observe(el);});
+var modals={"colour":{"icon":"🎨","title":"True Colour Engine","sub":"Colour you can trust. Every time.","feats":["P3 wide colour gamut — 25% more colours than sRGB","Delta-E < 1 across all calibration profiles","Hardware LUT: 12-bit per channel colour pipeline","ICC profile support for all professional workflows","Auto white balance matched to ambient light (True Tone)","Colour blindness simulation for designers"]},"hdr":{"icon":"✨","title":"HDR & Dolby Vision","sub":"Cinema-grade HDR right on your laptop.","feats":["HDR10+ and Dolby Vision both natively supported","Tone mapping runs in OS display compositor — no app changes needed","Peak brightness: up to 1,600 nits for HDR highlights","Dolby Vision IQ: adapts to room lighting automatically","EDR (Extended Dynamic Range) for non-HDR content","Auto HDR: upgrades SDR video to HDR quality in real time"]},"promotion":{"icon":"⚡","title":"ProMotion Adaptive Refresh","sub":"Fast when you need it. Efficient when you don't.","feats":["Adaptive 1–120Hz refresh based on content type","Scrolling: always 120Hz — butter smooth","Static content: drops to 1Hz — massive battery saving","Video playback: locked to content frame rate (24/30/60)","Touch response: 240Hz sensor polling","Certified on any ProMotion display from 2020 onwards"]},"brightness":{"icon":"🔆","title":"Brightness & Luminance","sub":"Visible in any environment.","feats":["Sustained brightness: 1,000 nits for everyday use","Peak HDR brightness: 1,600 nits for highlights","Minimum brightness: 1 nit — usable in pitch dark","Automatic ambient light sensor adjustment","Software-controlled dimming with 10,000 steps","Night mode: auto-dims to 50% based on time and location"]},"night":{"icon":"🌙","title":"Night Display & Eye Care","sub":"Better sleep. Sharper eyes.","feats":["Blue light reduction: adjustable from 0–100%","Colour temperature range: 6,500K (day) to 2,700K (night)","Schedule: sunset-to-sunrise or custom times","Reduces melatonin suppression for better sleep","Dark Mode: switches entire OS UI automatically","Display health mode: reminds you to take breaks every 20 minutes"]},"multi":{"icon":"🔄","title":"Multi-Display Architecture","sub":"Six screens. One seamless desktop.","feats":["Up to 6 simultaneous external displays","Each display independently accelerated — no shared bandwidth","Hot-plug: new monitors detected and arranged instantly","Window snapping: smart boundaries between displays","Unified colour calibration across all connected displays","Sidecar: use any iPad as a second display wirelessly"]}};
+function openModal(key){var d=modals[key];if(!d)return;var mc=document.getElementById('modal-content');mc.innerHTML='<div class="modal-icon">'+d.icon+'</div><h2 class="modal-title">'+d.title+'</h2><p class="modal-sub">'+d.sub+'</p><ul class="modal-feats">'+d.feats.map(function(f){return'<li class="modal-feat">'+f+'</li>';}).join('')+'</ul>';document.getElementById('modal-overlay').classList.add('open');}
+function closeModal(){document.getElementById('modal-overlay').classList.remove('open');}
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closeModal();});
+</script>
+
+<script>
+(function(){
+  var ld   = document.getElementById('loader');
+  var wrap = document.getElementById('page-wrap');
+  if(!ld) return;
+  var gone = false;
+  function reveal(){
+    if(gone) return; gone = true;
+    ld.style.transition = 'opacity .8s ease';
+    ld.style.opacity    = '0';
+    if(wrap){
+      setTimeout(function(){
+        wrap.style.opacity    = '1';
+        wrap.style.transition = 'opacity .8s ease';
+      }, 200);
+    }
+    setTimeout(function(){ ld.style.display = 'none'; }, 950);
+  }
+  setTimeout(reveal, 2500);
+  window.addEventListener('load', function(){ setTimeout(reveal, 2500); });
+})();
+</script>
+
+<script>
+/* Explore Display — pure visual gallery, marketing captions, each slide has a "View" button */
+const displaySlides = [
+  {img:'https://i.ytimg.com/vi/uHznKT1idBM/maxresdefault.jpg',kicker:'OLED • Infinite contrast',title:'Black becomes absolute.',copy:'Self-emissive pixels produce deep blacks, intense highlights and exceptional detail without a distracting backlight glow.'},
+  {img:'https://www.gizmogo.com/blog/wp-content/uploads/2024/05/Display-types-to-consider-with-laptop-gaming.jpg',kicker:'Gaming • Precision motion',title:'Every frame. Instantly.',copy:'High refresh rates, low response times and adaptive synchronisation keep motion clean, responsive and immersive.'},
+  {img:'https://rog.asus.com/media/1723842200971.jpg',kicker:'Performance • Visual power',title:'Built for the next move.',copy:'A high-performance display pipeline keeps fast games sharp while preserving cinematic colour and contrast.'},
+  {img:'https://img.freepik.com/premium-photo/widescreen-gaming-monitor-showcase-cinematic-feel_1029476-205379.jpg?w=996',kicker:'Ultrawide • Cinematic scale',title:'More world in every view.',copy:'Expansive ultrawide layouts create deeper immersion and more room for creative timelines, dashboards and multitasking.'},
+  {img:'https://cdn.mos.cms.futurecdn.net/9LqAtX2hx7rDiTYoU4AWXa-1200-80.jpg',kicker:'HDR • Luminous detail',title:'Light, mastered.',copy:'Advanced HDR tone mapping reveals subtle shadow detail and brilliant highlights without sacrificing natural colour.'},
+  {img:'https://preview.redd.it/sjet2n4pib761.jpg?auto=webp&s=88694e91bf1b748674a6a6014bd0d620193619dc',kicker:'Multi-display • Total workspace',title:'Expand without limits.',copy:'Build a seamless workspace across multiple displays, each independently calibrated and accelerated.'},
+  {img:'https://www.techspot.com/articles-info/2827/images/2024-04-08-image-11.jpg',kicker:'Mini LED • Precise luminance',title:'Thousands of zones. One image.',copy:'Dense local dimming zones create powerful brightness, controlled blooming and high-impact contrast for games and film.'},
+  {img:'https://images.unsplash.com/photo-1746981000074-f51024bc20df?fm=jpg&q=60&w=1600&auto=format&fit=crop',kicker:'Motion clarity • Built for speed',title:'Nothing outruns this panel.',copy:'The kind of neon-soaked, high-speed racing you get in open-world street racers like Need for Speed Heat is exactly what this pipeline is tuned for — fast-moving colour stays sharp instead of smearing into a blur.',speed:true},
+  {img:'https://images.unsplash.com/photo-1761165308084-392672e8e7cf?fm=jpg&q=60&w=1600&auto=format&fit=crop',kicker:'HDR neon • Night-mode gaming',title:'Every neon sign, still legible.',copy:'Dense night-city scenes push HDR the hardest — dozens of overlapping light sources need to stay distinct instead of blooming into a wash of colour.',speed:true}
+];
+
+/* Learn More — same images, factual researched captions, shown in the documentation popup */
+const learnSlides = [
+  {img:'https://i.ytimg.com/vi/uHznKT1idBM/maxresdefault.jpg',kicker:'OLED • Response time',title:'0.03ms, measured.',copy:'Flagship OLED panels in 2026 post pixel response times around 0.03ms GtG — fast enough that motion blur becomes a non-factor at high frame rates.'},
+  {img:'https://www.gizmogo.com/blog/wp-content/uploads/2024/05/Display-types-to-consider-with-laptop-gaming.jpg',kicker:'Panel types • The real trade-off',title:'OLED, Mini-LED, or fast IPS.',copy:'OLED wins on contrast and response time. Mini-LED wins on sustained full-screen brightness and zero burn-in risk. Fast IPS remains the most balanced all-rounder.'},
+  {img:'https://rog.asus.com/media/1723842200971.jpg',kicker:'Refresh rate • Where it plateaus',title:'240–360Hz is the real sweet spot.',copy:'Labs demo 1,000Hz+ panels, but real-world demand has settled around 240–360Hz — the point where GPU output, panel response, and human perception line up best.'},
+  {img:'https://img.freepik.com/premium-photo/widescreen-gaming-monitor-showcase-cinematic-feel_1029476-205379.jpg?w=996',kicker:'Colour • DCI-P3 vs sRGB',title:'~25% more colour volume.',copy:'DCI-P3 covers roughly 53.6% of the visible spectrum versus sRGB\'s 35.9% — about a quarter more colour volume, which is why it became the HDR mastering standard.'},
+  {img:'https://cdn.mos.cms.futurecdn.net/9LqAtX2hx7rDiTYoU4AWXa-1200-80.jpg',kicker:'HDR • Bit depth requirement',title:'10-bit is the practical floor.',copy:'HDR10 and Dolby Vision both require 10-bit colour minimum — over a billion colours versus 16.7 million on 8-bit SDR — to avoid visible banding in gradients.'},
+  {img:'https://preview.redd.it/sjet2n4pib761.jpg?auto=webp&s=88694e91bf1b748674a6a6014bd0d620193619dc',kicker:'Connectivity • The real bottleneck',title:'DisplayPort 2.1 removes compression.',copy:'DisplayPort 1.4 needed compression (DSC) to hit 4K at 240Hz. DisplayPort 2.1, now standard on current GPUs, delivers that uncompressed with bandwidth to spare.'},
+  {img:'https://www.techspot.com/articles-info/2827/images/2024-04-08-image-11.jpg',kicker:'Mini-LED • Brightness ceiling',title:'2,000+ nits, thousands of zones.',copy:'Current flagship Mini-LED panels combine 2,000+ nit peak brightness with over 2,000 local dimming zones, narrowing the blooming gap with OLED considerably.'}
+];
+
+var exploreIndex = 0, exploreTimer = null;
+var learnIndex = 0;
+
+function slideHtml(s, i, withViewBtn){
+  return '<article class="showcase-slide '+(i===0?'active':'')+(s.speed?' speed-slide':'')+'" data-index="'+i+'">'+
+    '<img src="'+s.img+'" alt="Premium display technology showcase image" loading="'+(i?'lazy':'eager')+'">'+
+    '<div class="light-sweep"></div>'+
+    (s.speed ? '<div class="speed-streaks"><span></span><span></span><span></span><span></span><span></span></div>' : '') +
+    '<div class="showcase-caption"><div class="showcase-kicker">'+s.kicker+'</div><h2 class="showcase-title">'+s.title+'</h2><p class="showcase-copy">'+s.copy+'</p></div>'+
+    (withViewBtn ? '<button class="showcase-row-view" onclick="event.stopPropagation();openLightPopup('+i+')">View</button>' : '') +
+  '</article>';
+}
+
+function dotsAndArrows(slides, goFn, prevFn, nextFn){
+  var dotsHtml = slides.map(function(_,i){
+    return '<button class="showcase-dot '+(i===0?'active':'')+'" onclick="'+goFn+'('+i+')" aria-label="Open slide '+(i+1)+'"></button>';
+  }).join('');
+  return '<div class="showcase-controls"><div class="showcase-dots">'+dotsHtml+'</div><div class="showcase-arrows"><button class="showcase-arrow" onclick="'+prevFn+'()" aria-label="Previous slide">←</button><button class="showcase-arrow" onclick="'+nextFn+'()" aria-label="Next slide">→</button></div></div>';
+}
+
+/* ── EXPLORE DISPLAY ── */
+function buildExploreStage(){
+  var stage = document.getElementById('exploreStage');
+  var rail = document.getElementById('exploreRail');
+  if(!stage) return;
+  var slidesHtml = displaySlides.map(function(s,i){ return slideHtml(s,i,true); }).join('');
+  stage.innerHTML = slidesHtml + dotsAndArrows(displaySlides, 'goExploreSlide', 'prevExploreSlide', 'nextExploreSlide');
+  if(rail){
+    rail.innerHTML = displaySlides.map(function(s,i){
+      return '<div class="explore-thumb'+(i===0?' active':'')+'" onclick="goExploreSlide('+i+');restartExploreAutoplay();">'+
+        '<img src="'+s.img+'" alt="'+s.title+'" loading="lazy">'+
+        '<span class="explore-thumb-num">'+(i+1)+'</span>'+
+      '</div>';
+    }).join('');
+  }
+  exploreIndex = 0;
+}
+
+function goExploreSlide(i){
+  var len = displaySlides.length;
+  exploreIndex = (i + len) % len;
+  var stage = document.getElementById('exploreStage');
+  stage.querySelectorAll('.showcase-slide').forEach(function(el,n){ el.classList.toggle('active', n === exploreIndex); });
+  stage.querySelectorAll('.showcase-dot').forEach(function(el,n){ el.classList.toggle('active', n === exploreIndex); });
+  var rail = document.getElementById('exploreRail');
+  if(rail){
+    rail.querySelectorAll('.explore-thumb').forEach(function(el,n){ el.classList.toggle('active', n === exploreIndex); });
+    var activeThumb = rail.children[exploreIndex];
+    if(activeThumb) activeThumb.scrollIntoView({block:'nearest', behavior:'smooth'});
+  }
+}
+function nextExploreSlide(){ goExploreSlide(exploreIndex+1); restartExploreAutoplay(); }
+function prevExploreSlide(){ goExploreSlide(exploreIndex-1); restartExploreAutoplay(); }
+function restartExploreAutoplay(){
+  clearInterval(exploreTimer);
+  exploreTimer = setInterval(function(){ goExploreSlide(exploreIndex+1); }, 6500);
+}
+
+function gstPulseCta(btn){
+  btn.classList.remove('pulsed'); void btn.offsetWidth; btn.classList.add('pulsed');
+  var gallery = document.getElementById('exploreStage');
+  if(gallery) gallery.scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+
+function openExplorePopup(){
+  buildExploreStage();
+  var el = document.getElementById('explore-popup');
+  el.classList.add('open');
+  el.setAttribute('aria-hidden','false');
+  document.body.classList.add('showcase-open');
+  restartExploreAutoplay();
+}
+function closeExplorePopup(){
+  var el = document.getElementById('explore-popup');
+  el.classList.remove('open');
+  el.setAttribute('aria-hidden','true');
+  document.body.classList.remove('showcase-open');
+  clearInterval(exploreTimer);
+}
+
+/* ── LEARN MORE ── */
+function buildLearnStage(){
+  var stage = document.getElementById('learnStage');
+  if(!stage) return;
+  var slidesHtml = learnSlides.map(function(s,i){ return slideHtml(s,i,false); }).join('');
+  stage.innerHTML = slidesHtml + dotsAndArrows(learnSlides, 'goLearnSlide', 'prevLearnSlide', 'nextLearnSlide');
+  learnIndex = 0;
+}
+function goLearnSlide(i){
+  var len = learnSlides.length;
+  learnIndex = (i + len) % len;
+  var stage = document.getElementById('learnStage');
+  stage.querySelectorAll('.showcase-slide').forEach(function(el,n){ el.classList.toggle('active', n === learnIndex); });
+  stage.querySelectorAll('.showcase-dot').forEach(function(el,n){ el.classList.toggle('active', n === learnIndex); });
+}
+function nextLearnSlide(){ goLearnSlide(learnIndex+1); }
+function prevLearnSlide(){ goLearnSlide(learnIndex-1); }
+
+var gpcState = { cool:'liquid', rgb:'blue', finish:'black' };
+var gpcCoolOptions = [
+  {id:'air', label:'Air Tower'},
+  {id:'liquid', label:'360mm Liquid'},
+  {id:'custom', label:'Custom Loop'}
+];
+var gpcRgbOptions = [
+  {id:'blue', label:'Blue Aurora', hex:'#0071e3'},
+  {id:'amber', label:'Amber Ember', hex:'#f59e0b'},
+  {id:'violet', label:'Violet Pulse', hex:'#a855f7'}
+];
+var gpcFinishOptions = [
+  {id:'black', label:'Matte Black'},
+  {id:'white', label:'Arctic White'},
+  {id:'glass', label:'Full Glass Tint'}
+];
+var gpcBuilt = false;
+
+function gpcRenderOptions(containerId, options, key){
+  var el = document.getElementById(containerId);
+  if(!el) return;
+  el.innerHTML = options.map(function(o){
+    return '<button type="button" class="gpc-opt'+(gpcState[key]===o.id?' active':'')+'" data-key="'+key+'" data-id="'+o.id+'">'+o.label+'</button>';
+  }).join('');
+  el.querySelectorAll('.gpc-opt').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      gpcState[btn.dataset.key] = btn.dataset.id;
+      gpcRenderAll();
+    });
+  });
+}
+
+function gpcRenderAll(){
+  gpcRenderOptions('gpcCoolOpts', gpcCoolOptions, 'cool');
+  gpcRenderOptions('gpcRgbOpts', gpcRgbOptions, 'rgb');
+  gpcRenderOptions('gpcFinishOpts', gpcFinishOptions, 'finish');
+
+  var rgb = gpcRgbOptions.filter(function(r){ return r.id===gpcState.rgb; })[0];
+  var tower = document.getElementById('gpcPreviewTower');
+  var preview = document.getElementById('gpcPreview');
+  if(rgb && preview) preview.style.setProperty('--gpc-rgb', rgb.hex);
+  if(tower){ tower.classList.remove('finish-black','finish-white','finish-glass'); tower.classList.add('finish-'+gpcState.finish); }
+
+  var coolLabel = gpcCoolOptions.filter(function(c){ return c.id===gpcState.cool; })[0];
+  var finishLabel = gpcFinishOptions.filter(function(f){ return f.id===gpcState.finish; })[0];
+  var summary = document.getElementById('gpcSummary');
+  if(summary) summary.textContent = coolLabel.label+' · '+rgb.label+' · '+finishLabel.label;
+}
+
+function gpcAnimateCounters(){
+  document.querySelectorAll('.gpc-num').forEach(function(el){
+    var target = parseInt(el.dataset.count, 10);
+    var start = performance.now();
+    var duration = 1200;
+    function step(now){
+      var p = Math.min((now-start)/duration, 1);
+      var eased = 1 - Math.pow(1-p, 3);
+      el.textContent = Math.round(target*eased).toLocaleString();
+      if(p < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  });
+}
+
+function openLearnPopup(){
+  if(!gpcBuilt){
+    gpcBuilt = true;
+    gpcRenderAll();
+  }
+  var el = document.getElementById('learn-popup');
+  el.classList.add('open');
+  el.setAttribute('aria-hidden','false');
+  document.body.classList.add('showcase-open');
+  setTimeout(gpcAnimateCounters, 250);
+}
+window.openGamingPcShowcase = openLearnPopup;
+function closeLearnPopup(){
+  var el = document.getElementById('learn-popup');
+  el.classList.remove('open');
+  el.setAttribute('aria-hidden','true');
+  document.body.classList.remove('showcase-open');
+}
+
+function switchShowcaseTab(tab){
+  document.querySelectorAll('.showcase-tab').forEach(function(b){ b.classList.toggle('active', b.dataset.tab === tab); });
+  document.querySelectorAll('.learn-block').forEach(function(b){ b.classList.toggle('active', b.id === 'learn-' + tab); });
+}
+
+/* ── LIGHT POPUP (single-image bright reveal, from a "View" button) ── */
+function openLightPopup(i){
+  var s = displaySlides[i];
+  if(!s) return;
+  document.getElementById('lightPopupImg').src = s.img;
+  document.getElementById('lightPopupCaption').textContent = s.title;
+  document.getElementById('light-popup').classList.add('open');
+}
+function closeLightPopup(){
+  document.getElementById('light-popup').classList.remove('open');
+}
+
+document.addEventListener('keydown', function(e){
+  var lightEl = document.getElementById('light-popup');
+  if(lightEl && lightEl.classList.contains('open')){
+    if(e.key === 'Escape') closeLightPopup();
+    return;
+  }
+  var exploreEl = document.getElementById('explore-popup');
+  var learnEl = document.getElementById('learn-popup');
+  if(exploreEl && exploreEl.classList.contains('open')){
+    if(e.key === 'Escape') closeExplorePopup();
+    if(e.key === 'ArrowRight') nextExploreSlide();
+    if(e.key === 'ArrowLeft') prevExploreSlide();
+  }
+  if(learnEl && learnEl.classList.contains('open')){
+    if(e.key === 'Escape') closeLearnPopup();
+    if(e.key === 'ArrowRight') nextLearnSlide();
+    if(e.key === 'ArrowLeft') prevLearnSlide();
+  }
+});
+</script>
+
+<!-- ══ HOT PURSUIT SHOWCASE — dedicated popup for "Download Free" only ══ -->
+<div id="hotpursuit-overlay" aria-hidden="true">
+  <div class="showcase-backdrop" onclick="closeHotPursuitShowcase()"></div>
+  <div class="explore-shell hp-shell" role="dialog" aria-modal="true" aria-label="ACE NOVA high-speed pursuit showcase">
+    <div class="showcase-glow one"></div><div class="showcase-glow two"></div>
+    <div class="showcase-shape s1"></div><div class="showcase-shape s2"></div>
+    <div class="showcase-topbar">
+      <div class="showcase-brand"><span class="showcase-brand-dot" style="background:#ef4444;box-shadow:0 0 22px #ef4444;"></span>ACE NOVA DISPLAY LAB<span class="showcase-mode-badge">Cops vs Racers</span></div>
+      <button class="showcase-close" onclick="closeHotPursuitShowcase()" aria-label="Close">✕</button>
+    </div>
+
+    <div class="hp-body">
+      <div class="hp-hero">
+        <img class="hp-hero-img" src="https://images.unsplash.com/photo-1675430428387-376cabac44dc?fm=jpg&q=70&w=1800&auto=format&fit=crop" alt="Police car at night, high-speed pursuit scene">
+        <div class="hp-hero-fade"></div>
+        <div class="hp-hero-content">
+          <div class="hp-eyebrow">Display Showcase · Inspired by Need for Speed™ Hot Pursuit Remastered</div>
+          <h1 class="hp-title">Built for the chase.<br>Built for the escape.</h1>
+          <p class="hp-sub">Criterion Games' Cop-vs-Racer classic returned as a remaster in November 2020 for PC, PlayStation 4, Xbox One and Nintendo Switch — cross-platform play, an Autolog social layer, and 4K visuals on the strongest hardware. This showcase demonstrates the same demands: fast-moving colour, dense night lighting, and split-second HUD clarity.</p>
+          <div class="hp-cta-row">
+            <button class="hp-cta-primary" id="hpChaseBtn" onclick="hpShowPanel('chase', this)">▶ See The Chase</button>
+            <button class="hp-cta-secondary" id="hpCopBtn" onclick="hpShowPanel('cop', this)">🚔 Play As Cop</button>
+          </div>
+          <div class="hp-platforms">
+            <span>🖥️ PC</span><span>🎮 PlayStation</span><span>❎ Xbox</span><span>🔀 Switch</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hp-panel-wrap" id="hpPanelWrap">
+        <div class="hp-panel" id="hp-panel-chase">
+          <div class="hp-game" id="hpGame">
+            <div class="hp-game-hud">
+              <div class="hp-game-hud-item"><span>Distance</span><b id="hpScore">0m</b></div>
+              <div class="hp-game-gap-wrap"><span>Gap to police</span><div class="hp-game-gap-bar"><div class="hp-game-gap-fill" id="hpGapFill"></div></div></div>
+              <div class="hp-game-hud-item"><span>Best</span><b id="hpBest">0m</b></div>
+            </div>
+            <div class="hp-game-road" id="hpRoad">
+              <div class="hp-game-lanes">
+                <div class="hp-lane-line l1"></div>
+                <div class="hp-lane-line l2"></div>
+              </div>
+              <div class="hp-game-traffic" id="hpTraffic"></div>
+
+              <div class="hp-vehicle hp-vehicle-player" id="hpPlayerCar">
+                <svg viewBox="0 0 120 220" class="hp-car-svg">
+                  <defs>
+                    <linearGradient id="hpPlayerPaint" x1="0" y1="0" x2="1" y2="0">
+                      <stop offset="0%" stop-color="#0a2f6b"/>
+                      <stop offset="45%" stop-color="#0071e3"/>
+                      <stop offset="55%" stop-color="#3d9bff"/>
+                      <stop offset="100%" stop-color="#0a2f6b"/>
+                    </linearGradient>
+                  </defs>
+                  <ellipse cx="60" cy="205" rx="34" ry="8" fill="#000" opacity=".35"/>
+                  <path d="M60 6 C86 6 100 30 104 60 L112 150 C114 172 106 196 92 208 C80 217 40 217 28 208 C14 196 6 172 8 150 L16 60 C20 30 34 6 60 6 Z" fill="url(#hpPlayerPaint)" stroke="#04122b" stroke-width="2"/>
+                  <path d="M60 30 C76 30 84 46 86 62 L84 100 L36 100 L34 62 C36 46 44 30 60 30 Z" fill="#0b1626" opacity=".9"/>
+                  <rect x="38" y="62" width="44" height="30" rx="6" fill="#8fd3ff" opacity=".85"/>
+                  <rect x="18" y="118" width="18" height="26" rx="4" fill="#020617"/>
+                  <rect x="84" y="118" width="18" height="26" rx="4" fill="#020617"/>
+                  <rect x="30" y="196" width="18" height="10" rx="3" fill="#fff" opacity=".9"/>
+                  <rect x="72" y="196" width="18" height="10" rx="3" fill="#fff" opacity=".9"/>
+                  <rect x="26" y="8" width="16" height="8" rx="3" fill="#fffde8"/>
+                  <rect x="78" y="8" width="16" height="8" rx="3" fill="#fffde8"/>
+                </svg>
+              </div>
+
+              <div class="hp-vehicle hp-vehicle-cop" id="hpCopCar">
+                <svg viewBox="0 0 120 220" class="hp-car-svg">
+                  <defs>
+                    <linearGradient id="hpCopPaint" x1="0" y1="0" x2="1" y2="0">
+                      <stop offset="0%" stop-color="#050505"/>
+                      <stop offset="45%" stop-color="#1c1c1c"/>
+                      <stop offset="55%" stop-color="#3a3a3a"/>
+                      <stop offset="100%" stop-color="#050505"/>
+                    </linearGradient>
+                  </defs>
+                  <ellipse cx="60" cy="205" rx="34" ry="8" fill="#000" opacity=".35"/>
+                  <path d="M60 6 C86 6 100 30 104 60 L112 150 C114 172 106 196 92 208 C80 217 40 217 28 208 C14 196 6 172 8 150 L16 60 C20 30 34 6 60 6 Z" fill="url(#hpCopPaint)" stroke="#000" stroke-width="2"/>
+                  <path d="M20 96 L100 96 L100 108 L20 108 Z" fill="#f5f5f5"/>
+                  <path d="M60 30 C76 30 84 46 86 62 L84 100 L36 100 L34 62 C36 46 44 30 60 30 Z" fill="#0b1626" opacity=".9"/>
+                  <rect x="38" y="62" width="44" height="30" rx="6" fill="#8fd3ff" opacity=".85"/>
+                  <rect x="42" y="70" width="16" height="9" rx="2" fill="#ef4444" class="hp-svg-red"/>
+                  <rect x="62" y="70" width="16" height="9" rx="2" fill="#3b82f6" class="hp-svg-blue"/>
+                  <rect x="18" y="118" width="18" height="26" rx="4" fill="#020617"/>
+                  <rect x="84" y="118" width="18" height="26" rx="4" fill="#020617"/>
+                  <rect x="30" y="196" width="18" height="10" rx="3" fill="#fff" opacity=".9"/>
+                  <rect x="72" y="196" width="18" height="10" rx="3" fill="#fff" opacity=".9"/>
+                  <rect x="26" y="8" width="16" height="8" rx="3" fill="#fffde8"/>
+                  <rect x="78" y="8" width="16" height="8" rx="3" fill="#fffde8"/>
+                </svg>
+                <span class="hp-cop-glow"></span>
+              </div>
+            </div>
+
+            <div class="hp-game-controls">
+              <button class="hp-ctrl-btn" id="hpLeftBtn">◀</button>
+              <button class="hp-ctrl-btn hp-ctrl-boost" id="hpBoostBtn">NOS ⚡</button>
+              <button class="hp-ctrl-btn" id="hpRightBtn">▶</button>
+            </div>
+            <div class="hp-game-hint">Arrow keys / A D to steer · Space or NOS to boost</div>
+
+            <div class="hp-game-overlay" id="hpGameOverlay">
+              <div class="hp-game-overlay-card">
+                <h4 id="hpOverlayTitle">Ready to run?</h4>
+                <p id="hpOverlaySub">Steer between lanes, dodge traffic, and boost to widen your gap on the police interceptor behind you.</p>
+                <button class="hp-cta-primary" id="hpStartBtn" onclick="hpStartGame()">▶ Start The Chase</button>
+              </div>
+            </div>
+          </div>
+          <div class="hp-panel-head">
+            <span class="hp-panel-tag" style="background:rgba(96,165,250,.15);color:#93c5fd;border-color:rgba(96,165,250,.4);">Inspired by Need for Speed™ Rivals</span>
+            <h3>AllDrive — the chase never pauses.</h3>
+            <p>Rivals (2013) blended single-player and multiplayer into one open world called <strong>Redview County</strong>. AllDrive let up to five other players seamlessly join your race or pursuit mid-session — no lobbies, no loading. This showcase borrows that idea: sustained, uninterrupted high-speed scenes with zero visible seams between moments.</p>
+          </div>
+          <div class="hp-panel-grid">
+            <div class="hp-panel-stat"><b>5</b><span>Players sharing one open world via AllDrive</span></div>
+            <div class="hp-panel-stat"><b>2013</b><span>Original release on PC, PS3/4 &amp; Xbox 360/One</span></div>
+            <div class="hp-panel-stat"><b>⚡</b><span>Pursuit Tech: EMP, shockwaves, spike strips</span></div>
+            <div class="hp-panel-stat"><b>🌦️</b><span>Dynamic weather changes mid-chase</span></div>
+          </div>
+        </div>
+        <div class="hp-panel" id="hp-panel-cop">
+          <div class="hp-lightbar" aria-hidden="true">
+            <div class="hp-light red"></div>
+            <div class="hp-light blue"></div>
+            <div class="hp-light red"></div>
+            <div class="hp-light blue"></div>
+            <div class="hp-light-sweep"></div>
+          </div>
+          <div class="hp-panel-head">
+            <span class="hp-panel-tag" style="background:rgba(245,158,11,.15);color:#fbbf24;border-color:rgba(245,158,11,.4);">Inspired by Need for Speed™ No Limits</span>
+            <h3>Interceptor Mode — join the force.</h3>
+            <p>No Limits (2015), EA's first mobile-native NFS title set in the city of <strong>Blackridge</strong>, added an "Interceptor" mode where players switch sides entirely — joining the police to bust street racers instead of outrunning them. This showcase's Cop view mirrors that flip: same scene, opposite priority.</p>
+          </div>
+          <div class="hp-panel-grid">
+            <div class="hp-panel-stat"><b>2015</b><span>Released September 30 on iOS &amp; Android</span></div>
+            <div class="hp-panel-stat"><b>2.5M+</b><span>Possible car customisation combinations</span></div>
+            <div class="hp-panel-stat"><b>👥</b><span>Crews — co-op missions with real players</span></div>
+            <div class="hp-panel-stat"><b>🚓</b><span>Interceptor mode: play as the police</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hp-stats-row">
+        <div class="hp-stat"><b>2</b><span>Career paths — Racer &amp; Cop</span></div>
+        <div class="hp-stat"><b>4K</b><span>On PC, PS4 Pro &amp; Xbox One X</span></div>
+        <div class="hp-stat"><b>8</b><span>Players per online session</span></div>
+        <div class="hp-stat"><b>2020</b><span>10th-anniversary remaster</span></div>
+      </div>
+
+      <div class="hp-feature-row">
+        <div class="hp-feature-card"><span class="hp-feature-icon">🚨</span><h4>Cop vs Racer</h4><p>Two full career paths with different goals, power-ups and vehicle rosters — roadblocks and radar jamming on the Cop side, evasion tech on the Racer side.</p></div>
+        <div class="hp-feature-card"><span class="hp-feature-icon">📡</span><h4>Autolog</h4><p>An asynchronous social layer that compares your times against friends and surfaces challenges automatically, across every connected platform.</p></div>
+        <div class="hp-feature-card"><span class="hp-feature-icon">🌐</span><h4>Cross-platform play</h4><p>PC, PlayStation, Xbox and Switch players can race in the same online sessions — the remaster's headline addition over the 2010 original.</p></div>
+        <div class="hp-feature-card"><span class="hp-feature-icon">🏔️</span><h4>Seacrest County</h4><p>A fictional West Coast setting spanning coastline, forest, desert and canyon highway — built for sustained high-speed pursuits.</p></div>
+      </div>
+
+      <div class="hp-gallery-row">
+        <div class="hp-gallery-img"><img src="https://images.unsplash.com/photo-1615775742364-2feb6533f8c9?fm=jpg&q=70&w=1200&auto=format&fit=crop" alt="Sports car at night, motion lighting" loading="lazy"></div>
+        <div class="hp-gallery-img"><img src="https://images.unsplash.com/photo-1746981000074-f51024bc20df?fm=jpg&q=70&w=1200&auto=format&fit=crop" alt="Car speeding through night streets with motion blur" loading="lazy"></div>
+      </div>
+
+      <div class="hp-note">This is an ACE NOVA display-technology showcase inspired by the pursuit-racing genre — not an official Electronic Arts product page. All specs above reflect the real, publicly documented Need for Speed™ Hot Pursuit Remastered release.</div>
+    </div>
+  </div>
+</div>
+
+<style>
+.hp-shell{overflow:visible!important;}
+.hp-body{position:relative;z-index:2;height:100%;overflow-y:auto;}
+.hp-body::-webkit-scrollbar{width:6px;}
+.hp-body::-webkit-scrollbar-thumb{background:rgba(255,255,255,.18);border-radius:99px;}
+
+.hp-hero{position:relative;height:min(52vh,440px);overflow:hidden;}
+.hp-hero-img{width:100%;height:100%;object-fit:cover;display:block;transform:scale(1.08);animation:gstHeroZoom 13s ease-in-out infinite alternate;}
+.hp-hero-fade{position:absolute;inset:0;background:linear-gradient(0deg,#0b0e15 8%,rgba(11,14,21,.35) 55%,transparent 100%),linear-gradient(90deg,rgba(11,14,21,.92),rgba(11,14,21,.25) 55%,transparent 85%);}
+.hp-hero-content{position:absolute;left:0;bottom:0;padding:clamp(1.5rem,4vw,3.2rem);max-width:680px;z-index:2;color:#fff;}
+.hp-eyebrow{font-size:.7rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#f87171;opacity:0;transform:translateY(14px);animation:gstIn .6s var(--ease) .1s forwards;}
+.hp-title{font-size:clamp(1.8rem,4vw,3.1rem);font-weight:800;letter-spacing:-.035em;line-height:1.03;margin:.6rem 0 1rem;opacity:0;transform:translateY(14px);animation:gstIn .6s var(--ease) .18s forwards;}
+.hp-sub{font-size:.9rem;line-height:1.7;color:rgba(255,255,255,.68);opacity:0;transform:translateY(14px);animation:gstIn .6s var(--ease) .26s forwards;}
+.hp-cta-row{display:flex;align-items:center;gap:1rem;margin-top:1.5rem;flex-wrap:wrap;opacity:0;transform:translateY(14px);animation:gstIn .6s var(--ease) .34s forwards;}
+.hp-cta-primary{padding:14px 28px;border-radius:99px;background:#ef4444;color:#fff;font-size:.9rem;font-weight:700;border:none;cursor:pointer;font-family:inherit;transition:all .3s var(--spring);}
+.hp-cta-primary:hover{background:#f75c5c;transform:translateY(-3px) scale(1.03);}
+.hp-cta-primary.pulsed{animation:hpCtaPulse .5s ease;}
+.hp-cta-secondary{padding:14px 28px;border-radius:99px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.25);color:#fff;font-size:.9rem;font-weight:700;cursor:pointer;font-family:inherit;transition:all .3s var(--spring);}
+.hp-cta-secondary:hover{background:rgba(255,255,255,.16);transform:translateY(-3px);}
+.hp-cta-secondary.pulsed{animation:hpCtaPulse .5s ease;}
+.hp-cta-primary.hp-btn-active,.hp-cta-secondary.hp-btn-active{box-shadow:0 0 0 2px #fff inset;}
+@keyframes hpCtaPulse{0%{box-shadow:0 0 0 0 rgba(239,68,68,.6);}100%{box-shadow:0 0 0 18px rgba(239,68,68,0);}}
+.hp-platforms{display:flex;gap:1rem;margin-top:1.1rem;font-size:.78rem;color:rgba(255,255,255,.55);opacity:0;transform:translateY(14px);animation:gstIn .6s var(--ease) .4s forwards;}
+
+.hp-stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;padding:2rem clamp(1.5rem,3vw,3.2rem) 0;}
+.hp-stat{text-align:center;padding:1.2rem .5rem;border-radius:16px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.03);opacity:0;transform:translateY(20px);animation:gstIn .5s var(--ease) forwards;}
+.hp-stat:nth-child(1){animation-delay:.42s;}
+.hp-stat:nth-child(2){animation-delay:.48s;}
+.hp-stat:nth-child(3){animation-delay:.54s;}
+.hp-stat:nth-child(4){animation-delay:.6s;}
+.hp-stat b{display:block;font-size:1.6rem;font-weight:800;color:#f87171;letter-spacing:-.03em;}
+.hp-stat span{display:block;font-size:.7rem;color:rgba(255,255,255,.45);margin-top:.3rem;}
+
+.hp-feature-row{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;padding:2rem clamp(1.5rem,3vw,3.2rem) 0;}
+.hp-feature-card{padding:1.4rem;border-radius:16px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.03);opacity:0;transform:translateY(20px);animation:gstIn .5s var(--ease) forwards;transition:transform .3s,border-color .3s;}
+.hp-feature-card:hover{transform:translateY(-5px);border-color:rgba(239,68,68,.4);}
+.hp-feature-card:nth-child(1){animation-delay:.66s;}
+.hp-feature-card:nth-child(2){animation-delay:.72s;}
+.hp-feature-card:nth-child(3){animation-delay:.78s;}
+.hp-feature-card:nth-child(4){animation-delay:.84s;}
+.hp-feature-icon{font-size:1.5rem;margin-bottom:.6rem;display:block;}
+.hp-feature-card h4{font-size:.88rem;font-weight:700;margin-bottom:.4rem;color:#fff;}
+.hp-feature-card p{font-size:.76rem;color:rgba(255,255,255,.5);line-height:1.55;}
+
+.hp-gallery-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem;padding:2rem clamp(1.5rem,3vw,3.2rem) 0;}
+.hp-gallery-img{border-radius:18px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.5);opacity:0;transform:scale(.94);animation:gstImgIn .6s var(--spring) forwards;}
+.hp-gallery-img:nth-child(1){animation-delay:.9s;}
+.hp-gallery-img:nth-child(2){animation-delay:.98s;}
+.hp-gallery-img img{width:100%;height:100%;object-fit:cover;display:block;aspect-ratio:16/10;transition:transform .6s var(--ease);}
+.hp-gallery-img:hover img{transform:scale(1.06);}
+
+.hp-note{margin:2rem clamp(1.5rem,3vw,3.2rem) 2.5rem;padding-top:1.2rem;border-top:1px solid rgba(255,255,255,.08);font-size:.68rem;line-height:1.6;color:rgba(255,255,255,.32);}
+
+.hp-panel-wrap{position:relative;margin:0 clamp(1.5rem,3vw,3.2rem);min-height:0;height:0;overflow:hidden;transition:height .45s var(--ease);}
+.hp-panel-wrap.show{height:var(--hp-panel-h,260px);}
+.hp-panel{position:absolute;top:0;left:0;right:0;padding:1.6rem clamp(1.25rem,3vw,2rem);border-radius:20px;border:1px solid rgba(255,255,255,.1);background:linear-gradient(160deg,rgba(255,255,255,.05),rgba(255,255,255,.02));opacity:0;transform:translateY(14px);pointer-events:none;transition:opacity .4s ease,transform .4s var(--ease);}
+.hp-panel.active{opacity:1;transform:none;pointer-events:auto;}
+.hp-panel-tag{display:inline-block;padding:4px 12px;border-radius:99px;font-size:.66rem;font-weight:700;border:1px solid;margin-bottom:.8rem;}
+.hp-lightbar{position:relative;display:flex;gap:6px;height:14px;width:120px;margin:0 auto 1.4rem;border-radius:4px;overflow:visible;}
+.hp-light{flex:1;height:100%;border-radius:3px;background:#1a1a1a;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);}
+.hp-light.red{animation:hpRedFlash 1s steps(1) infinite;}
+.hp-light.blue{animation:hpBlueFlash 1s steps(1) infinite;}
+@keyframes hpRedFlash{
+  0%,10%{background:#ef4444;box-shadow:0 0 18px 4px rgba(239,68,68,.9),0 0 40px 10px rgba(239,68,68,.4);}
+  11%,49%{background:#3a0a0a;box-shadow:none;}
+  50%,60%{background:#ef4444;box-shadow:0 0 18px 4px rgba(239,68,68,.9),0 0 40px 10px rgba(239,68,68,.4);}
+  61%,100%{background:#3a0a0a;box-shadow:none;}
+}
+@keyframes hpBlueFlash{
+  0%,49%{background:#1e2a4a;box-shadow:none;}
+  50%,60%{background:#3b82f6;box-shadow:0 0 18px 4px rgba(59,130,246,.9),0 0 40px 10px rgba(59,130,246,.4);}
+  61%,99%{background:#1e2a4a;box-shadow:none;}
+  100%{background:#3b82f6;box-shadow:0 0 18px 4px rgba(59,130,246,.9),0 0 40px 10px rgba(59,130,246,.4);}
+}
+.hp-light-sweep{position:absolute;top:-30px;left:50%;width:260px;height:200px;transform:translateX(-50%);pointer-events:none;
+  background:conic-gradient(from 0deg at 50% 0%,transparent 0deg,rgba(239,68,68,.22) 8deg,transparent 20deg,transparent 160deg,rgba(59,130,246,.22) 172deg,transparent 184deg,transparent 360deg);
+  animation:hpSweepSpin 2s linear infinite;
+  border-radius:50%;
+}
+@keyframes hpSweepSpin{to{transform:translateX(-50%) rotate(360deg);}}
+.hp-panel-head h3{font-size:1.15rem;font-weight:800;letter-spacing:-.01em;margin-bottom:.6rem;color:#fff;}
+.hp-panel-head p{font-size:.85rem;line-height:1.7;color:rgba(255,255,255,.6);max-width:640px;}
+.hp-panel-head p strong{color:#fff;}
+.hp-panel-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.85rem;margin-top:1.2rem;}
+.hp-panel-stat{text-align:center;padding:.9rem .5rem;border-radius:12px;background:rgba(0,0,0,.25);}
+.hp-panel-stat b{display:block;font-size:1.2rem;font-weight:800;color:#fff;}
+.hp-panel-stat span{display:block;font-size:.66rem;color:rgba(255,255,255,.45);margin-top:.3rem;}
+
+/* ══ playable chase mini-game ══ */
+.hp-game{position:relative;border-radius:18px;overflow:hidden;margin-bottom:1.4rem;background:#05070c;}
+.hp-game-hud{display:flex;align-items:center;gap:1rem;padding:.7rem 1rem;background:rgba(0,0,0,.5);position:relative;z-index:4;}
+.hp-game-hud-item{display:flex;flex-direction:column;}
+.hp-game-hud-item span{font-size:.6rem;text-transform:uppercase;letter-spacing:.08em;color:rgba(255,255,255,.4);}
+.hp-game-hud-item b{font-size:1rem;font-weight:800;color:#fff;}
+.hp-game-gap-wrap{flex:1;display:flex;flex-direction:column;gap:.25rem;}
+.hp-game-gap-wrap span{font-size:.6rem;text-transform:uppercase;letter-spacing:.08em;color:rgba(255,255,255,.4);}
+.hp-game-gap-bar{height:7px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden;}
+.hp-game-gap-fill{height:100%;width:70%;border-radius:99px;background:linear-gradient(90deg,#ef4444,#f59e0b,#22c55e);transition:width .2s linear;}
+
+.hp-game-road{position:relative;height:320px;overflow:hidden;
+  background:linear-gradient(180deg,#0a1020 0%,#0a1020 12%,#26262c 12%,#26262c 100%);
+}
+.hp-game-road.shake{animation:hpShake .3s ease-in-out;}
+@keyframes hpShake{0%,100%{transform:translateX(0);}25%{transform:translateX(-6px);}75%{transform:translateX(6px);}}
+.hp-game-lanes{position:absolute;inset:0;top:12%;}
+.hp-lane-line{position:absolute;top:0;bottom:0;width:4px;background-image:repeating-linear-gradient(180deg,#f5cb2e 0 26px,transparent 26px 52px);background-position:0 0;animation:hpRoadScroll .45s linear infinite;}
+.hp-lane-line.l1{left:33.33%;}
+.hp-lane-line.l2{left:66.66%;}
+@keyframes hpRoadScroll{to{background-position:0 52px;}}
+
+.hp-vehicle{position:absolute;width:60px;transition:left .18s cubic-bezier(.34,1.56,.64,1);z-index:3;}
+.hp-car-svg{width:100%;height:auto;display:block;filter:drop-shadow(0 8px 10px rgba(0,0,0,.55));}
+.hp-vehicle-player{bottom:8%;}
+.hp-vehicle-player.lane-0{left:16.66%;transform:translateX(-50%);}
+.hp-vehicle-player.lane-1{left:50%;transform:translateX(-50%);}
+.hp-vehicle-player.lane-2{left:83.33%;transform:translateX(-50%);}
+.hp-vehicle-player.boosting .hp-car-svg{filter:drop-shadow(0 8px 10px rgba(0,0,0,.55)) drop-shadow(0 0 18px rgba(0,113,227,.8));}
+.hp-vehicle-player.crashed{animation:hpCrashSpin .6s ease-out;}
+@keyframes hpCrashSpin{to{transform:translateX(-50%) rotate(45deg) scale(.85);opacity:.4;}}
+
+.hp-vehicle-cop{transition:left .25s ease-out,bottom .3s ease-out;z-index:2;}
+.hp-vehicle-cop.lane-0{left:16.66%;transform:translateX(-50%);}
+.hp-vehicle-cop.lane-1{left:50%;transform:translateX(-50%);}
+.hp-vehicle-cop.lane-2{left:83.33%;transform:translateX(-50%);}
+.hp-cop-glow{position:absolute;top:38%;left:50%;transform:translateX(-50%);width:36px;height:10px;border-radius:4px;pointer-events:none;animation:hpCopGlowFlash .5s steps(1) infinite;}
+@keyframes hpCopGlowFlash{0%,49%{box-shadow:-14px 0 16px 2px rgba(239,68,68,.8),14px 0 16px 2px rgba(30,42,74,0);}50%,100%{box-shadow:-14px 0 16px 2px rgba(58,10,10,0),14px 0 16px 2px rgba(59,130,246,.8);}}
+
+.hp-obstacle{position:absolute;width:46px;transition:left .18s cubic-bezier(.34,1.56,.64,1);z-index:1;}
+.hp-obstacle svg{width:100%;filter:drop-shadow(0 6px 8px rgba(0,0,0,.5));}
+.hp-obstacle.lane-0{left:16.66%;transform:translateX(-50%);}
+.hp-obstacle.lane-1{left:50%;transform:translateX(-50%);}
+.hp-obstacle.lane-2{left:83.33%;transform:translateX(-50%);}
+
+.hp-game-controls{display:flex;align-items:center;justify-content:center;gap:.75rem;padding:.9rem;background:rgba(0,0,0,.35);position:relative;z-index:4;}
+.hp-ctrl-btn{width:52px;height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.06);color:#fff;font-size:1.1rem;font-weight:700;cursor:pointer;transition:all .2s;user-select:none;}
+.hp-ctrl-btn:hover,.hp-ctrl-btn:active{background:rgba(255,255,255,.16);transform:scale(.96);}
+.hp-ctrl-boost{width:auto;padding:0 1.3rem;background:linear-gradient(90deg,#0071e3,#3d9bff);border-color:transparent;font-size:.85rem;}
+.hp-ctrl-boost:disabled{opacity:.4;cursor:not-allowed;transform:none;}
+.hp-game-hint{text-align:center;font-size:.68rem;color:rgba(255,255,255,.35);padding-bottom:.8rem;background:rgba(0,0,0,.35);}
+
+.hp-game-overlay{position:absolute;inset:0;z-index:6;display:flex;align-items:center;justify-content:center;background:rgba(2,4,10,.82);backdrop-filter:blur(2px);opacity:1;transition:opacity .35s ease;}
+.hp-game-overlay.hide{opacity:0;pointer-events:none;}
+.hp-game-overlay-card{text-align:center;max-width:320px;padding:1.5rem;}
+.hp-game-overlay-card h4{font-size:1.2rem;font-weight:800;margin-bottom:.6rem;color:#fff;}
+.hp-game-overlay-card p{font-size:.82rem;color:rgba(255,255,255,.55);line-height:1.6;margin-bottom:1.3rem;}
+@media(max-width:600px){.hp-game-road{height:260px;}}
+@media(max-width:700px){.hp-panel-grid{grid-template-columns:1fr 1fr;}}
+
+@media(max-width:920px){.hp-stats-row,.hp-feature-row{grid-template-columns:1fr 1fr;}.hp-gallery-row{grid-template-columns:1fr;}}
+@media(max-width:600px){.hp-stats-row,.hp-feature-row{grid-template-columns:1fr;}}
+</style>
+
+<script>
+function hpShowPanel(which, btn){
+  btn.classList.remove('pulsed'); void btn.offsetWidth; btn.classList.add('pulsed');
+
+  var wrap = document.getElementById('hpPanelWrap');
+  var chasePanel = document.getElementById('hp-panel-chase');
+  var copPanel = document.getElementById('hp-panel-cop');
+  var chaseBtn = document.getElementById('hpChaseBtn');
+  var copBtn = document.getElementById('hpCopBtn');
+
+  var alreadyOpen = wrap.classList.contains('show');
+  var samePanel = (which === 'chase' && chasePanel.classList.contains('active')) ||
+                  (which === 'cop' && copPanel.classList.contains('active'));
+
+  if(alreadyOpen && samePanel){
+    wrap.classList.remove('show');
+    chasePanel.classList.remove('active');
+    copPanel.classList.remove('active');
+    chaseBtn.classList.remove('hp-btn-active');
+    copBtn.classList.remove('hp-btn-active');
+    hpStopGame();
+    return;
+  }
+
+  chasePanel.classList.toggle('active', which === 'chase');
+  copPanel.classList.toggle('active', which === 'cop');
+  chaseBtn.classList.toggle('hp-btn-active', which === 'chase');
+  copBtn.classList.toggle('hp-btn-active', which === 'cop');
+
+  var activePanel = which === 'chase' ? chasePanel : copPanel;
+  wrap.style.setProperty('--hp-panel-h', activePanel.scrollHeight + 'px');
+  wrap.classList.add('show');
+  activePanel.scrollIntoView({behavior:'smooth', block:'nearest'});
+
+  if(which !== 'chase') hpStopGame();
+}
+function hpRecalcPanelHeight(){
+  var wrap = document.getElementById('hpPanelWrap');
+  var chasePanel = document.getElementById('hp-panel-chase');
+  if(wrap.classList.contains('show') && chasePanel.classList.contains('active')){
+    wrap.style.setProperty('--hp-panel-h', chasePanel.scrollHeight + 'px');
+  }
+}
+
+/* ══ playable chase mini-game engine ══ */
+(function(){
+  var lane = 1, copLane = 1, running = false, tickTimer = null, obstacles = [], obstacleId = 0;
+  var distance = 0, best = parseInt(localStorage.getItem('hpBestDistance')||'0', 10);
+  var gap = 70, boosting = false, boostReady = true, boostCooldownTimer = null;
+  var speedMs = 140;
+
+  function setLane(car, l){
+    car.classList.remove('lane-0','lane-1','lane-2');
+    car.classList.add('lane-'+l);
+  }
+
+  function updateHud(){
+    document.getElementById('hpScore').textContent = Math.floor(distance)+'m';
+    document.getElementById('hpBest').textContent = best+'m';
+    document.getElementById('hpGapFill').style.width = gap+'%';
+  }
+
+  window.hpStartGame = function(){
+    var road = document.getElementById('hpRoad');
+    var traffic = document.getElementById('hpTraffic');
+    var overlay = document.getElementById('hpGameOverlay');
+    var player = document.getElementById('hpPlayerCar');
+    var cop = document.getElementById('hpCopCar');
+
+    traffic.innerHTML = '';
+    obstacles = [];
+    lane = 1; copLane = 1; distance = 0; gap = 70; boosting = false;
+    player.classList.remove('crashed','boosting');
+    setLane(player, lane);
+    setLane(cop, copLane);
+    overlay.classList.add('hide');
+    updateHud();
+
+    running = true;
+    clearInterval(tickTimer);
+    tickTimer = setInterval(hpTick, speedMs);
+    hpRecalcPanelHeight();
+  };
+
+  window.hpStopGame = function(){
+    running = false;
+    clearInterval(tickTimer);
+    clearInterval(boostCooldownTimer);
+  };
+
+  function hpEndGame(caught){
+    running = false;
+    clearInterval(tickTimer);
+    if(Math.floor(distance) > best){
+      best = Math.floor(distance);
+      localStorage.setItem('hpBestDistance', String(best));
+    }
+    updateHud();
+    var overlay = document.getElementById('hpGameOverlay');
+    var title = document.getElementById('hpOverlayTitle');
+    var sub = document.getElementById('hpOverlaySub');
+    var startBtn = document.getElementById('hpStartBtn');
+    title.textContent = caught ? 'Busted!' : 'Chase over';
+    sub.textContent = caught
+      ? 'The interceptor closed the gap and caught you after '+Math.floor(distance)+'m. Try again?'
+      : 'Nice run — '+Math.floor(distance)+'m covered.';
+    startBtn.textContent = '↻ Try Again';
+    overlay.classList.remove('hide');
+    hpRecalcPanelHeight();
+  }
+
+  function spawnObstacle(){
+    var traffic = document.getElementById('hpTraffic');
+    var l = Math.floor(Math.random()*3);
+    var id = 'ob'+(obstacleId++);
+    var el = document.createElement('div');
+    el.className = 'hp-obstacle lane-'+l;
+    el.id = id;
+    el.style.top = '-60px';
+    el.innerHTML = '<svg viewBox="0 0 100 180"><path d="M50 4C68 4 80 22 83 46L88 120C89 138 82 156 70 165C60 172 40 172 30 165C18 156 11 138 12 120L17 46C20 22 32 4 50 4Z" fill="#c2410c" stroke="#3a0f00" stroke-width="2"/><rect x="30" y="50" width="40" height="26" rx="5" fill="#0b1626" opacity=".85"/></svg>';
+    traffic.appendChild(el);
+    obstacles.push({id:id, lane:l, top:-60, el:el});
+  }
+
+  function hpTick(){
+    if(!running) return;
+    distance += speedMs/1000 * (boosting ? 22 : 12);
+
+    // move obstacles down
+    var roadH = document.getElementById('hpRoad').clientHeight;
+    for(var i = obstacles.length-1; i >= 0; i--){
+      var o = obstacles[i];
+      o.top += boosting ? 34 : 22;
+      o.el.style.top = o.top+'px';
+      if(o.top > roadH){ o.el.remove(); obstacles.splice(i,1); continue; }
+      // collision check: obstacle near player's row and same lane
+      if(o.lane === lane && o.top > roadH-120 && o.top < roadH-40){
+        hpCrash();
+        o.el.remove(); obstacles.splice(i,1);
+      }
+    }
+    if(Math.random() < 0.16) spawnObstacle();
+
+    // gap dynamics: closes slowly over time, boosting widens it, staying in cop's lane narrows it faster
+    var closingRate = boosting ? -2.2 : 0.6;
+    if(lane === copLane) closingRate += 0.4;
+    gap = Math.max(0, Math.min(100, gap - closingRate));
+    if(Math.random() < 0.3) copLane = Math.max(0, Math.min(2, copLane + (Math.random()<0.5?-1:1)));
+    setLane(document.getElementById('hpCopCar'), copLane);
+
+    updateHud();
+    if(gap <= 0) hpEndGame(true);
+  }
+
+  function hpCrash(){
+    var player = document.getElementById('hpPlayerCar');
+    var road = document.getElementById('hpRoad');
+    gap = Math.max(0, gap - 14);
+    road.classList.remove('shake'); void road.offsetWidth; road.classList.add('shake');
+    player.classList.remove('crashed'); void player.offsetWidth; player.classList.add('crashed');
+    setTimeout(function(){ player.classList.remove('crashed'); }, 600);
+  }
+
+  window.hpMoveLane = function(dir){
+    if(!running) return;
+    lane = Math.max(0, Math.min(2, lane + dir));
+    setLane(document.getElementById('hpPlayerCar'), lane);
+  };
+
+  window.hpBoost = function(){
+    if(!running || !boostReady) return;
+    boosting = true;
+    boostReady = false;
+    document.getElementById('hpPlayerCar').classList.add('boosting');
+    document.getElementById('hpBoostBtn').disabled = true;
+    setTimeout(function(){
+      boosting = false;
+      document.getElementById('hpPlayerCar').classList.remove('boosting');
+    }, 900);
+    clearTimeout(boostCooldownTimer);
+    boostCooldownTimer = setTimeout(function(){
+      boostReady = true;
+      document.getElementById('hpBoostBtn').disabled = false;
+    }, 2600);
+  };
+
+  document.addEventListener('keydown', function(e){
+    var chasePanel = document.getElementById('hp-panel-chase');
+    if(!chasePanel || !chasePanel.classList.contains('active') || !running) return;
+    if(e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A'){ hpMoveLane(-1); e.preventDefault(); }
+    else if(e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D'){ hpMoveLane(1); e.preventDefault(); }
+    else if(e.key === ' ' || e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W'){ hpBoost(); e.preventDefault(); }
+  });
+
+  document.addEventListener('DOMContentLoaded', function(){
+    var leftBtn = document.getElementById('hpLeftBtn');
+    var rightBtn = document.getElementById('hpRightBtn');
+    var boostBtn = document.getElementById('hpBoostBtn');
+    if(leftBtn) leftBtn.addEventListener('click', function(){ hpMoveLane(-1); });
+    if(rightBtn) rightBtn.addEventListener('click', function(){ hpMoveLane(1); });
+    if(boostBtn) boostBtn.addEventListener('click', hpBoost);
+    updateHud();
+  });
+  // in case DOMContentLoaded already fired before this script ran
+  if(document.readyState !== 'loading'){
+    var leftBtn2 = document.getElementById('hpLeftBtn');
+    var rightBtn2 = document.getElementById('hpRightBtn');
+    var boostBtn2 = document.getElementById('hpBoostBtn');
+    if(leftBtn2 && !leftBtn2.dataset.bound){ leftBtn2.dataset.bound='1'; leftBtn2.addEventListener('click', function(){ hpMoveLane(-1); }); }
+    if(rightBtn2 && !rightBtn2.dataset.bound){ rightBtn2.dataset.bound='1'; rightBtn2.addEventListener('click', function(){ hpMoveLane(1); }); }
+    if(boostBtn2 && !boostBtn2.dataset.bound){ boostBtn2.dataset.bound='1'; boostBtn2.addEventListener('click', hpBoost); }
+    updateHud();
+  }
+})();
+
+function openHotPursuitShowcase(){
+  var el = document.getElementById('hotpursuit-overlay');
+  el.classList.add('open');
+  el.setAttribute('aria-hidden','false');
+  document.body.classList.add('showcase-open');
+}
+function closeHotPursuitShowcase(){
+  var el = document.getElementById('hotpursuit-overlay');
+  el.classList.remove('open');
+  el.setAttribute('aria-hidden','true');
+  document.body.classList.remove('showcase-open');
+}
+document.addEventListener('keydown', function(e){
+  if(e.key !== 'Escape') return;
+  var el = document.getElementById('hotpursuit-overlay');
+  if(el && el.classList.contains('open')) closeHotPursuitShowcase();
+});
+</script>
+
+</body></html>

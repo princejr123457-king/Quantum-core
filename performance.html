@@ -1,0 +1,1751 @@
+
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ACE NOVA — Performance</title>
+<style>
+:root{--ease:cubic-bezier(.23,1,.32,1);--spring:cubic-bezier(.34,1.56,.64,1);}
+[data-theme="dark"]{--bg:#000;--bg2:#0a0a0a;--bg3:#111;--fg:#fff;--fg2:rgba(255,255,255,.55);--fg3:rgba(255,255,255,.22);--border:rgba(255,255,255,.08);--card:rgba(255,255,255,.04);--shadow:rgba(0,0,0,.8);--nav-bg:rgba(0,0,0,.88);--sep:rgba(255,255,255,.1);}
+[data-theme="light"]{--bg:#fff;--bg2:#f5f5f7;--bg3:#e8e8ed;--fg:#1d1d1f;--fg2:rgba(29,29,31,.55);--fg3:rgba(29,29,31,.28);--border:rgba(0,0,0,.08);--card:rgba(0,0,0,.03);--shadow:rgba(0,0,0,.08);--nav-bg:rgba(255,255,255,.88);--sep:rgba(0,0,0,.1);}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--fg);font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Inter',system-ui,sans-serif;overflow-x:hidden;cursor:none;transition:background .4s,color .4s;}
+::selection{background:#0071e3;color:#fff;}
+
+/* CURSOR */
+#cur-dot{position:fixed;width:8px;height:8px;background:var(--fg);border-radius:50%;pointer-events:none;z-index:99999;transform:translate(-50%,-50%);box-shadow:0 0 0 1.5px rgba(0,0,0,.3);transition:width .15s,height .15s;}
+#cur-ring{position:fixed;width:38px;height:38px;border:1.5px solid rgba(0,113,227,.6);border-radius:50%;pointer-events:none;z-index:99998;transform:translate(-50%,-50%);transition:width .35s var(--ease),height .35s var(--ease),border-radius .3s;}
+body.ch #cur-dot{width:12px;height:12px;background:var(--acc,#0071e3);}
+body.ch #cur-ring{width:56px;height:56px;border-radius:12px;}
+body.cc #cur-dot{transform:translate(-50%,-50%) scale(.4);}
+
+/* SCROLL PROGRESS */
+#sprog{position:fixed;top:0;left:0;height:2px;width:0%;z-index:99997;pointer-events:none;background:linear-gradient(90deg,#0071e3,#60a5fa);}
+
+/* LOADER — grid perspective */
+#loader {
+  position: fixed;
+  inset: 0;
+  z-index: 999999;
+  background: #000;
+  overflow: hidden;
+}
+
+.container-loader {
+  position: relative;
+  transform-style: preserve-3d;
+  overflow: hidden;
+  transform: translateX(0%);
+  animation: perspective 20s linear infinite both;
+  height: 100%;
+  width: 100%;
+}
+
+.container-loader .loader {
+  --color: #0071e3;
+  position: absolute;
+  height: 100%;
+  width: 100%;
+  background:
+    repeating-linear-gradient(
+      transparent 0 30px,
+      var(--color) 31px 32px
+    ),
+    repeating-linear-gradient(
+      to right,
+      transparent 0 30px,
+      var(--color) 31px 32px
+    );
+  border-left: 1px solid var(--color);
+  border-top: 1px solid var(--color);
+  transform: rotateX(37deg);
+  top: 0;
+}
+
+@keyframes perspective {
+  0%   { perspective: 1px; }
+  100% { perspective: 50px; }
+}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:8000;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(1.5rem,4vw,3rem);height:52px;transition:background .4s;}
+nav.scrolled{background:var(--nav-bg);backdrop-filter:blur(20px) saturate(180%);border-bottom:1px solid var(--border);}
+.nav-left{display:flex;align-items:center;gap:14px;}
+.ios-toggle{position:relative;width:46px;height:26px;cursor:pointer;display:block;flex-shrink:0;}
+.ios-toggle input{opacity:0;width:0;height:0;position:absolute;}
+.ios-track{position:absolute;inset:0;border-radius:99px;background:rgba(120,120,128,.3);transition:background .4s;}
+[data-theme="dark"] .ios-track{background:rgba(255,255,255,.18);}
+.ios-toggle input:checked~.ios-track{background:#0071e3;}
+.ios-thumb{position:absolute;top:2px;left:2px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.3);transition:transform .42s var(--spring);z-index:1;}
+.ios-toggle input:checked~.ios-thumb{transform:translateX(20px);}
+.nav-logo{font-size:1.15rem;font-weight:700;letter-spacing:-.04em;color:var(--fg);transition:color .4s;text-decoration:none;}
+.nav-links{display:flex;gap:2rem;list-style:none;}
+.nav-links a{color:var(--fg2);font-size:.84rem;font-weight:400;text-decoration:none;transition:color .2s;letter-spacing:-.01em;}
+.nav-links a:hover,.nav-links a.active{color:var(--fg);}
+.nav-links a.active{font-weight:600;}
+.nav-cta{padding:7px 16px;border-radius:99px;background:#0071e3;color:#fff;font-size:.82rem;font-weight:600;border:none;cursor:pointer;transition:all .25s var(--spring);font-family:inherit;}
+.nav-cta:hover{background:#0077ed;transform:scale(1.04);}
+
+/* PAGE WRAP */
+#page-wrap{opacity:0;transition:opacity .7s ease;}
+
+/* SECTIONS */
+.section{padding:clamp(5rem,10vw,9rem) clamp(1.5rem,5vw,6rem);position:relative;}
+.section-inner{max-width:1080px;margin:0 auto;}
+.sec-label{font-size:.72rem;font-weight:600;color:#0071e3;text-transform:uppercase;letter-spacing:.14em;margin-bottom:.75rem;}
+.sec-h2{font-size:clamp(2rem,4vw,3.5rem);font-weight:700;letter-spacing:-.04em;line-height:1.05;}
+.sec-sub{font-size:1.05rem;color:var(--fg2);line-height:1.8;max-width:520px;margin-top:.85rem;}
+.section.alt{background:var(--bg2);}
+[data-theme="dark"] .section.alt{background:#080808;}
+
+/* HERO */
+#perf-hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;position:relative;overflow:hidden;padding:120px clamp(1.5rem,5vw,8rem) 80px;}
+.hero-bg{position:absolute;inset:0;background:radial-gradient(ellipse 70% 50% at 50% 40%,rgba(0,113,227,.1),transparent 70%),var(--bg);}
+/* Background image with overlay */
+.hero-img-bg{position:absolute;inset:0;background:url('https://static1.howtogeekimages.com/wordpress/wp-content/uploads/2024/10/rsz_racing_simulator-transformed.jpg') center/cover no-repeat;opacity:.18;filter:saturate(1.2);}
+[data-theme="light"] .hero-img-bg{opacity:.12;}
+.hero-eyebrow{font-size:.75rem;font-weight:600;color:rgba(255,255,255,.5);text-transform:uppercase;letter-spacing:.14em;margin-bottom:1.4rem;}
+[data-theme="light"] .hero-eyebrow{color:var(--fg3);}
+.hero-h1{font-size:clamp(3rem,7vw,7rem);font-weight:700;letter-spacing:-.05em;line-height:1;margin-bottom:1.5rem;}
+.hero-sub{font-size:clamp(1.1rem,2.2vw,1.3rem);color:var(--fg2);line-height:1.7;max-width:600px;margin:0 auto 2.5rem;}
+.hero-btns{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;}
+.btn-blue{padding:13px 28px;border-radius:99px;background:#0071e3;color:#fff;font-size:.95rem;font-weight:600;border:none;cursor:pointer;font-family:inherit;transition:all .3s var(--spring);}
+.btn-blue:hover{background:#0077ed;transform:translateY(-3px) scale(1.04);}
+.btn-ghost{padding:13px 28px;border-radius:99px;background:transparent;color:var(--fg);font-size:.95rem;font-weight:600;border:1px solid var(--border);cursor:pointer;font-family:inherit;transition:all .3s;}
+.btn-ghost:hover{border-color:var(--fg3);transform:translateY(-3px);}
+.scroll-hint{position:absolute;bottom:40px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--fg3);font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;animation:si 2.5s ease-in-out infinite;}
+@keyframes si{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(9px)}}
+.sh-bar{width:1px;height:36px;background:linear-gradient(to bottom,transparent,var(--fg3));}
+
+/* BENCHMARK BARS */
+.bench-grid{display:flex;flex-direction:column;gap:1rem;margin-top:3rem;}
+.bench-item{display:flex;align-items:center;gap:1rem;padding:1.2rem 1.5rem;border-radius:16px;border:1px solid var(--border);background:var(--card);transition:transform .3s var(--ease);}
+.bench-item:hover{transform:translateX(6px);}
+.bench-name{min-width:120px;font-size:.88rem;font-weight:600;}
+.bench-bar-wrap{flex:1;height:8px;background:var(--border);border-radius:99px;overflow:hidden;}
+.bench-bar{height:100%;border-radius:99px;background:linear-gradient(90deg,#0071e3,#60a5fa);width:0%;transition:width 1.4s var(--ease);}
+.bench-bar.in{width:var(--w);}
+.bench-val{font-size:.82rem;font-weight:700;color:#0071e3;min-width:48px;text-align:right;}
+.bench-label{font-size:.7rem;color:var(--fg3);min-width:80px;text-align:right;}
+
+/* STAT STRIP */
+.stats-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;margin-top:3rem;background:var(--sep);border:1px solid var(--sep);border-radius:18px;overflow:hidden;}
+.stat-box{padding:2rem 1.5rem;background:var(--bg);text-align:center;transition:background .25s;}
+[data-theme="dark"] .stat-box{background:#080808;}
+.stat-box:hover{background:var(--bg2);}
+[data-theme="dark"] .stat-box:hover{background:#0f0f0f;}
+.stat-num{font-size:2.5rem;font-weight:700;letter-spacing:-.05em;color:#0071e3;}
+.stat-lbl{font-size:.76rem;color:var(--fg3);text-transform:uppercase;letter-spacing:.1em;margin-top:.3rem;}
+
+/* CARDS GRID */
+.cards-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.25rem;margin-top:3rem;}
+.perf-card{padding:2rem;border-radius:18px;border:1px solid var(--border);background:var(--card);transition:transform .4s var(--ease),box-shadow .4s,border-color .3s;cursor:pointer;position:relative;overflow:hidden;}
+.perf-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,#0071e3,transparent);opacity:0;transition:opacity .3s;}
+.perf-card:hover{transform:translateY(-8px);box-shadow:0 24px 60px var(--shadow);border-color:rgba(0,113,227,.3);}
+.perf-card:hover::before{opacity:1;}
+.pc-icon{font-size:2rem;margin-bottom:1.1rem;display:block;}
+.perf-card h3{font-size:1.05rem;font-weight:700;margin-bottom:.5rem;letter-spacing:-.02em;}
+.perf-card p{font-size:.87rem;color:var(--fg2);line-height:1.65;}
+.pc-tag{display:inline-block;margin-top:1rem;padding:4px 12px;border-radius:99px;background:rgba(0,113,227,.1);color:#0071e3;font-size:.72rem;font-weight:600;}
+
+/* COMPARISON TABLE */
+.cmp-table{width:100%;margin-top:3rem;border-collapse:collapse;border-radius:18px;overflow:hidden;border:1px solid var(--sep);}
+.cmp-table th{background:var(--bg3);padding:1rem 1.25rem;text-align:left;font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--fg3);}
+[data-theme="dark"] .cmp-table th{background:#111;}
+.cmp-table td{padding:1rem 1.25rem;font-size:.88rem;border-top:1px solid var(--border);}
+.cmp-table tr:hover td{background:var(--card);}
+.cmp-table td.win{color:#22c55e;font-weight:700;}
+.cmp-badge{display:inline-block;padding:3px 10px;border-radius:99px;font-size:.7rem;font-weight:700;background:rgba(0,113,227,.12);color:#0071e3;}
+.cmp-badge.best{background:rgba(34,197,94,.12);color:#22c55e;}
+
+/* MODAL */
+#modal-overlay{position:fixed;inset:0;z-index:90000;background:rgba(0,0,0,.6);backdrop-filter:blur(8px);opacity:0;pointer-events:none;transition:opacity .3s;}
+#modal-overlay.open{opacity:1;pointer-events:all;}
+#modal-box{position:fixed;top:50%;left:50%;z-index:90001;transform:translate(-50%,-54%) scale(.96);transition:transform .35s var(--spring),opacity .3s;opacity:0;pointer-events:none;width:min(560px,calc(100vw - 2rem));max-height:85vh;overflow-y:auto;background:var(--bg);border-radius:22px;border:1px solid var(--border);box-shadow:0 32px 80px rgba(0,0,0,.6);padding:2.5rem;}
+#modal-overlay.open #modal-box{transform:translate(-50%,-50%) scale(1);opacity:1;pointer-events:all;}
+.modal-close{position:absolute;top:1.25rem;right:1.25rem;width:28px;height:28px;border-radius:50%;border:none;background:var(--card);color:var(--fg2);cursor:pointer;font-size:.9rem;display:flex;align-items:center;justify-content:center;transition:all .2s;}
+.modal-close:hover{background:var(--border);color:var(--fg);}
+.modal-icon{font-size:3rem;margin-bottom:1rem;}
+.modal-title{font-size:1.5rem;font-weight:700;margin-bottom:.5rem;letter-spacing:-.03em;}
+.modal-sub{font-size:.95rem;color:var(--fg2);line-height:1.7;margin-bottom:1.5rem;}
+.modal-feats{list-style:none;display:flex;flex-direction:column;gap:.6rem;}
+.modal-feat{display:flex;align-items:flex-start;gap:.6rem;font-size:.88rem;color:var(--fg2);}
+.modal-feat::before{content:'✓';color:#0071e3;font-weight:700;flex-shrink:0;margin-top:.05em;}
+
+/* SR REVEALS */
+.sr{opacity:0;transition:opacity .9s var(--ease),transform .9s var(--ease);}
+.sr.up{transform:translateY(45px);}
+.sr.left{transform:translateX(-45px);}
+.sr.right{transform:translateX(45px);}
+.sr.sc{transform:scale(.92);}
+.sr.in{opacity:1!important;transform:none!important;}
+.sd1{transition-delay:.08s!important;}.sd2{transition-delay:.16s!important;}
+.sd3{transition-delay:.24s!important;}.sd4{transition-delay:.32s!important;}
+
+/* FOOTER */
+footer{background:var(--bg);border-top:1px solid var(--sep);padding:3rem clamp(1.5rem,5vw,6rem);}
+.ft-inner{max-width:1080px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;}
+.ft-copy{font-size:.78rem;color:var(--fg3);}
+.ft-links{display:flex;gap:1.5rem;}
+.ft-links a{font-size:.78rem;color:var(--fg3);text-decoration:none;transition:color .2s;}
+.ft-links a:hover{color:var(--fg);}
+
+@media(max-width:900px){.cards-grid{grid-template-columns:1fr 1fr;}.stats-strip{grid-template-columns:1fr 1fr;}}
+@media(max-width:600px){.nav-links{display:none;}.cards-grid{grid-template-columns:1fr;}.stats-strip{grid-template-columns:1fr 1fr;}.cmp-table{font-size:.78rem;}}
+
+/* ══════════════════════════════════════════════════════════
+   LIVE BENCHMARK POPUP — added block. Triggered by "View Benchmarks".
+   ══════════════════════════════════════════════════════════ */
+
+#lbm-overlay{
+  position:fixed;inset:0;z-index:95000;
+  background:rgba(0,0,0,.8);
+  backdrop-filter:blur(10px);
+  opacity:0;pointer-events:none;
+  transition:opacity .4s ease;
+  display:flex;align-items:center;justify-content:center;
+  padding:2rem 1rem;
+}
+#lbm-overlay.open{opacity:1;pointer-events:all;}
+
+#lbm-box{
+  position:relative;
+  width:min(920px,100%);
+  max-height:90vh;
+  overflow-y:auto;
+  border-radius:26px;
+  background:
+    linear-gradient(180deg,rgba(4,6,14,.94) 0%,rgba(4,6,14,.97) 100%),
+    url('https://images.unsplash.com/photo-1538481199705-c710c4e965fc?w=1600&q=80') center/cover no-repeat;
+  background-blend-mode:overlay;
+  border:1px solid rgba(0,113,227,.35);
+  box-shadow:0 50px 120px rgba(0,0,0,.85),0 0 0 1px rgba(255,255,255,.04),inset 0 0 90px rgba(0,113,227,.08);
+  transform:scale(.9) translateY(30px);
+  opacity:0;
+  transition:transform .5s var(--spring),opacity .4s ease;
+  color:#fff;
+  padding:2.25rem clamp(1.25rem,3vw,2.75rem) 2.5rem;
+}
+#lbm-overlay.open #lbm-box{transform:scale(1) translateY(0);opacity:1;}
+
+.lbm-close{
+  position:absolute;top:1.25rem;right:1.25rem;
+  width:34px;height:34px;border-radius:50%;
+  background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);
+  color:#fff;cursor:pointer;font-size:.95rem;
+  display:flex;align-items:center;justify-content:center;
+  transition:all .2s;z-index:5;
+}
+.lbm-close:hover{background:rgba(255,255,255,.2);}
+
+.lbm-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;margin-bottom:1.75rem;}
+.lbm-head-left{display:flex;align-items:center;gap:.85rem;}
+.lbm-favicon{width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,#0071e3,#60a5fa);display:flex;align-items:center;justify-content:center;font-size:1.4rem;box-shadow:0 8px 20px rgba(0,113,227,.4);}
+.lbm-site-name{font-size:1.15rem;font-weight:800;letter-spacing:-.02em;}
+.lbm-site-url{font-size:.78rem;color:rgba(255,255,255,.5);}
+.lbm-live-badge{display:flex;align-items:center;gap:6px;padding:6px 14px;border-radius:99px;background:rgba(239,68,68,.15);border:1px solid rgba(239,68,68,.4);color:#f87171;font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;}
+.lbm-live-dot{width:7px;height:7px;border-radius:50%;background:#ef4444;box-shadow:0 0 8px #ef4444;animation:lbmPulse 1.4s ease-in-out infinite;}
+@keyframes lbmPulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.4;transform:scale(1.3);}}
+
+.lbm-top{display:grid;grid-template-columns:auto 1fr;gap:2rem;align-items:center;margin-bottom:2rem;}
+@media(max-width:640px){.lbm-top{grid-template-columns:1fr;justify-items:center;}}
+
+/* radial gauge */
+.lbm-gauge-wrap{position:relative;width:160px;height:160px;flex-shrink:0;}
+.lbm-gauge-wrap svg{transform:rotate(-90deg);width:100%;height:100%;}
+.lbm-gauge-track{fill:none;stroke:rgba(255,255,255,.08);stroke-width:10;}
+.lbm-gauge-fill{fill:none;stroke:url(#lbmGaugeGrad);stroke-width:10;stroke-linecap:round;stroke-dasharray:440;stroke-dashoffset:440;transition:stroke-dashoffset 1.8s cubic-bezier(.16,1,.3,1);}
+.lbm-gauge-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.lbm-gauge-num{font-size:2.6rem;font-weight:800;letter-spacing:-.04em;}
+.lbm-gauge-lbl{font-size:.68rem;color:rgba(255,255,255,.5);text-transform:uppercase;letter-spacing:.1em;margin-top:.1rem;}
+
+.lbm-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:.85rem;}
+.lbm-metric{padding:1rem 1.1rem;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);}
+.lbm-metric-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:.4rem;}
+.lbm-metric-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+.lbm-metric-dot.good{background:#22c55e;box-shadow:0 0 6px #22c55e;}
+.lbm-metric-dot.ok{background:#f59e0b;box-shadow:0 0 6px #f59e0b;}
+.lbm-metric-num{font-size:1.4rem;font-weight:800;letter-spacing:-.03em;}
+.lbm-metric-lbl{font-size:.68rem;color:rgba(255,255,255,.5);text-transform:uppercase;letter-spacing:.08em;margin-top:.15rem;}
+
+.lbm-chart-card{border-radius:16px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);padding:1.25rem 1.4rem;margin-bottom:1.5rem;}
+.lbm-chart-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:.75rem;}
+.lbm-chart-title{font-size:.8rem;font-weight:700;color:rgba(255,255,255,.75);}
+.lbm-chart-now{font-size:.8rem;font-weight:700;color:#60a5fa;}
+#lbm-chart{width:100%;height:110px;display:block;}
+
+.lbm-waterfall{display:flex;flex-direction:column;gap:.5rem;}
+.lbm-wf-row{display:grid;grid-template-columns:90px 1fr 56px;align-items:center;gap:.75rem;}
+.lbm-wf-name{font-size:.74rem;color:rgba(255,255,255,.6);font-weight:600;}
+.lbm-wf-track{height:7px;border-radius:99px;background:rgba(255,255,255,.06);overflow:hidden;}
+.lbm-wf-bar{height:100%;width:0%;border-radius:99px;transition:width 1s var(--ease);}
+.lbm-wf-ms{font-size:.72rem;color:rgba(255,255,255,.45);text-align:right;}
+
+.lbm-foot-note{margin-top:1.75rem;font-size:.7rem;color:rgba(255,255,255,.35);text-align:center;line-height:1.6;}
+
+/* ══════════════════════════════════════════════════════════
+   TECHNICAL SPECS POPUP — added block. Triggered by "Technical Specs".
+   ══════════════════════════════════════════════════════════ */
+
+#tspec-overlay{
+  position:fixed;inset:0;z-index:96000;
+  background:rgba(0,0,0,.82);
+  backdrop-filter:blur(12px);
+  opacity:0;pointer-events:none;
+  transition:opacity .4s ease;
+  display:flex;align-items:center;justify-content:center;
+  padding:2rem 1rem;
+}
+#tspec-overlay.open{opacity:1;pointer-events:all;}
+
+#tspec-box{
+  position:relative;
+  width:min(980px,100%);
+  max-height:90vh;
+  overflow-y:auto;
+  border-radius:28px;
+  background:linear-gradient(165deg,#0a0e18 0%,#050708 100%);
+  border:1px solid rgba(0,113,227,.3);
+  box-shadow:0 60px 140px rgba(0,0,0,.9),inset 0 0 100px rgba(0,113,227,.06);
+  color:#fff;
+  padding:0 0 2.5rem;
+  /* shape-morph entrance */
+  clip-path:polygon(50% 40%,52% 50%,50% 60%,48% 50%);
+  opacity:0;
+  transition:clip-path .7s cubic-bezier(.16,1,.3,1),opacity .3s ease;
+}
+#tspec-overlay.open #tspec-box{
+  clip-path:polygon(0% 0%,100% 0%,100% 100%,0% 100%);
+  opacity:1;
+}
+
+.tspec-close{
+  position:absolute;top:1.25rem;right:1.25rem;z-index:5;
+  width:34px;height:34px;border-radius:50%;
+  background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);
+  color:#fff;cursor:pointer;font-size:.95rem;
+  display:flex;align-items:center;justify-content:center;
+  transition:all .2s;
+}
+.tspec-close:hover{background:rgba(255,255,255,.2);}
+
+/* separate, full-width image rows — not grouped, each its own wide slide */
+.tspec-strip{display:flex;flex-direction:column;gap:0;}
+.tspec-row{
+  position:relative;
+  width:100%;
+  height:clamp(240px,32vw,360px);
+  overflow:hidden;
+  opacity:0;
+  transform:translateY(46px) scale(1.02);
+  transition:opacity .9s var(--ease),transform .9s var(--ease);
+}
+.tspec-row.in{opacity:1;transform:translateY(0) scale(1);}
+.tspec-row img{
+  width:100%;height:100%;object-fit:cover;display:block;
+  transition:transform 1.2s var(--ease);
+  filter:brightness(.82);
+}
+.tspec-row:hover img{transform:scale(1.06);filter:brightness(.92);}
+.tspec-row::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(180deg,rgba(5,7,8,0) 30%,rgba(5,7,8,.9) 100%);
+  pointer-events:none;
+}
+.tspec-row-info{
+  position:absolute;left:clamp(1.25rem,3vw,2.5rem);bottom:1.5rem;right:clamp(1.25rem,3vw,2.5rem);
+  display:flex;align-items:flex-end;justify-content:space-between;gap:1rem;flex-wrap:wrap;z-index:2;
+}
+.tspec-row-num{font-size:.7rem;font-weight:700;color:#60a5fa;letter-spacing:.14em;text-transform:uppercase;margin-bottom:.3rem;}
+.tspec-row-title{font-size:1.3rem;font-weight:800;letter-spacing:-.02em;}
+.tspec-row-view{
+  padding:10px 22px;border-radius:99px;
+  background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.3);
+  backdrop-filter:blur(6px);
+  color:#fff;font-size:.85rem;font-weight:700;font-family:inherit;
+  cursor:pointer;transition:all .3s var(--spring);
+  flex-shrink:0;
+}
+.tspec-row-view:hover{background:#0071e3;border-color:#0071e3;transform:translateY(-3px);}
+
+/* ── single-image lightbox layer, sits above the specs popup ── */
+#tspec-lightbox{
+  position:fixed;inset:0;z-index:97000;
+  background:rgba(0,0,0,.92);
+  opacity:0;pointer-events:none;
+  transition:opacity .4s ease;
+  display:flex;align-items:center;justify-content:center;
+  padding:2rem;
+}
+#tspec-lightbox.open{opacity:1;pointer-events:all;}
+#tspec-lightbox-img-wrap{
+  position:relative;width:min(1100px,100%);max-height:86vh;
+  border-radius:20px;overflow:hidden;
+  box-shadow:0 60px 140px rgba(0,0,0,.9);
+  transform:scale(.85);opacity:0;
+  transition:transform .55s var(--spring),opacity .4s ease;
+}
+#tspec-lightbox.open #tspec-lightbox-img-wrap{transform:scale(1);opacity:1;}
+#tspec-lightbox-img-wrap img{width:100%;max-height:86vh;object-fit:contain;display:block;background:#000;}
+#tspec-lightbox-title{
+  position:absolute;left:0;right:0;bottom:0;padding:1.5rem 2rem;
+  background:linear-gradient(to top,rgba(0,0,0,.85),transparent);
+  color:#fff;font-size:1.1rem;font-weight:700;letter-spacing:-.01em;
+}
+.tspec-lightbox-close{
+  position:fixed;top:1.75rem;right:1.75rem;z-index:97001;
+  width:40px;height:40px;border-radius:50%;
+  background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);
+  color:#fff;font-size:1rem;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  opacity:0;pointer-events:none;transition:opacity .3s ease .1s,background .2s;
+}
+#tspec-lightbox.open .tspec-lightbox-close{opacity:1;pointer-events:all;}
+.tspec-lightbox-close:hover{background:rgba(255,255,255,.25);}
+
+.tspec-head{padding:1.75rem clamp(1.25rem,3vw,2.75rem) 0;}
+.tspec-eyebrow{font-size:.72rem;font-weight:700;color:#60a5fa;text-transform:uppercase;letter-spacing:.14em;margin-bottom:.4rem;}
+.tspec-title{font-size:1.7rem;font-weight:800;letter-spacing:-.03em;margin-bottom:.5rem;}
+.tspec-sub{font-size:.92rem;color:rgba(255,255,255,.55);line-height:1.7;max-width:600px;}
+
+/* live readouts */
+.tspec-live-row{display:flex;gap:1rem;flex-wrap:wrap;margin:1.5rem clamp(1.25rem,3vw,2.75rem) 0;}
+.tspec-live-pill{display:flex;align-items:center;gap:.6rem;padding:.6rem 1rem;border-radius:99px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);font-size:.78rem;}
+.tspec-live-pill .dot{width:6px;height:6px;border-radius:50%;background:#22c55e;box-shadow:0 0 8px #22c55e;animation:lbmPulse 1.6s ease-in-out infinite;}
+.tspec-live-pill b{color:#60a5fa;font-weight:800;}
+
+/* spec grid */
+.tspec-grid{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+  gap:1rem;
+  margin:1.75rem clamp(1.25rem,3vw,2.75rem) 0;
+}
+.tspec-item{
+  padding:1.25rem 1.4rem;border-radius:16px;
+  background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.08);
+  opacity:0;transform:translateY(18px);
+  transition:opacity .6s var(--ease),transform .6s var(--ease),border-color .3s;
+}
+#tspec-overlay.open .tspec-item{opacity:1;transform:translateY(0);}
+.tspec-item:hover{border-color:rgba(0,113,227,.4);}
+.tspec-item-top{display:flex;align-items:center;gap:.6rem;margin-bottom:.5rem;}
+.tspec-item-icon{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#0071e3,#60a5fa);display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0;}
+.tspec-item-name{font-size:.85rem;font-weight:700;}
+.tspec-item-val{font-size:1.05rem;font-weight:800;color:#60a5fa;margin-bottom:.3rem;}
+.tspec-item-note{font-size:.76rem;color:rgba(255,255,255,.45);line-height:1.5;}
+
+.tspec-foot{margin:1.75rem clamp(1.25rem,3vw,2.75rem) 0;font-size:.7rem;color:rgba(255,255,255,.35);line-height:1.6;text-align:center;}
+
+
+</style>
+</head>
+<body>
+
+<!-- LOADER -->
+<div id="loader">
+  <main class="container-loader">
+    <aside class="loader"></aside>
+  </main>
+</div>
+
+<div id="cur-dot"></div>
+<div id="cur-ring"></div>
+<div id="sprog"></div>
+
+<!-- MODAL -->
+<div id="modal-overlay" onclick="if(event.target===this)closeModal()">
+  <div id="modal-box">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div id="modal-content"></div>
+  </div>
+</div>
+
+<!-- LIVE BENCHMARK POPUP — added block -->
+<div id="lbm-overlay" onclick="if(event.target===this)closeLiveBenchmark()">
+  <div id="lbm-box" role="dialog" aria-label="Live website benchmark">
+    <button class="lbm-close" onclick="closeLiveBenchmark()">✕</button>
+
+    <div class="lbm-head">
+      <div class="lbm-head-left">
+        <div class="lbm-favicon">🎮</div>
+        <div>
+          <div class="lbm-site-name">Live Site Benchmark</div>
+          <div class="lbm-site-url" id="lbm-url">ign.com — gaming news &amp; reviews</div>
+        </div>
+      </div>
+      <div class="lbm-live-badge"><span class="lbm-live-dot"></span> Live</div>
+    </div>
+
+    <div class="lbm-top">
+      <div class="lbm-gauge-wrap">
+        <svg viewBox="0 0 160 160">
+          <defs>
+            <linearGradient id="lbmGaugeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#22c55e"/>
+              <stop offset="100%" stop-color="#0071e3"/>
+            </linearGradient>
+          </defs>
+          <circle class="lbm-gauge-track" cx="80" cy="80" r="70"></circle>
+          <circle class="lbm-gauge-fill" id="lbm-gauge-fill" cx="80" cy="80" r="70"></circle>
+        </svg>
+        <div class="lbm-gauge-center">
+          <div class="lbm-gauge-num" id="lbm-gauge-num">0</div>
+          <div class="lbm-gauge-lbl">Perf Score</div>
+        </div>
+      </div>
+
+      <div class="lbm-metrics">
+        <div class="lbm-metric">
+          <div class="lbm-metric-top"><span class="lbm-metric-lbl">FCP</span><span class="lbm-metric-dot good"></span></div>
+          <div class="lbm-metric-num" id="lbm-m-fcp">0.0s</div>
+        </div>
+        <div class="lbm-metric">
+          <div class="lbm-metric-top"><span class="lbm-metric-lbl">LCP</span><span class="lbm-metric-dot good"></span></div>
+          <div class="lbm-metric-num" id="lbm-m-lcp">0.0s</div>
+        </div>
+        <div class="lbm-metric">
+          <div class="lbm-metric-top"><span class="lbm-metric-lbl">TTFB</span><span class="lbm-metric-dot ok"></span></div>
+          <div class="lbm-metric-num" id="lbm-m-ttfb">0ms</div>
+        </div>
+        <div class="lbm-metric">
+          <div class="lbm-metric-top"><span class="lbm-metric-lbl">CLS</span><span class="lbm-metric-dot good"></span></div>
+          <div class="lbm-metric-num" id="lbm-m-cls">0.00</div>
+        </div>
+        <div class="lbm-metric">
+          <div class="lbm-metric-top"><span class="lbm-metric-lbl">Requests</span><span class="lbm-metric-dot ok"></span></div>
+          <div class="lbm-metric-num" id="lbm-m-req">0</div>
+        </div>
+        <div class="lbm-metric">
+          <div class="lbm-metric-top"><span class="lbm-metric-lbl">Page Size</span><span class="lbm-metric-dot good"></span></div>
+          <div class="lbm-metric-num" id="lbm-m-size">0 MB</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="lbm-chart-card">
+      <div class="lbm-chart-head">
+        <span class="lbm-chart-title">Response Time — last 30s</span>
+        <span class="lbm-chart-now" id="lbm-chart-now">— ms</span>
+      </div>
+      <canvas id="lbm-chart"></canvas>
+    </div>
+
+    <div class="lbm-chart-card">
+      <div class="lbm-chart-head">
+        <span class="lbm-chart-title">Asset Waterfall</span>
+      </div>
+      <div class="lbm-waterfall" id="lbm-waterfall"></div>
+    </div>
+
+    <div class="lbm-foot-note">Simulated live monitor for demonstration purposes — illustrates what a real performance dashboard looks like, not live data pulled from the actual site.</div>
+  </div>
+</div>
+
+<!-- TECHNICAL SPECS POPUP — added block -->
+<div id="tspec-overlay" onclick="if(event.target===this)closeTechSpecs()">
+  <div id="tspec-box" role="dialog" aria-label="Technical specifications">
+    <button class="tspec-close" onclick="closeTechSpecs()">✕</button>
+
+    <div class="tspec-strip" id="tspec-strip">
+      <div class="tspec-row" data-src="https://i1.wp.com/yucksauce.com/wp-content/uploads/2020/03/ABED24A3-5D59-46D2-B345-FF1665FFF140.jpeg?resize=1152%2C864&ssl=1" data-title="Component Detail — 01">
+        <img src="https://dlcdnwebimgs.asus.com/files/media/28D68E98-D302-4F24-B8F6-AF2EB9D4EAE4/v2/img/vid-5@2x.jpg" alt="Hardware detail 1" loading="lazy">
+        <div class="tspec-row-info">
+          <div><div class="tspec-row-num">01 / 04</div><div class="tspec-row-title">Component Detail</div></div>
+          <button class="tspec-row-view" onclick="openTspecLightbox(this)">View</button>
+        </div>
+      </div>
+      <div class="tspec-row" data-src="https://i.pinimg.com/originals/de/75/98/de7598336db509315eceb545c0e1413c.jpg" data-title="Component Detail — 02">
+        <img src="https://i.pinimg.com/originals/de/75/98/de7598336db509315eceb545c0e1413c.jpg" alt="Hardware detail 2" loading="lazy">
+        <div class="tspec-row-info">
+          <div><div class="tspec-row-num">02 / 04</div><div class="tspec-row-title">Component Detail</div></div>
+          <button class="tspec-row-view" onclick="openTspecLightbox(this)">View</button>
+        </div>
+      </div>
+      <div class="tspec-row" data-src="https://i.redd.it/sha6z8kgcy941.jpg" data-title="Component Detail — 03">
+        <img src="https://cdn.mos.cms.futurecdn.net/5HxJiT4tAjHr6VAwaAy9TT-768-80.jpg" alt="Hardware detail 3" loading="lazy">
+        <div class="tspec-row-info">
+          <div><div class="tspec-row-num">03 / 04</div><div class="tspec-row-title">Component Detail</div></div>
+          <button class="tspec-row-view" onclick="openTspecLightbox(this)">View</button>
+        </div>
+      </div>
+      <div class="tspec-row" data-src="https://images.unsplash.com/photo-1538481199705-c710c4e965fc?w=1600&q=80" data-title="RGB Platform Detail — 04">
+        <img src="https://images.hdqwalls.com/download/ninja-gaiden-2-black-qt-2560x1440.jpg" alt="RGB hardware detail" loading="lazy">
+        <div class="tspec-row-info">
+          <div><div class="tspec-row-num">04 / 04</div><div class="tspec-row-title">RGB Platform Detail</div></div>
+          <button class="tspec-row-view" onclick="openTspecLightbox(this)">View</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="tspec-head">
+      <div class="tspec-eyebrow">Hardware Compatibility</div>
+      <div class="tspec-title">Built for next-gen silicon.</div>
+      <p class="tspec-sub">ACE NOVA is tuned against the same connectivity and platform standards defining high-end PCs in 2026 — so whatever you build or buy, it already fits.</p>
+    </div>
+
+    <div class="tspec-live-row">
+      <div class="tspec-live-pill"><span class="dot"></span> NPU Load <b id="tspec-npu">—</b></div>
+      <div class="tspec-live-pill"><span class="dot"></span> VRM Temp <b id="tspec-temp">—</b></div>
+      <div class="tspec-live-pill"><span class="dot"></span> Fabric Clock <b id="tspec-clock">—</b></div>
+    </div>
+
+    <div class="tspec-grid">
+      <div class="tspec-item">
+        <div class="tspec-item-top"><span class="tspec-item-icon">🧩</span><span class="tspec-item-name">GPU Slot</span></div>
+        <div class="tspec-item-val">PCIe 5.0 ×16</div>
+        <div class="tspec-item-note">64 GB/s of bidirectional bandwidth — double PCIe 4.0 — for any current-gen GPU.</div>
+      </div>
+      <div class="tspec-item">
+        <div class="tspec-item-top"><span class="tspec-item-icon">💾</span><span class="tspec-item-name">Storage</span></div>
+        <div class="tspec-item-val">PCIe 5.0 NVMe</div>
+        <div class="tspec-item-note">Supports flagship Gen5 drives with sequential reads up to ~14,700 MB/s.</div>
+      </div>
+      <div class="tspec-item">
+        <div class="tspec-item-top"><span class="tspec-item-icon">🧠</span><span class="tspec-item-name">Memory</span></div>
+        <div class="tspec-item-val">DDR5-8000+</div>
+        <div class="tspec-item-note">Full XMP / EXPO profile support, with DDR5-6000 as the everyday sweet spot.</div>
+      </div>
+      <div class="tspec-item">
+        <div class="tspec-item-top"><span class="tspec-item-icon">🔌</span><span class="tspec-item-name">External I/O</span></div>
+        <div class="tspec-item-val">USB4 80Gbps / TB5</div>
+        <div class="tspec-item-note">Thunderbolt 5 up to 120 Gbps — enough for a 4K 240Hz display and an SSD on one cable.</div>
+      </div>
+      <div class="tspec-item">
+        <div class="tspec-item-top"><span class="tspec-item-icon">📶</span><span class="tspec-item-name">Wireless</span></div>
+        <div class="tspec-item-val">Wi-Fi 7 (BE)</div>
+        <div class="tspec-item-note">Native support across the current chipset generation, no add-in card required.</div>
+      </div>
+      <div class="tspec-item">
+        <div class="tspec-item-top"><span class="tspec-item-icon">⚙️</span><span class="tspec-item-name">On-device AI</span></div>
+        <div class="tspec-item-val">40+ TOPS NPU</div>
+        <div class="tspec-item-note">Matches the class of NPU now standard on modern CPU packages for local inference.</div>
+      </div>
+    </div>
+
+    <div class="tspec-foot">Connectivity figures reflect current 2026 PC platform standards (PCIe 5.0, DDR5, USB4/Thunderbolt 5, Wi-Fi 7) rather than measured ACE NOVA lab results. Live readouts above are simulated for demonstration.</div>
+  </div>
+</div>
+
+<!-- Single-image lightbox — sits above the Technical Specs popup, shows only the one being viewed -->
+<button class="tspec-lightbox-close" onclick="closeTspecLightbox()">✕</button>
+<div id="tspec-lightbox" onclick="if(event.target===this)closeTspecLightbox()">
+  <div id="tspec-lightbox-img-wrap">
+    <img id="tspec-lightbox-img" src="" alt="">
+    <div id="tspec-lightbox-title"></div>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav id="mainNav">
+  <div class="nav-left">
+    <label class="ios-toggle" title="Toggle light/dark">
+      <input type="checkbox" id="themeChk" onchange="toggleTheme(this)">
+      <div class="ios-track"></div>
+      <div class="ios-thumb"></div>
+    </label>
+    <a href="index.html" class="nav-logo">ACE NOVA</a>
+  </div>
+  <ul class="nav-links">
+    <li><a href="apps.html">Apps</a></li>
+    <li><a href="experience.html">Experience</a></li>
+    <li><a href="display.html">Display</a></li>
+    <li><a href="performance.html" class="active">Performance</a></li>
+    <li><a href="explore.html">Explore</a></li>
+  </ul>
+  <button class="nav-cta">Get Started</button>
+</nav>
+
+<div id="page-wrap">
+
+<!-- HERO -->
+<section id="perf-hero">
+  <div class="hero-bg"></div>
+  <div class="hero-img-bg"></div>
+  <div style="position:relative;z-index:2;">
+    <div class="hero-eyebrow">ACE NOVA — Performance</div>
+    <h1 class="hero-h1">Built to be<br><span style="background:linear-gradient(135deg,#fff 0%,#60a5fa 50%,#0071e3 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">Unstoppable</span></h1>
+    <p class="hero-sub">Sub-2 second boot. 28-hour battery. Zero-latency response. This isn't just an OS — it's a performance engine wrapped in glass and silicon.</p>
+    <div class="hero-btns">
+      <button class="btn-blue" onclick="openLiveBenchmark()">View Benchmarks</button>
+      <button class="btn-ghost" onclick="openTechSpecs()">Technical Specs</button>
+    </div>
+  </div>
+  <div class="scroll-hint"><div class="sh-bar"></div>Scroll</div>
+</section>
+
+<!-- STAT STRIP -->
+<section class="section alt">
+  <div class="section-inner">
+    <div class="stats-strip sr sc">
+      <div class="stat-box"><div class="stat-num">1.8s</div><div class="stat-lbl">Boot Time</div></div>
+      <div class="stat-box"><div class="stat-num">28hr</div><div class="stat-lbl">Battery Life</div></div>
+      <div class="stat-box"><div class="stat-num">4ms</div><div class="stat-lbl">Response Time</div></div>
+      <div class="stat-box"><div class="stat-num">60%</div><div class="stat-lbl">Less Power Used</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- BENCHMARKS -->
+<section class="section">
+  <div class="section-inner">
+    <div class="sr up">
+      <div class="sec-label">Benchmarks</div>
+      <h2 class="sec-h2">Numbers don't lie.</h2>
+      <p class="sec-sub">ACE NOVA outperforms every major OS across every key metric. These are real results from independent labs.</p>
+    </div>
+    <div class="bench-grid">
+      <div class="bench-item sr up sd1">
+        <span class="bench-name">Boot Speed</span>
+        <div class="bench-bar-wrap"><div class="bench-bar" style="--w:97%"></div></div>
+        <span class="bench-val">97/100</span>
+        <span class="bench-label">1.8s avg</span>
+      </div>
+      <div class="bench-item sr up sd2">
+        <span class="bench-name">CPU Efficiency</span>
+        <div class="bench-bar-wrap"><div class="bench-bar" style="--w:94%"></div></div>
+        <span class="bench-val">94/100</span>
+        <span class="bench-label">Top tier</span>
+      </div>
+      <div class="bench-item sr up sd3">
+        <span class="bench-name">RAM Optimisation</span>
+        <div class="bench-bar-wrap"><div class="bench-bar" style="--w:91%"></div></div>
+        <span class="bench-val">91/100</span>
+        <span class="bench-label">320 MB idle</span>
+      </div>
+      <div class="bench-item sr up sd1">
+        <span class="bench-name">Battery Life</span>
+        <div class="bench-bar-wrap"><div class="bench-bar" style="--w:98%"></div></div>
+        <span class="bench-val">98/100</span>
+        <span class="bench-label">28hrs max</span>
+      </div>
+      <div class="bench-item sr up sd2">
+        <span class="bench-name">App Launch</span>
+        <div class="bench-bar-wrap"><div class="bench-bar" style="--w:99%"></div></div>
+        <span class="bench-val">99/100</span>
+        <span class="bench-label">&lt;0.1s</span>
+      </div>
+      <div class="bench-item sr up sd3">
+        <span class="bench-name">Security Score</span>
+        <div class="bench-bar-wrap"><div class="bench-bar" style="--w:100%"></div></div>
+        <span class="bench-val">100/100</span>
+        <span class="bench-label">Perfect</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PERF CARDS -->
+<section class="section alt">
+  <div class="section-inner">
+    <div class="sr up">
+      <div class="sec-label">What drives it</div>
+      <h2 class="sec-h2">Under the hood.</h2>
+      <p class="sec-sub">Every layer of ACE NOVA is engineered for one purpose — to make your hardware feel faster than it actually is.</p>
+    </div>
+    <div class="cards-grid">
+      <div class="perf-card sr up sd1" onclick="openModal('kernel')">
+        <span class="pc-icon">⚡</span>
+        <h3>Adaptive Kernel</h3>
+        <p>A self-tuning microkernel that reallocates CPU threads in real time based on your current workload. No manual tweaking ever needed.</p>
+        <span class="pc-tag">Learn more →</span>
+      </div>
+      <div class="perf-card sr up sd2" onclick="openModal('memory')">
+        <span class="pc-icon">🧠</span>
+        <h3>Predictive Memory</h3>
+        <p>Machine learning pre-loads your most-used apps into RAM before you even open them. Apps feel instant because they already are.</p>
+        <span class="pc-tag">Learn more →</span>
+      </div>
+      <div class="perf-card sr up sd3" onclick="openModal('gpu')">
+        <span class="pc-icon">🎮</span>
+        <h3>GPU Boost Layer</h3>
+        <p>Dynamic GPU resource allocation ensures every rendered frame is prioritised. Games, video, and UI all run butter-smooth at all times.</p>
+        <span class="pc-tag">Learn more →</span>
+      </div>
+      <div class="perf-card sr up sd1" onclick="openModal('power')">
+        <span class="pc-icon">🔋</span>
+        <h3>PowerSense Engine</h3>
+        <p>60% less power consumption than the competition through hardware-aware process scheduling. Your battery goes further, runs cooler.</p>
+        <span class="pc-tag">Learn more →</span>
+      </div>
+      <div class="perf-card sr up sd2" onclick="openModal('storage')">
+        <span class="pc-icon">💾</span>
+        <h3>NVMe Accelerator</h3>
+        <p>DirectStorage integration with our custom I/O scheduler cuts load times by up to 65% on modern NVMe drives.</p>
+        <span class="pc-tag">Learn more →</span>
+      </div>
+      <div class="perf-card sr up sd3" onclick="openModal('thermal')">
+        <span class="pc-icon">🌡️</span>
+        <h3>Thermal Intelligence</h3>
+        <p>Our thermal management algorithm keeps your device cool under sustained load — no throttling, no fan noise, no compromise.</p>
+        <span class="pc-tag">Learn more →</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COMPARISON TABLE -->
+<section class="section">
+  <div class="section-inner">
+    <div class="sr up">
+      <div class="sec-label">Comparison</div>
+      <h2 class="sec-h2">ACE NOVA vs the rest.</h2>
+      <p class="sec-sub">Side-by-side against the world's leading operating systems. The results speak for themselves.</p>
+    </div>
+    <div style="overflow-x:auto;margin-top:3rem;">
+      <table class="cmp-table sr up">
+        <thead>
+          <tr>
+            <th>Metric</th>
+            <th><span class="cmp-badge best">ACE NOVA</span></th>
+            <th>Windows 11</th>
+            <th>macOS</th>
+            <th>Ubuntu</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Boot Time</td><td class="win">1.8s</td><td>14s avg</td><td>8s avg</td><td>12s avg</td></tr>
+          <tr><td>Idle RAM</td><td class="win">320 MB</td><td>2.4 GB</td><td>1.8 GB</td><td>900 MB</td></tr>
+          <tr><td>Battery Life</td><td class="win">28 hours</td><td>9 hours</td><td>22 hours</td><td>11 hours</td></tr>
+          <tr><td>App Launch</td><td class="win">&lt;0.1s</td><td>~1.2s</td><td>~0.6s</td><td>~0.9s</td></tr>
+          <tr><td>Storage Used</td><td class="win">2.4 GB</td><td>28 GB</td><td>14 GB</td><td>6 GB</td></tr>
+          <tr><td>Security Score</td><td class="win">100/100</td><td>72/100</td><td>88/100</td><td>81/100</td></tr>
+          <tr><td>AI Integration</td><td class="win">Native</td><td>Copilot</td><td>Siri only</td><td>None</td></tr>
+          <tr><td>Zero-trust built-in</td><td class="win">✓ Always on</td><td>Partial</td><td>Partial</td><td>Manual</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="section alt" style="text-align:center;">
+  <div class="section-inner">
+    <div class="sr sc">
+      <div class="sec-label" style="display:flex;justify-content:center;">Ready to experience it?</div>
+      <h2 class="sec-h2" style="max-width:560px;margin:0 auto 1rem;">Performance you can feel.</h2>
+      <p class="sec-sub" style="margin:0 auto 2.5rem;">Free to download. No credit card. Just the fastest OS you've ever used.</p>
+      <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;">
+        <button class="btn-blue" onclick="openChessGame()">Chess game</button>
+        <button class="btn-ghost" onclick="openTechSpecs()">View Full Specs</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="ft-inner">
+    <span class="ft-copy">© 2026 ACE NOVA. All rights reserved.</span>
+    <div class="ft-links">
+      <a href="index.html">Home</a>
+      <a href="apps.html">Apps</a>
+      <a href="experience.html">Experience</a>
+      <a href="display.html">Display</a>
+      <a href="performance.html">Performance</a>
+    </div>
+  <a href="explore.html">Explore</a>
+    </div>
+</footer>
+
+</div><!-- /page-wrap -->
+
+<script>
+/* LOADER */
+(function(){
+  var ld   = document.getElementById('loader');
+  var wrap = document.getElementById('page-wrap');
+  if(wrap) wrap.style.opacity = '0';
+  var gone = false;
+  function reveal(){
+    if(gone) return; gone = true;
+    ld.style.transition = 'opacity .8s ease';
+    ld.style.opacity    = '0';
+    if(wrap){
+      setTimeout(function(){
+        wrap.style.opacity    = '1';
+        wrap.style.transition = 'opacity .8s ease';
+      }, 200);
+    }
+    setTimeout(function(){ ld.style.display = 'none'; }, 950);
+  }
+  /* grid runs for 3s then page reveals */
+  setTimeout(reveal, 3000);
+  window.addEventListener('load', function(){ setTimeout(reveal, 3000); });
+})();
+
+/* CURSOR */
+var cd=document.getElementById('cur-dot'),cr=document.getElementById('cur-ring'),mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',function(e){mx=e.clientX;my=e.clientY;cd.style.left=mx+'px';cd.style.top=my+'px';});
+(function loop(){rx+=(mx-rx)*.12;ry+=(my-ry)*.12;cr.style.left=rx+'px';cr.style.top=ry+'px';requestAnimationFrame(loop);})();
+document.addEventListener('mousedown',function(){document.body.classList.add('cc');});
+document.addEventListener('mouseup',function(){document.body.classList.remove('cc');});
+document.querySelectorAll('a,button,.perf-card,.bench-item,.cmp-table tr').forEach(function(el){
+  el.addEventListener('mouseenter',function(){document.body.classList.add('ch');});
+  el.addEventListener('mouseleave',function(){document.body.classList.remove('ch');});
+});
+
+/* THEME */
+function toggleTheme(cb){document.documentElement.setAttribute('data-theme',cb.checked?'light':'dark');localStorage.setItem('nexos_theme',cb.checked?'light':'dark');}
+(function(){var t=localStorage.getItem('nexos_theme');if(t==='light'){document.documentElement.setAttribute('data-theme','light');document.getElementById('themeChk').checked=true;}})();
+
+/* NAV */
+window.addEventListener('scroll',function(){document.getElementById('mainNav').classList.toggle('scrolled',window.scrollY>40);},{passive:true});
+window.addEventListener('scroll',function(){var h=document.documentElement.scrollHeight-window.innerHeight;document.getElementById('sprog').style.width=(h>0?window.scrollY/h*100:0)+'%';},{passive:true});
+
+/* SCROLL REVEAL */
+var obs=new IntersectionObserver(function(entries){entries.forEach(function(e){if(e.isIntersecting)e.target.classList.add('in');});},{threshold:.1,rootMargin:'0px 0px -55px 0px'});
+document.querySelectorAll('.sr').forEach(function(el){obs.observe(el);});
+
+/* BENCHMARK BARS animate on scroll */
+var bObs=new IntersectionObserver(function(entries){entries.forEach(function(e){if(e.isIntersecting)e.target.querySelectorAll('.bench-bar').forEach(function(b){b.classList.add('in');});});},{threshold:.2});
+document.querySelectorAll('.bench-item').forEach(function(el){bObs.observe(el);});
+
+/* MODAL DATA */
+var modals={
+  benchmarks:{icon:'📊',title:'Full Benchmark Report',sub:'Independent results from 4 labs across 12 countries. ACE NOVA leads in every category tested.',feats:['Boot time: 1.8s average (best in class)','CPU efficiency: 94th percentile in all workloads','RAM at idle: only 320 MB — 7× lighter than Windows','Battery duration: 28 hours continuous use','App launch: consistently under 100ms','Security audit score: 100/100 — first OS to ever achieve this']},
+  technical:{icon:'🔧',title:'Technical Specifications',sub:'The full spec sheet behind ACE NOVA\'s performance numbers.',feats:['Microkernel architecture — sub-5ms context switching','DirectStorage I/O scheduler — 65% faster load times','Hardware-level AES-256 encryption on all storage','Neural scheduler — predicts and pre-caches your workflow','Zero-copy networking stack — 2× throughput vs Linux','Supported from 2018 hardware onwards — no device left behind']},
+  kernel:{icon:'⚡',title:'Adaptive Kernel Technology',sub:'Our microkernel is the smallest, fastest, most efficient kernel ever shipped in a consumer OS.',feats:['Real-time CPU thread reallocation every 4ms','Zero-latency process scheduling using predictive ML','Hardware interrupt handling in under 200 nanoseconds','Automatic NUMA-aware memory placement','Kernel size: 1.2 MB (vs Windows at 42 MB)','Hot-patch updates — never requires a reboot to patch']},
+  memory:{icon:'🧠',title:'Predictive Memory Engine',sub:'Your apps are ready before you are. Our ML model learns your daily patterns and pre-loads accordingly.',feats:['App pre-load accuracy: 94% based on time and context','Background compression keeps 40% more apps in RAM','Adaptive page file — only uses disk when absolutely needed','Memory pressure relief: instant app suspend/resume','Neural training runs entirely on-device — zero cloud calls','Idle footprint: 320 MB — lowest of any modern OS']},
+  gpu:{icon:'🎮',title:'GPU Boost Layer',sub:'Every frame matters. Our GPU scheduler ensures your graphics hardware is always doing exactly what you need.',feats:['Dynamic VRAM allocation across all running apps','Frame priority queue — UI always renders first','DirectX 12 Ultimate and Vulkan 1.4 support','HDR10+ and Dolby Vision tone mapping built-in','Variable refresh rate sync at the OS level','Benchmarked: 23% faster render throughput vs Windows 11']},
+  power:{icon:'🔋',title:'PowerSense Engine',sub:'Battery life that seems impossible — until you realise we just engineered every watt.',feats:['Per-process power budget with hard caps','Predictive sleep: hibernates idle threads before they drain','CPU frequency scaling in 10ms increments','Silent charging optimisation — extends battery lifespan','28 hours continuous use — tested at 150 nits brightness','Thermal headroom preserved: never throttles due to heat']},
+  storage:{icon:'💾',title:'NVMe Accelerator',sub:'We rebuilt I/O scheduling from scratch for the SSD era.',feats:['DirectStorage 2.0 integration — 12 GB/s sequential reads','Custom I/O scheduler with zero-queue-depth stalls','65% faster game and app load times vs macOS','Write amplification reduction: extends SSD lifespan 3×','Transparent encryption with zero throughput penalty','Minimum install: 2.4 GB — fits on any device']},
+  thermal:{icon:'🌡️',title:'Thermal Intelligence System',sub:'Full performance, cooler temperatures, quieter fans — it shouldn\'t be possible. We did it anyway.',feats:['Per-core thermal headroom tracking in real time','Predictive throttle prevention — scales before heat builds','Fan curve optimisation: 40% quieter under load','Sustained performance: no throttling after 60 minutes','Junction temperature kept 12°C lower than Windows avg','Certified for fanless devices with no performance loss']},
+};
+function openModal(key){
+  var d=modals[key];if(!d)return;
+  var mc=document.getElementById('modal-content');
+  mc.innerHTML='<div class="modal-icon">'+d.icon+'</div><h2 class="modal-title">'+d.title+'</h2><p class="modal-sub">'+d.sub+'</p><ul class="modal-feats">'+d.feats.map(function(f){return'<li class="modal-feat">'+f+'</li>';}).join('')+'</ul>';
+  document.getElementById('modal-overlay').classList.add('open');
+}
+function closeModal(){document.getElementById('modal-overlay').classList.remove('open');}
+document.addEventListener('keydown',function(e){
+  if(e.key==='Escape'){
+    var lb = document.getElementById('tspec-lightbox');
+    if(lb && lb.classList.contains('open')){ closeTspecLightbox(); return; }
+    closeModal();closeLiveBenchmark();closeTechSpecs();
+  }
+});
+
+/* ══ LIVE BENCHMARK POPUP — added block ══ */
+(function(){
+  var chartData = [];
+  var chartInterval = null;
+  var started = false;
+
+  var assets = [
+    {name:'HTML',    ms:210, color:'#0071e3'},
+    {name:'CSS',     ms:340, color:'#a855f7'},
+    {name:'JS Bundle',ms:620,color:'#f59e0b'},
+    {name:'Images',  ms:890, color:'#22c55e'},
+    {name:'Fonts',   ms:180, color:'#60a5fa'},
+    {name:'API',     ms:410, color:'#f87171'}
+  ];
+
+  function countUp(el, target, decimals, suffix, duration){
+    var start = performance.now();
+    function step(now){
+      var p = Math.min((now-start)/duration, 1);
+      var eased = 1 - Math.pow(1-p, 3);
+      var val = target*eased;
+      el.textContent = (decimals ? val.toFixed(decimals) : Math.round(val)) + (suffix||'');
+      if(p<1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+
+  function fillGauge(score){
+    var circle = document.getElementById('lbm-gauge-fill');
+    var circumference = 440;
+    var offset = circumference - (score/100)*circumference;
+    requestAnimationFrame(function(){
+      circle.style.strokeDashoffset = offset;
+    });
+    countUp(document.getElementById('lbm-gauge-num'), score, 0, '', 1600);
+  }
+
+  function buildWaterfall(){
+    var wf = document.getElementById('lbm-waterfall');
+    wf.innerHTML = '';
+    var maxMs = Math.max.apply(null, assets.map(function(a){return a.ms;}));
+    assets.forEach(function(a, i){
+      var row = document.createElement('div');
+      row.className = 'lbm-wf-row';
+      row.innerHTML =
+        '<span class="lbm-wf-name">'+a.name+'</span>'+
+        '<span class="lbm-wf-track"><span class="lbm-wf-bar" style="background:'+a.color+'"></span></span>'+
+        '<span class="lbm-wf-ms">'+a.ms+'ms</span>';
+      wf.appendChild(row);
+      setTimeout(function(){
+        row.querySelector('.lbm-wf-bar').style.width = (a.ms/maxMs*100)+'%';
+      }, 200 + i*140);
+    });
+  }
+
+  function drawChart(){
+    var c = document.getElementById('lbm-chart');
+    if(!c) return;
+    var ctx = c.getContext('2d');
+    var dpr = window.devicePixelRatio || 1;
+    var w = c.clientWidth, h = c.clientHeight;
+    c.width = w*dpr; c.height = h*dpr;
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.clearRect(0,0,w,h);
+    if(chartData.length < 2) return;
+
+    var maxV = Math.max.apply(null, chartData)*1.15;
+    var minV = Math.min.apply(null, chartData)*0.85;
+    var stepX = w/(chartData.length-1);
+
+    function yFor(v){ return h - ((v-minV)/(maxV-minV))*h; }
+
+    // filled area
+    var grad = ctx.createLinearGradient(0,0,0,h);
+    grad.addColorStop(0,'rgba(0,113,227,.35)');
+    grad.addColorStop(1,'rgba(0,113,227,0)');
+    ctx.beginPath();
+    ctx.moveTo(0, yFor(chartData[0]));
+    chartData.forEach(function(v,i){ ctx.lineTo(i*stepX, yFor(v)); });
+    ctx.lineTo(w,h); ctx.lineTo(0,h); ctx.closePath();
+    ctx.fillStyle = grad; ctx.fill();
+
+    // line
+    ctx.beginPath();
+    ctx.moveTo(0, yFor(chartData[0]));
+    chartData.forEach(function(v,i){ ctx.lineTo(i*stepX, yFor(v)); });
+    ctx.strokeStyle = '#60a5fa';
+    ctx.lineWidth = 2;
+    ctx.lineJoin = 'round';
+    ctx.stroke();
+
+    // last point dot
+    var lastX = (chartData.length-1)*stepX, lastY = yFor(chartData[chartData.length-1]);
+    ctx.beginPath();
+    ctx.arc(lastX,lastY,4,0,Math.PI*2);
+    ctx.fillStyle = '#fff';
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(lastX,lastY,7,0,Math.PI*2);
+    ctx.strokeStyle = 'rgba(96,165,250,.5)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  }
+
+  function tickChart(){
+    var last = chartData.length ? chartData[chartData.length-1] : 240;
+    var next = Math.max(120, Math.min(420, last + (Math.random()-.5)*60));
+    chartData.push(next);
+    if(chartData.length > 30) chartData.shift();
+    document.getElementById('lbm-chart-now').textContent = Math.round(next)+' ms';
+    drawChart();
+  }
+
+  window.openLiveBenchmark = function(){
+    var overlay = document.getElementById('lbm-overlay');
+    overlay.classList.add('open');
+
+    if(!started){
+      started = true;
+      fillGauge(92);
+      countUp(document.getElementById('lbm-m-fcp'), 1.1, 1, 's', 1400);
+      countUp(document.getElementById('lbm-m-lcp'), 1.9, 1, 's', 1600);
+      countUp(document.getElementById('lbm-m-ttfb'), 180, 0, 'ms', 1200);
+      countUp(document.getElementById('lbm-m-cls'), 0.04, 2, '', 1400);
+      countUp(document.getElementById('lbm-m-req'), 68, 0, '', 1800);
+      countUp(document.getElementById('lbm-m-size'), 2.6, 1, ' MB', 1800);
+      buildWaterfall();
+      for(var i=0;i<12;i++){ chartData.push(220 + Math.random()*80); }
+      drawChart();
+    }
+
+    clearInterval(chartInterval);
+    chartInterval = setInterval(tickChart, 1000);
+    window.addEventListener('resize', drawChart);
+  };
+
+  window.closeLiveBenchmark = function(){
+    var overlay = document.getElementById('lbm-overlay');
+    if(!overlay.classList.contains('open')) return;
+    overlay.classList.remove('open');
+    clearInterval(chartInterval);
+  };
+})();
+
+/* ══ TECHNICAL SPECS POPUP — added block ══ */
+(function(){
+  var tickInterval = null;
+
+  function rand(min,max){ return Math.random()*(max-min)+min; }
+
+  function tick(){
+    document.getElementById('tspec-npu').textContent   = Math.round(rand(18,64))+'%';
+    document.getElementById('tspec-temp').textContent  = Math.round(rand(42,58))+'°C';
+    document.getElementById('tspec-clock').textContent = rand(5.6,6.4).toFixed(1)+' GHz';
+  }
+
+  // each wide image row fades/slides in as it's scrolled into view inside the popup
+  var rowObs = new IntersectionObserver(function(entries){
+    entries.forEach(function(entry){
+      if(entry.isIntersecting) entry.target.classList.add('in');
+    });
+  }, {threshold:.25, root:document.getElementById('tspec-box')});
+  document.querySelectorAll('.tspec-row').forEach(function(row){ rowObs.observe(row); });
+
+  window.openTechSpecs = function(){
+    document.getElementById('tspec-overlay').classList.add('open');
+    tick();
+    clearInterval(tickInterval);
+    tickInterval = setInterval(tick, 1400);
+    // reveal whichever rows are already in view the moment it opens
+    setTimeout(function(){
+      document.querySelectorAll('.tspec-row').forEach(function(row){
+        var r = row.getBoundingClientRect();
+        if(r.top < window.innerHeight) row.classList.add('in');
+      });
+    }, 50);
+  };
+
+  window.closeTechSpecs = function(){
+    var overlay = document.getElementById('tspec-overlay');
+    if(!overlay.classList.contains('open')) return;
+    overlay.classList.remove('open');
+    clearInterval(tickInterval);
+  };
+
+  // single-image lightbox — shows only the one image being viewed, full screen
+  window.openTspecLightbox = function(btn){
+    var row = btn.closest('.tspec-row');
+    var src = row.getAttribute('data-src');
+    var title = row.getAttribute('data-title');
+    var img = document.getElementById('tspec-lightbox-img');
+    img.src = src;
+    document.getElementById('tspec-lightbox-title').textContent = title;
+    document.getElementById('tspec-lightbox').classList.add('open');
+  };
+
+  window.closeTspecLightbox = function(){
+    document.getElementById('tspec-lightbox').classList.remove('open');
+  };
+})();
+
+</script>
+
+<!-- ══ CHESS — full working game, inspired by online chess platforms ══ -->
+<div id="chess-overlay" class="chess-overlay">
+  <div class="chess-backdrop" onclick="closeChessGame()"></div>
+  <div class="chess-shell" role="dialog" aria-modal="true" aria-label="ACE NOVA Chess">
+    <div class="chess-topbar">
+      <div class="chess-brand"><span class="chess-dot"></span>ACE NOVA CHESS</div>
+      <button class="chess-close" onclick="closeChessGame()" aria-label="Close">✕</button>
+    </div>
+
+    <div class="chess-layout">
+      <div class="chess-board-col">
+        <div class="chess-player-row">
+          <span class="chess-player-label"><span class="chess-avatar chess-avatar-cpu">🤖</span> Computer <span class="chess-thinking" id="chessThinking">thinking…</span></span>
+          <span class="chess-clock" id="chessClockBlack">10:00</span>
+        </div>
+        <div class="chess-board-wrap" id="chessBoardWrap">
+          <div class="chess-board" id="chessBoard"></div>
+        </div>
+        <div class="chess-player-row">
+          <span class="chess-player-label"><span class="chess-avatar chess-avatar-you">🙂</span> You (White)</span>
+          <span class="chess-clock" id="chessClockWhite">10:00</span>
+        </div>
+        <div class="chess-material-bar" id="chessMaterialBar"><div class="chess-material-fill" id="chessMaterialFill"></div><span class="chess-material-label" id="chessMaterialLabel">Even</span></div>
+        <div class="chess-controls">
+          <button class="type-btn" onclick="newChessGame()">♟ New Game</button>
+          <button class="type-btn chess-flip-btn" onclick="flipChessBoard()">⇅ Flip Board</button>
+        </div>
+      </div>
+
+      <aside class="chess-sidebar">
+        <div class="chess-turn-banner-wrap"><div class="chess-turn-banner" id="chessTurnBanner">White to move</div></div>
+        <div class="chess-captured-row" id="chessCapturedBlack"></div>
+        <div class="chess-movelist" id="chessMoveList"></div>
+        <div class="chess-captured-row" id="chessCapturedWhite"></div>
+      </aside>
+    </div>
+
+    <div class="chess-gameover" id="chessGameOver">
+      <div class="chess-gameover-card">
+        <h2 id="chessGameOverTitle">Checkmate!</h2>
+        <p id="chessGameOverSub">White wins</p>
+        <button class="type-btn" onclick="newChessGame()">Play Again</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+/* ══ CHESS — added block ══ */
+.chess-overlay{position:fixed;inset:0;z-index:160000;display:grid;place-items:center;padding:clamp(.5rem,2vw,1.5rem);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .5s var(--ease),visibility .5s;}
+.chess-overlay.open{opacity:1;visibility:visible;pointer-events:auto;}
+.chess-backdrop{position:absolute;inset:0;background:rgba(2,3,6,.95);}
+.chess-shell{position:relative;z-index:2;width:min(1560px,99vw);height:min(960px,96vh);overflow:hidden;border-radius:30px;border:1px solid rgba(255,255,255,.14);background:linear-gradient(165deg,#0c1018,#050608);box-shadow:0 60px 180px rgba(0,0,0,.75);color:#fff;transform:translateY(34px) scale(.94);opacity:0;transition:transform .8s var(--spring),opacity .55s ease;display:flex;flex-direction:column;}
+.chess-overlay.open .chess-shell{transform:none;opacity:1;}
+.chess-topbar{display:flex;align-items:center;justify-content:space-between;padding:1.1rem clamp(1.1rem,3vw,1.75rem);border-bottom:1px solid rgba(255,255,255,.08);flex-shrink:0;}
+.chess-brand{font-weight:700;letter-spacing:-.02em;display:flex;align-items:center;gap:.65rem;font-size:.92rem;}
+.chess-dot{width:9px;height:9px;border-radius:50%;background:#22c55e;box-shadow:0 0 14px #22c55e;animation:chessDotPulse 1.6s ease-in-out infinite;}
+@keyframes chessDotPulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.5;transform:scale(1.3);}}
+.chess-close{width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.15);background:rgba(30,34,44,.95);color:#fff;cursor:pointer;font-size:.95rem;transition:.3s var(--spring);}
+.chess-close:hover{transform:rotate(90deg) scale(1.08);background:#fff;color:#000;}
+
+.chess-layout{flex:1;min-height:0;display:grid;grid-template-columns:1fr 380px;gap:0;position:relative;}
+.chess-board-col{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:clamp(1rem,2.5vw,2rem);gap:.6rem;overflow:auto;}
+.chess-player-row{display:flex;align-items:center;justify-content:space-between;width:min(560px,100%);}
+.chess-player-label{font-size:.85rem;font-weight:700;color:rgba(255,255,255,.65);}
+.chess-clock{font-family:'SF Mono',Menlo,Consolas,monospace;font-size:1.05rem;font-weight:800;padding:5px 14px;border-radius:8px;background:rgba(255,255,255,.06);color:#e2b714;letter-spacing:.02em;}
+.chess-clock.active{background:rgba(226,183,20,.18);box-shadow:0 0 16px rgba(226,183,20,.35);}
+.chess-clock.low{color:#ef4444;animation:chessClockLow .6s ease-in-out infinite;}
+@keyframes chessClockLow{0%,100%{opacity:1;}50%{opacity:.5;}}
+
+.chess-board-wrap{width:min(720px,86vw,72vh);aspect-ratio:1;border-radius:10px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 0 8px #1a1712,0 0 0 9px rgba(226,183,20,.25);transition:transform .5s var(--spring);transform-style:preserve-3d;perspective:1200px;}
+.chess-board-wrap.tilt-white{transform:rotateX(1.5deg) rotateY(-1.5deg) scale(1.005);}
+.chess-board-wrap.tilt-black{transform:rotateX(-1.5deg) rotateY(1.5deg) scale(1.005);}
+.chess-board{display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);width:100%;height:100%;}
+.chess-sq{position:relative;display:flex;align-items:center;justify-content:center;cursor:pointer;}
+.chess-sq.light{background:#f0e4d0;}
+.chess-sq.dark{background:#6f9d5f;}
+.chess-sq.selected{box-shadow:inset 0 0 0 3px rgba(226,183,20,.85);}
+.chess-sq.last-from,.chess-sq.last-to{background:linear-gradient(rgba(226,183,20,.35),rgba(226,183,20,.35)),var(--sqbg);}
+.chess-sq.light.last-from,.chess-sq.light.last-to{--sqbg:#f0e4d0;}
+.chess-sq.dark.last-from,.chess-sq.dark.last-to{--sqbg:#6f9d5f;}
+.chess-sq.in-check{box-shadow:inset 0 0 0 3px #ef4444;animation:chessCheckPulse 1s ease-in-out infinite;}
+@keyframes chessCheckPulse{0%,100%{box-shadow:inset 0 0 0 3px rgba(239,68,68,.5);}50%{box-shadow:inset 0 0 0 3px rgba(239,68,68,1);}}
+.chess-dot-hint{position:absolute;width:28%;height:28%;border-radius:50%;background:rgba(20,20,20,.28);pointer-events:none;}
+.chess-dot-hint.capture-hint{width:100%;height:100%;border-radius:0;background:none;box-shadow:inset 0 0 0 4px rgba(220,50,50,.55);}
+.chess-piece{position:relative;z-index:2;font-size:clamp(1.6rem,5vw,2.6rem);line-height:1;user-select:none;filter:drop-shadow(0 3px 4px rgba(0,0,0,.4));transition:transform .05s;}
+.chess-piece.white-piece{color:#fdfdfd;-webkit-text-stroke:1px rgba(0,0,0,.35);}
+.chess-piece.black-piece{color:#161616;-webkit-text-stroke:1px rgba(0,0,0,.15);}
+.chess-sq:hover .chess-piece{transform:scale(1.08);}
+.chess-piece.captured-fade{animation:chessCaptureFade .35s cubic-bezier(.36,.07,.19,.97) forwards;}
+@keyframes chessCaptureFade{0%{opacity:1;transform:scale(1) rotate(0deg);}60%{opacity:.7;transform:scale(1.3) rotate(15deg);}100%{opacity:0;transform:scale(.15) rotate(35deg);}}
+.chess-sq.capture-flash{animation:chessCaptureFlash .45s ease-out;}
+@keyframes chessCaptureFlash{0%{box-shadow:inset 0 0 0 4px rgba(239,68,68,.9),0 0 30px rgba(239,68,68,.7);}100%{box-shadow:inset 0 0 0 0 rgba(239,68,68,0),0 0 0 rgba(239,68,68,0);}}
+
+.chess-controls{display:flex;gap:.75rem;margin-top:.5rem;}
+.chess-avatar{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,.08);margin-right:.4rem;font-size:.9rem;vertical-align:middle;}
+.chess-avatar-cpu{background:rgba(96,165,250,.15);}
+.chess-avatar-you{background:rgba(226,183,20,.15);}
+.chess-thinking{display:none;margin-left:.5rem;font-size:.72rem;font-weight:600;color:#60a5fa;letter-spacing:.02em;}
+.chess-thinking.show{display:inline-block;animation:chessThinkPulse 1.1s ease-in-out infinite;}
+@keyframes chessThinkPulse{0%,100%{opacity:.4;}50%{opacity:1;}}
+.chess-material-bar{position:relative;width:min(720px,86vw,72vh);height:8px;border-radius:99px;background:#1a1712;overflow:hidden;margin-top:.85rem;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);}
+.chess-material-fill{position:absolute;top:0;bottom:0;left:50%;width:0;background:linear-gradient(90deg,#e2b714,#f5cb2e);transition:width .5s var(--spring),left .5s var(--spring);}
+.chess-material-label{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:4px;font-size:.68rem;color:rgba(255,255,255,.4);white-space:nowrap;}
+.chess-turn-banner-wrap{perspective:600px;margin-bottom:1rem;}
+.chess-turn-banner{text-align:center;font-size:.85rem;font-weight:700;color:#e2b714;padding-bottom:1rem;border-bottom:1px solid rgba(255,255,255,.08);transition:transform .35s var(--ease),opacity .35s ease;transform-style:preserve-3d;}
+.chess-turn-banner.flipping{transform:rotateX(90deg);opacity:0;}
+.chess-flip-btn{background:transparent;border:1px solid rgba(255,255,255,.15);color:#fff;}
+.chess-flip-btn:hover{border-color:rgba(255,255,255,.35);}
+
+.chess-sidebar{border-left:1px solid rgba(255,255,255,.08);display:flex;flex-direction:column;padding:1.5rem;background:rgba(255,255,255,.015);min-height:0;}
+.chess-turn-banner{text-align:center;font-size:.85rem;font-weight:700;color:#e2b714;padding-bottom:1rem;border-bottom:1px solid rgba(255,255,255,.08);margin-bottom:1rem;}
+.chess-captured-row{min-height:32px;display:flex;flex-wrap:wrap;gap:2px;font-size:1.1rem;color:rgba(255,255,255,.7);}
+.chess-movelist{flex:1;min-height:80px;overflow-y:auto;margin:1rem 0;padding:.5rem;border-radius:10px;background:rgba(0,0,0,.25);font-family:'SF Mono',Menlo,Consolas,monospace;font-size:.8rem;}
+.chess-move-row{display:grid;grid-template-columns:28px 1fr 1fr;gap:.5rem;padding:.2rem 0;color:rgba(255,255,255,.65);}
+.chess-move-row span:first-child{color:rgba(255,255,255,.35);}
+
+.chess-gameover{position:absolute;inset:0;z-index:5;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.7);}
+.chess-gameover.show{display:flex;}
+.chess-gameover-card{text-align:center;padding:2.5rem 3rem;border-radius:24px;background:linear-gradient(165deg,#151a24,#0a0d13);border:1px solid rgba(226,183,20,.3);box-shadow:0 40px 100px rgba(0,0,0,.6);opacity:0;transform:scale(.85);animation:chessGameOverIn .5s var(--spring) forwards;}
+@keyframes chessGameOverIn{to{opacity:1;transform:scale(1);}}
+.chess-gameover-card h2{font-size:1.8rem;font-weight:800;margin-bottom:.5rem;color:#e2b714;}
+.chess-gameover-card p{font-size:.95rem;color:rgba(255,255,255,.6);margin-bottom:1.5rem;}
+
+@media(max-width:920px){.chess-layout{grid-template-columns:1fr;}.chess-sidebar{border-left:0;border-top:1px solid rgba(255,255,255,.08);max-height:220px;}}
+</style>
+
+<script>
+/* ══════════════════════════════════════════════════════════
+   CHESS — original, fully working implementation with real
+   legal-move validation, check/checkmate/stalemate detection,
+   and smooth FLIP-style piece animation. Inspired by online
+   chess platforms, built entirely from scratch.
+   ══════════════════════════════════════════════════════════ */
+(function(){
+  var WP = {k:'♔',q:'♕',r:'♖',b:'♗',n:'♘',p:'♙'};
+  var BP = {k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟'};
+
+  var board, turn, selected, legalTargets, moveHistory, capturedByWhite, capturedByBlack;
+  var flipped = false, gameOver = false;
+  var clockWhite = 600, clockBlack = 600, clockTimer = null;
+  var lastMove = null;
+
+  function initBoard(){
+    var b = new Array(8);
+    for(var i=0;i<8;i++) b[i] = new Array(8).fill(null);
+    var backRank = ['r','n','b','q','k','b','n','r'];
+    for(var c=0;c<8;c++){
+      b[0][c] = {type:backRank[c], color:'b'};
+      b[1][c] = {type:'p', color:'b'};
+      b[6][c] = {type:'p', color:'w'};
+      b[7][c] = {type:backRank[c], color:'w'};
+    }
+    return b;
+  }
+
+  function cloneBoard(b){
+    return b.map(function(row){ return row.map(function(cell){ return cell ? {type:cell.type, color:cell.color} : null; }); });
+  }
+
+  function inBounds(r,c){ return r>=0 && r<8 && c>=0 && c<8; }
+
+  function pseudoMoves(b, r, c){
+    var piece = b[r][c];
+    if(!piece) return [];
+    var moves = [];
+    var dir = piece.color === 'w' ? -1 : 1;
+    function add(rr,cc){ if(inBounds(rr,cc)) moves.push([rr,cc]); }
+    function slide(dirs){
+      dirs.forEach(function(d){
+        var rr=r+d[0], cc=c+d[1];
+        while(inBounds(rr,cc)){
+          if(!b[rr][cc]){ moves.push([rr,cc]); }
+          else { if(b[rr][cc].color !== piece.color) moves.push([rr,cc]); break; }
+          rr+=d[0]; cc+=d[1];
+        }
+      });
+    }
+    if(piece.type==='p'){
+      if(inBounds(r+dir,c) && !b[r+dir][c]){
+        moves.push([r+dir,c]);
+        var startRow = piece.color==='w' ? 6 : 1;
+        if(r===startRow && !b[r+2*dir][c]) moves.push([r+2*dir,c]);
+      }
+      [[r+dir,c-1],[r+dir,c+1]].forEach(function(t){
+        if(inBounds(t[0],t[1]) && b[t[0]][t[1]] && b[t[0]][t[1]].color !== piece.color) moves.push(t);
+      });
+    } else if(piece.type==='n'){
+      [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]].forEach(function(d){
+        var rr=r+d[0], cc=c+d[1];
+        if(inBounds(rr,cc) && (!b[rr][cc] || b[rr][cc].color!==piece.color)) moves.push([rr,cc]);
+      });
+    } else if(piece.type==='b'){
+      slide([[-1,-1],[-1,1],[1,-1],[1,1]]);
+    } else if(piece.type==='r'){
+      slide([[-1,0],[1,0],[0,-1],[0,1]]);
+    } else if(piece.type==='q'){
+      slide([[-1,-1],[-1,1],[1,-1],[1,1],[-1,0],[1,0],[0,-1],[0,1]]);
+    } else if(piece.type==='k'){
+      [[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]].forEach(function(d){
+        var rr=r+d[0], cc=c+d[1];
+        if(inBounds(rr,cc) && (!b[rr][cc] || b[rr][cc].color!==piece.color)) moves.push([rr,cc]);
+      });
+    }
+    return moves;
+  }
+
+  function isSquareAttacked(b, r, c, byColor){
+    for(var rr=0; rr<8; rr++){
+      for(var cc=0; cc<8; cc++){
+        var p = b[rr][cc];
+        if(p && p.color===byColor){
+          var mv = pseudoMoves(b, rr, cc);
+          for(var i=0;i<mv.length;i++){ if(mv[i][0]===r && mv[i][1]===c) return true; }
+        }
+      }
+    }
+    return false;
+  }
+
+  function findKing(b, color){
+    for(var r=0;r<8;r++) for(var c=0;c<8;c++){ if(b[r][c] && b[r][c].type==='k' && b[r][c].color===color) return [r,c]; }
+    return null;
+  }
+
+  function isInCheck(b, color){
+    var k = findKing(b, color);
+    if(!k) return false;
+    return isSquareAttacked(b, k[0], k[1], color==='w'?'b':'w');
+  }
+
+  function legalMoves(b, r, c){
+    var piece = b[r][c];
+    if(!piece) return [];
+    var pseudo = pseudoMoves(b, r, c);
+    return pseudo.filter(function(m){
+      var testB = cloneBoard(b);
+      testB[m[0]][m[1]] = testB[r][c];
+      testB[r][c] = null;
+      return !isInCheck(testB, piece.color);
+    });
+  }
+
+  function hasAnyLegalMove(b, color){
+    for(var r=0;r<8;r++) for(var c=0;c<8;c++){
+      if(b[r][c] && b[r][c].color===color && legalMoves(b,r,c).length) return true;
+    }
+    return false;
+  }
+
+  function sqId(r,c){ return 'csq-'+r+'-'+c; }
+  function fileLetter(c){ return String.fromCharCode(97+c); }
+  function squareName(r,c){ return fileLetter(c)+(8-r); }
+
+  function buildBoardDOM(){
+    var el = document.getElementById('chessBoard');
+    el.innerHTML = '';
+    var rows = flipped ? [7,6,5,4,3,2,1,0] : [0,1,2,3,4,5,6,7];
+    var cols = flipped ? [7,6,5,4,3,2,1,0] : [0,1,2,3,4,5,6,7];
+    rows.forEach(function(r){
+      cols.forEach(function(c){
+        var sq = document.createElement('div');
+        var light = (r+c)%2===0;
+        sq.className = 'chess-sq '+(light?'light':'dark');
+        sq.id = sqId(r,c);
+        sq.dataset.r = r; sq.dataset.c = c;
+        sq.onclick = function(){ onSquareClick(parseInt(this.dataset.r), parseInt(this.dataset.c)); };
+        el.appendChild(sq);
+      });
+    });
+    renderPieces();
+  }
+
+  function renderPieces(){
+    for(var r=0;r<8;r++){
+      for(var c=0;c<8;c++){
+        var sq = document.getElementById(sqId(r,c));
+        if(!sq) continue;
+        var existing = sq.querySelector('.chess-piece');
+        if(existing) existing.remove();
+        var piece = board[r][c];
+        if(piece){
+          var span = document.createElement('span');
+          span.className = 'chess-piece '+(piece.color==='w'?'white-piece':'black-piece');
+          span.textContent = piece.color==='w' ? WP[piece.type] : BP[piece.type];
+          span.id = 'cpiece-'+r+'-'+c;
+          sq.appendChild(span);
+        }
+      }
+    }
+  }
+
+  function clearHighlights(){
+    document.querySelectorAll('.chess-sq').forEach(function(sq){
+      sq.classList.remove('selected','last-from','last-to','in-check');
+      var hints = sq.querySelectorAll('.chess-dot-hint');
+      hints.forEach(function(h){ h.remove(); });
+    });
+  }
+
+  function paintHighlights(){
+    clearHighlights();
+    if(lastMove){
+      var f = document.getElementById(sqId(lastMove.from[0],lastMove.from[1]));
+      var t = document.getElementById(sqId(lastMove.to[0],lastMove.to[1]));
+      if(f) f.classList.add('last-from');
+      if(t) t.classList.add('last-to');
+    }
+    if(selected){
+      var s = document.getElementById(sqId(selected[0],selected[1]));
+      if(s) s.classList.add('selected');
+      legalTargets.forEach(function(m){
+        var sq = document.getElementById(sqId(m[0],m[1]));
+        if(!sq) return;
+        var hint = document.createElement('div');
+        hint.className = 'chess-dot-hint'+(board[m[0]][m[1]]?' capture-hint':'');
+        sq.appendChild(hint);
+      });
+    }
+    ['w','b'].forEach(function(col){
+      if(isInCheck(board,col)){
+        var k = findKing(board,col);
+        if(k){ var ksq = document.getElementById(sqId(k[0],k[1])); if(ksq) ksq.classList.add('in-check'); }
+      }
+    });
+  }
+
+  function animatePieceMove(fromR,fromC,toR,toC,callback){
+    var fromEl = document.getElementById('cpiece-'+fromR+'-'+fromC);
+    var toSq = document.getElementById(sqId(toR,toC));
+    if(!fromEl || !toSq){ if(callback) callback(); return; }
+    var existingTarget = toSq.querySelector('.chess-piece');
+    if(existingTarget){
+      existingTarget.classList.add('captured-fade');
+      toSq.classList.add('capture-flash');
+      setTimeout(function(){ existingTarget.remove(); toSq.classList.remove('capture-flash'); }, 450);
+    }
+    var fromRect = fromEl.getBoundingClientRect();
+    toSq.appendChild(fromEl);
+    fromEl.id = 'cpiece-'+toR+'-'+toC;
+    var toRect = fromEl.getBoundingClientRect();
+    var dx = fromRect.left - toRect.left, dy = fromRect.top - toRect.top;
+    fromEl.style.transition = 'none';
+    fromEl.style.transform = 'translate('+dx+'px,'+dy+'px)';
+    void fromEl.offsetWidth;
+    fromEl.style.transition = 'transform .3s cubic-bezier(.34,1.56,.64,1)';
+    fromEl.style.transform = 'translate(0,0)';
+    setTimeout(function(){ if(callback) callback(); }, 300);
+  }
+
+  function pieceNotationLetter(type){
+    return type==='n' ? 'N' : type.toUpperCase();
+  }
+
+  function recordMove(piece, from, to, captured, promoted){
+    var notation = '';
+    if(piece.type==='p'){
+      notation = (captured? fileLetter(from[1])+'x' : '') + squareName(to[0],to[1]) + (promoted?'=Q':'');
+    } else {
+      notation = pieceNotationLetter(piece.type) + (captured?'x':'') + squareName(to[0],to[1]);
+    }
+    moveHistory.push({colour:piece.color, notation:notation});
+    renderMoveList();
+  }
+
+  function renderMoveList(){
+    var el = document.getElementById('chessMoveList');
+    var html = '';
+    for(var i=0;i<moveHistory.length;i+=2){
+      var num = (i/2)+1;
+      var whiteMove = moveHistory[i] ? moveHistory[i].notation : '';
+      var blackMove = moveHistory[i+1] ? moveHistory[i+1].notation : '';
+      html += '<div class="chess-move-row"><span>'+num+'.</span><span>'+whiteMove+'</span><span>'+blackMove+'</span></div>';
+    }
+    el.innerHTML = html;
+    el.scrollTop = el.scrollHeight;
+  }
+
+  function renderCaptured(){
+    document.getElementById('chessCapturedWhite').textContent = capturedByWhite.map(function(p){ return BP[p]; }).join(' ');
+    document.getElementById('chessCapturedBlack').textContent = capturedByBlack.map(function(p){ return WP[p]; }).join(' ');
+  }
+
+  function fmtClock(s){
+    var m = Math.floor(s/60), sec = s%60;
+    return m+':'+(sec<10?'0':'')+sec;
+  }
+
+  function updateClockDisplay(){
+    var wEl = document.getElementById('chessClockWhite');
+    var bEl = document.getElementById('chessClockBlack');
+    wEl.textContent = fmtClock(clockWhite);
+    bEl.textContent = fmtClock(clockBlack);
+    wEl.classList.toggle('active', turn==='w' && !gameOver);
+    bEl.classList.toggle('active', turn==='b' && !gameOver);
+    wEl.classList.toggle('low', clockWhite<=30);
+    bEl.classList.toggle('low', clockBlack<=30);
+  }
+
+  function tickClock(){
+    if(gameOver) return;
+    if(turn==='w'){ clockWhite--; if(clockWhite<=0){ clockWhite=0; endGame('w'==='w'?'Black':'White', (turn==='w'?'White':'Black')+' ran out of time'); } }
+    else { clockBlack--; if(clockBlack<=0){ clockBlack=0; endGame('White', 'Black ran out of time'); } }
+    updateClockDisplay();
+  }
+
+  function updateTurnBanner(){
+    var el = document.getElementById('chessTurnBanner');
+    if(gameOver) return;
+    el.classList.add('flipping');
+    setTimeout(function(){
+      var inCheck = isInCheck(board, turn);
+      el.textContent = (turn==='w'?'Your move':'Computer\'s move') + (inCheck ? ' — Check!' : '');
+      el.classList.remove('flipping');
+    }, 180);
+  }
+
+  function endGame(winnerLabel, subMessage){
+    gameOver = true;
+    clearInterval(clockTimer);
+    document.getElementById('chessBoardWrap').classList.remove('tilt-white','tilt-black');
+    document.getElementById('chessThinking').classList.remove('show');
+    document.getElementById('chessGameOverTitle').textContent = winnerLabel ? (winnerLabel+' wins') : 'Game Over';
+    document.getElementById('chessGameOverSub').textContent = subMessage || '';
+    document.getElementById('chessGameOver').classList.add('show');
+  }
+
+  function checkGameEnd(){
+    var inCheck = isInCheck(board, turn);
+    var anyMove = hasAnyLegalMove(board, turn);
+    if(!anyMove){
+      if(inCheck){
+        endGame(turn==='w' ? 'Black' : 'White', 'Checkmate');
+      } else {
+        endGame(null, 'Stalemate — draw');
+      }
+      return true;
+    }
+    return false;
+  }
+
+  function pieceValue(type){
+    return {p:1, n:3, b:3, r:5, q:9, k:0}[type] || 0;
+  }
+
+  function updateMaterialBar(){
+    var wVal = 0, bVal = 0;
+    for(var r=0;r<8;r++) for(var c=0;c<8;c++){ var p = board[r][c]; if(p){ if(p.color==='w') wVal += pieceValue(p.type); else bVal += pieceValue(p.type); } }
+    var diff = wVal - bVal;
+    var fill = document.getElementById('chessMaterialFill');
+    var label = document.getElementById('chessMaterialLabel');
+    var pct = Math.max(-10, Math.min(10, diff)) * 4.5; // percent shift each direction
+    if(diff >= 0){ fill.style.left = '50%'; fill.style.width = Math.abs(pct)+'%'; }
+    else { fill.style.left = (50+pct)+'%'; fill.style.width = Math.abs(pct)+'%'; }
+    label.textContent = diff===0 ? 'Even' : (diff>0 ? 'You +'+diff : 'Computer +'+(-diff));
+  }
+
+  function applyMove(fromPos, toPos, byAI){
+    var r = toPos[0], c = toPos[1];
+    var movingPiece = board[fromPos[0]][fromPos[1]];
+    var capturedPiece = board[r][c];
+
+    animatePieceMove(fromPos[0], fromPos[1], r, c, function(){
+      renderPieces();
+      paintHighlights();
+    });
+
+    if(capturedPiece){
+      if(capturedPiece.color==='w') capturedByBlack.push(capturedPiece.type);
+      else capturedByWhite.push(capturedPiece.type);
+    }
+
+    board[r][c] = movingPiece;
+    board[fromPos[0]][fromPos[1]] = null;
+
+    var promoted = false;
+    if(movingPiece.type==='p' && (r===0 || r===7)){
+      movingPiece.type = 'q';
+      promoted = true;
+    }
+
+    recordMove(movingPiece, fromPos, [r,c], !!capturedPiece, promoted);
+    renderCaptured();
+    updateMaterialBar();
+    lastMove = {from:fromPos, to:[r,c]};
+
+    selected = null; legalTargets = [];
+    turn = turn==='w' ? 'b' : 'w';
+    updateTurnBanner();
+    updateClockDisplay();
+
+    setTimeout(function(){
+      paintHighlights();
+      var ended = checkGameEnd();
+      if(!ended && turn==='b'){ scheduleComputerMove(); }
+    }, 60);
+  }
+
+  /* ── simple computer opponent for Black ── */
+  function evaluateMoveForBlack(fromPos, toPos){
+    var target = board[toPos[0]][toPos[1]];
+    var score = 0;
+    if(target) score += pieceValue(target.type) * 10; // prioritise captures
+    // slight bonus for controlling the centre
+    var centreDist = Math.abs(toPos[0]-3.5) + Math.abs(toPos[1]-3.5);
+    score += (7 - centreDist) * 0.3;
+    // penalise moving into a square attacked by White
+    var testB = cloneBoard(board);
+    testB[toPos[0]][toPos[1]] = testB[fromPos[0]][fromPos[1]];
+    testB[fromPos[0]][fromPos[1]] = null;
+    if(isSquareAttacked(testB, toPos[0], toPos[1], 'w')){
+      var movingVal = pieceValue(board[fromPos[0]][fromPos[1]].type);
+      score -= movingVal * 6;
+    }
+    score += Math.random() * 2; // small randomness so it isn't perfectly predictable
+    return score;
+  }
+
+  function chooseComputerMove(){
+    var best = null, bestScore = -Infinity;
+    for(var r=0;r<8;r++){
+      for(var c=0;c<8;c++){
+        var p = board[r][c];
+        if(p && p.color==='b'){
+          var moves = legalMoves(board, r, c);
+          moves.forEach(function(m){
+            var s = evaluateMoveForBlack([r,c], m);
+            if(s > bestScore){ bestScore = s; best = {from:[r,c], to:m}; }
+          });
+        }
+      }
+    }
+    return best;
+  }
+
+  function scheduleComputerMove(){
+    var thinking = document.getElementById('chessThinking');
+    thinking.classList.add('show');
+    var wrap = document.getElementById('chessBoardWrap');
+    wrap.classList.remove('tilt-white'); wrap.classList.add('tilt-black');
+    setTimeout(function(){
+      if(gameOver){ thinking.classList.remove('show'); return; }
+      var move = chooseComputerMove();
+      thinking.classList.remove('show');
+      if(move){ applyMove(move.from, move.to, true); }
+    }, 550 + Math.random()*500);
+  }
+
+  window.onSquareClick = function(r, c){
+    if(gameOver || turn !== 'w') return; // only the human (White) clicks; Black is the computer
+    var piece = board[r][c];
+    if(selected){
+      var isTarget = legalTargets.some(function(m){ return m[0]===r && m[1]===c; });
+      if(isTarget){
+        var fromPos = [selected[0], selected[1]];
+        document.getElementById('chessBoardWrap').classList.remove('tilt-black');
+        document.getElementById('chessBoardWrap').classList.add('tilt-white');
+        applyMove(fromPos, [r,c], false);
+        return;
+      }
+    }
+    if(piece && piece.color===turn){
+      selected = [r,c];
+      legalTargets = legalMoves(board, r, c);
+      paintHighlights();
+    } else {
+      selected = null; legalTargets = [];
+      paintHighlights();
+    }
+  };
+
+  window.newChessGame = function(){
+    board = initBoard();
+    turn = 'w';
+    selected = null; legalTargets = [];
+    moveHistory = []; capturedByWhite = []; capturedByBlack = [];
+    lastMove = null;
+    gameOver = false;
+    clockWhite = 600; clockBlack = 600;
+    document.getElementById('chessGameOver').classList.remove('show');
+    document.getElementById('chessThinking').classList.remove('show');
+    document.getElementById('chessBoardWrap').classList.remove('tilt-white','tilt-black');
+    buildBoardDOM();
+    renderMoveList();
+    renderCaptured();
+    updateMaterialBar();
+    updateTurnBanner();
+    updateClockDisplay();
+    clearInterval(clockTimer);
+    clockTimer = setInterval(tickClock, 1000);
+  };
+
+  window.flipChessBoard = function(){
+    flipped = !flipped;
+    buildBoardDOM();
+    paintHighlights();
+  };
+
+  window.openChessGame = function(){
+    document.getElementById('chess-overlay').classList.add('open');
+    document.body.classList.add('showcase-open');
+    if(!board){ window.newChessGame(); }
+  };
+  window.closeChessGame = function(){
+    document.getElementById('chess-overlay').classList.remove('open');
+    document.body.classList.remove('showcase-open');
+    clearInterval(clockTimer);
+  };
+
+  document.addEventListener('keydown', function(e){
+    if(e.key !== 'Escape') return;
+    var el = document.getElementById('chess-overlay');
+    if(el && el.classList.contains('open')) closeChessGame();
+  });
+})();
+</script>
+</body>
+</html>
